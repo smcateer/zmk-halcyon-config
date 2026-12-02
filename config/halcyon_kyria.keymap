@@ -323,7 +323,7 @@
                 &sk LSHIFT        // 38
                 &kp LGUI          // 39
                 // Thumbs, left - positions 40-44
-                &none             // 40
+                &kp LC(ENTER)             // 40
                 &sl FUNC          // 41
                 &sl NUM           // 42
                 &kp E             // 43
