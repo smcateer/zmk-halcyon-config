@@ -82,7 +82,23 @@ static uint32_t ascii_key(char ch) {
     case '=': return EQUAL;
     case '!': return LS(N1);
     case '@': return LS(N2);
-    case '
+    case '$': return LS(N4);
+    case '^': return LS(N6);
+    case '&': return LS(N7);
+    case '*': return LS(N8);
+    case '(': return LS(N9);
+    case ')': return LS(N0);
+    case '{': return LS(LBKT);
+    case '}': return LS(RBKT);
+    case '\\': return BACKSLASH;
+    case '|': return PIPE;
+    case '\'': return SINGLE_QUOTE;
+    case '"': return DOUBLE_QUOTES;
+    case '`': return GRAVE;
+    case '~': return TILDE;
+    case '<': return LS(COMMA);
+    case '>': return LS(PERIOD);
+    default: return QUESTION;
     }
 }
 
