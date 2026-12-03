@@ -54,7 +54,7 @@ LEFT   [############]  98%
 RIGHT  [############]  99%
 ```
 
-The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is UTC (CMake configuration time). The battery readings still come from the two wireless halves; their firmware versions are not reported.
+The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is Melbourne local time (CMake configuration time), automatically accounting for AEST and AEDT. The battery readings still come from the two wireless halves; their firmware versions are not reported.
 
 ## Drawing the layout
 
