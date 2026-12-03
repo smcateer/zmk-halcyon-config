@@ -35,7 +35,7 @@
 // Shared timing parameters (milliseconds).
 // Prior-idle is used only by the home-row modifiers.
 #define HOLD_TAP_TERM_MS 280 // 200
-#define HOME_ROW_PRIOR_IDLE_MS 150 // 100
+#define HOME_ROW_PRIOR_IDLE_MS 500
 // Deliberate finger-held encoder modes; independent of home-row modifier timing.
 #define ENCODER_HOLD_TERM_MS 250
 
@@ -167,6 +167,24 @@
             hold-trigger-on-release;
         };
 
+        // Immediate right-hand Ctrl and Shift, matching the left hand.
+        hmr_click: home_row_mod_right_mouse_click {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Home Row Mod Right Mouse Click";
+
+            flavor = "balanced";
+            tapping-term-ms = <HOLD_TAP_TERM_MS>;
+            require-prior-idle-ms = <HOME_ROW_PRIOR_IDLE_MS>;
+
+            bindings = <&kp>, <&kp>;
+
+            hold-trigger-key-positions = <RIGHT_HOLD_TRIGGERS>;
+
+            hold-trigger-on-release;
+            hold-while-undecided;
+        };
+
         // Hold-taps
         phtl: positional_hold_tap_left {
             compatible = "zmk,behavior-hold-tap";
@@ -295,8 +313,8 @@
 
                 // Row 1, right - positions 18-23
                 &hmr LG(LS(LA(LCTRL))) X      // 18
-                &hmr LSHIFT N     // 19
-                &hmr LCTRL A      // 20
+                &hmr_click LSHIFT N     // 19
+                &hmr_click LCTRL A      // 20
                 &hmr LALT I       // 21
                 &hmr LGUI O       // 22
                 &kp MINUS         // 23
