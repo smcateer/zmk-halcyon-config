@@ -42,12 +42,19 @@ On Base, all four keys still type their usual letters when tapped. `LT5` holds A
 
 Both halves run on coin cells, with the holders inside the plate stack. I used encoders in place of the displays, black anodised aluminium top plates, stainless-steel bottom plates and blank black LDSA caps. The upper thumb keys are convex so I can tell them apart from the lower row by feel.
 
-To check the batteries, I hit `LT1` on Function and the dongle types this into whatever text field I’m in:
+To check the dongle firmware build and the batteries, I hit `LT1` on Function and the dongle types this into whatever text field I’m in:
 
 ```text
-LEFT   [###########-]  94%
-RIGHT  [###########-]  95%
+KYRIA
+Branch: main
+Commit: a7f29c1
+Built: 2026-12-03 10:25
+Battery:
+LEFT   [############]  98%
+RIGHT  [############]  99%
 ```
+
+The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is UTC (CMake configuration time). The battery readings still come from the two wireless halves; their firmware versions are not reported.
 
 ## Drawing the layout
 

@@ -1,7 +1,7 @@
 /*
- * Kyria battery diagnostic typing behavior.
+ * Kyria firmware and battery diagnostic typing behavior.
  *
- * Prints two lines into the focused application, for example:
+ * Prints build metadata followed by battery levels into the focused application:
  * LEFT   [########----]  67%
  * RIGHT  [##########--]  83%
  *
@@ -18,6 +18,8 @@
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
+#include <zephyr/sys/util.h>
+#include "kyria_build_info.h"
 #include <zephyr/logging/log.h>
 #include <drivers/behavior.h>
 #include <zmk/behavior.h>
@@ -33,20 +35,26 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define TAP_MS 20
 #define WAIT_MS 10
 #define END_SEQUENCE 1
+#define BUILD_HEADER "KYRIA\nBranch: " KYRIA_BUILD_BRANCH "\nCommit: " KYRIA_BUILD_COMMIT \
+                     "\nBuilt: " KYRIA_BUILD_TIME "\nBattery:\n"
+
+/* Each character occupies two queue entries; reserve the final cleanup event. */
+BUILD_ASSERT(CONFIG_ZMK_BEHAVIORS_QUEUE_SIZE >=
+                 2 * (sizeof(BUILD_HEADER) - 1 +
+                      2 * (sizeof("RIGHT  [############]  100%\n") - 1)) + 1,
+             "Kyria diagnostic exceeds behavior queue capacity");
 
 static atomic_t active_sequences;
 
 /* ASCII for an English/US HID keycode map, matching the existing keymap. */
 static uint32_t ascii_key(char ch) {
+    if (ch >= 'a' && ch <= 'z') {
+        return A + (ch - 'a');
+    }
+    if (ch >= 'A' && ch <= 'Z') {
+        return LS((A + (ch - 'A')));
+    }
     switch (ch) {
-    case 'L': return LS(L);
-    case 'E': return LS(E);
-    case 'F': return LS(F);
-    case 'T': return LS(T);
-    case 'R': return LS(R);
-    case 'I': return LS(I);
-    case 'G': return LS(G);
-    case 'H': return LS(H);
     case ' ': return SPACE;
     case '[': return LBKT;
     case ']': return RBKT;
@@ -64,7 +72,33 @@ static uint32_t ascii_key(char ch) {
     case '7': return N7;
     case '8': return N8;
     case '9': return N9;
-    default: return SPACE;
+    case ':': return COLON;
+    case ';': return SEMICOLON;
+    case '_': return UNDERSCORE;
+    case '/': return SLASH;
+    case '.': return PERIOD;
+    case ',': return COMMA;
+    case '+': return PLUS;
+    case '=': return EQUAL;
+    case '!': return LS(N1);
+    case '@': return LS(N2);
+    case '$': return LS(N4);
+    case '^': return LS(N6);
+    case '&': return LS(N7);
+    case '*': return LS(N8);
+    case '(': return LS(N9);
+    case ')': return LS(N0);
+    case '{': return LS(LBKT);
+    case '}': return LS(RBKT);
+    case '\\': return BACKSLASH;
+    case '|': return PIPE;
+    case '\'': return SINGLE_QUOTE;
+    case '"': return DOUBLE_QUOTES;
+    case '`': return GRAVE;
+    case '~': return TILDE;
+    case '<': return LS(COMMA);
+    case '>': return LS(PERIOD);
+    default: return QUESTION;
     }
 }
 
@@ -133,9 +167,12 @@ static int on_pressed(struct zmk_behavior_binding *binding,
     zmk_split_central_get_peripheral_battery_level(right_slot, &right);
 
     /* Prevent a held modifier from altering the generated ASCII keystrokes. */
-    atomic_inc(&active_sequences);
+    if (!atomic_cas(&active_sequences, 0, 1)) {
+        return ZMK_BEHAVIOR_OPAQUE;
+    }
     zmk_hid_masked_modifiers_set(0xFF);
 
+    type_text(&event, BUILD_HEADER);
     type_line(&event, "LEFT   ", left);
     type_line(&event, "RIGHT  ", right);
 

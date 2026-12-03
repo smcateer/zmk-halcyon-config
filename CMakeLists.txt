@@ -1,6 +1,45 @@
 # Add the Kyria battery-typing behaviour to the dongle build only.
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_KYRIA_BATTERY app PRIVATE src/behavior_kyria_battery.c)
+  if(CONFIG_ZMK_BEHAVIOR_KYRIA_BATTERY)
+    # The reusable ZMK workflow checks out this repository as an extra module.
+    # Use its CI ref and SHA, not the separately checked-out ZMK repository.
+    set(KYRIA_BRANCH "$ENV{GITHUB_REF_NAME}")
+    set(KYRIA_COMMIT "$ENV{GITHUB_SHA}")
+    if(KYRIA_BRANCH STREQUAL "" OR KYRIA_COMMIT STREQUAL "")
+      find_program(KYRIA_GIT git)
+      if(KYRIA_GIT)
+        execute_process(COMMAND "${KYRIA_GIT}" rev-parse --abbrev-ref HEAD
+          WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+          OUTPUT_VARIABLE KYRIA_BRANCH OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+        execute_process(COMMAND "${KYRIA_GIT}" rev-parse HEAD
+          WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+          OUTPUT_VARIABLE KYRIA_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      endif()
+    endif()
+    if(KYRIA_BRANCH STREQUAL "")
+      set(KYRIA_BRANCH "unknown")
+    endif()
+    if(KYRIA_COMMIT STREQUAL "")
+      set(KYRIA_COMMIT "unknown")
+    endif()
+    string(SUBSTRING "${KYRIA_COMMIT}" 0 7 KYRIA_COMMIT)
+    string(TIMESTAMP KYRIA_BUILT "%Y-%m-%d %H:%M" UTC)
+
+    # The diagnostic uses an English/US HID map, so replace non-ASCII
+    # ref characters and escape the C string delimiters.
+    string(REGEX REPLACE "[^ -~]" "?" KYRIA_BRANCH "${KYRIA_BRANCH}")
+    string(REPLACE "\\" "\\\\" KYRIA_BRANCH "${KYRIA_BRANCH}")
+    string(REPLACE "\"" "\\\"" KYRIA_BRANCH "${KYRIA_BRANCH}")
+    file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/kyria_build_info.h"
+      CONTENT [=[
+#pragma once
+#define KYRIA_BUILD_BRANCH "@KYRIA_BRANCH@"
+#define KYRIA_BUILD_COMMIT "@KYRIA_COMMIT@"
+#define KYRIA_BUILD_TIME "@KYRIA_BUILT@"
+]=] @ONLY)
+    target_include_directories(app PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    target_sources(app PRIVATE src/behavior_kyria_battery.c)
+  endif()
 endif()
 
 # Encoder mode and rotation drivers live on the central dongle only.
