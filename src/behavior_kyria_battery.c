@@ -52,7 +52,7 @@ static uint32_t ascii_key(char ch) {
         return A + (ch - 'a');
     }
     if (ch >= 'A' && ch <= 'Z') {
-        return LS(A + (ch - 'A'));
+        return LS((A + (ch - 'A')));
     }
     switch (ch) {
     case ' ': return SPACE;
@@ -173,129 +173,6 @@ static int on_pressed(struct zmk_behavior_binding *binding,
     zmk_hid_masked_modifiers_set(0xFF);
 
     type_text(&event, BUILD_HEADER);
-    type_line(&event, "LEFT   ", left);
-    type_line(&event, "RIGHT  ", right);
-
-    struct zmk_behavior_binding end = {
-        .behavior_dev = binding->behavior_dev,
-        .param1 = END_SEQUENCE,
-    };
-    if (zmk_behavior_queue_add(&event, end, false, 0) < 0) {
-        LOG_WRN("Kyria battery print: behavior queue full");
-        finish_sequence();
-    }
-    return ZMK_BEHAVIOR_OPAQUE;
-}
-
-static int on_released(struct zmk_behavior_binding *binding,
-                       struct zmk_behavior_binding_event event) {
-    if (binding->param1 == END_SEQUENCE) {
-        finish_sequence();
-    }
-    return ZMK_BEHAVIOR_OPAQUE;
-}
-
-static const struct behavior_driver_api api = {
-    .binding_pressed = on_pressed,
-    .binding_released = on_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
-    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
-#endif
-};
-
-#define INST(n)                                                                                \
-    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,                             \
-                            CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &api);
-
-DT_INST_FOREACH_STATUS_OKAY(INST)
-: return LS(N4);
-    case '^': return LS(N6);
-    case '&': return LS(N7);
-    case '*': return LS(N8);
-    case '(': return LS(N9);
-    case ')': return LS(N0);
-    case '{': return LS(LBKT);
-    case '}': return LS(RBKT);
-    case '\\': return BACKSLASH;
-    case '|': return PIPE;
-    case '\'': return SINGLE_QUOTE;
-    case '"': return DOUBLE_QUOTES;
-    case '`': return GRAVE;
-    case '~': return TILDE;
-    case '<': return LS(COMMA);
-    case '>': return LS(PERIOD);
-    default: return QUESTION;
-    }
-}
-
-static void type_char(struct zmk_behavior_binding_event *event, char ch) {
-    struct zmk_behavior_binding kp = {
-        .behavior_dev = KP_DEV,
-        .param1 = ascii_key(ch),
-    };
-    zmk_behavior_queue_add(event, kp, true, TAP_MS);
-    zmk_behavior_queue_add(event, kp, false, WAIT_MS);
-}
-
-static void type_text(struct zmk_behavior_binding_event *event, const char *s) {
-    while (*s) {
-        type_char(event, *s++);
-    }
-}
-
-static void type_line(struct zmk_behavior_binding_event *event,
-                      const char *label, uint8_t pct) {
-    type_text(event, label);
-    type_char(event, '[');
-
-    /* Round percentage to the closest of the 12 bar segments. */
-    unsigned filled = pct == 0 ? 0 : ((unsigned)pct * BAR_WIDTH + 50) / 100;
-    if (filled > BAR_WIDTH) {
-        filled = BAR_WIDTH;
-    }
-    for (unsigned i = 0; i < BAR_WIDTH; i++) {
-        type_char(event, i < filled ? '#' : '-');
-    }
-    type_text(event, "]  ");
-
-    if (pct == 0) {
-        type_text(event, "--");
-    } else if (pct >= 100) {
-        type_text(event, "100");
-    } else {
-        if (pct >= 10) {
-            type_char(event, '0' + pct / 10);
-        }
-        type_char(event, '0' + pct % 10);
-    }
-
-    type_text(event, "%\n");
-}
-
-static void finish_sequence(void) {
-    if (atomic_dec(&active_sequences) == 1) {
-        zmk_hid_masked_modifiers_clear();
-    }
-}
-
-static int on_pressed(struct zmk_behavior_binding *binding,
-                      struct zmk_behavior_binding_event event) {
-    const unsigned left_slot = event.source;
-    const unsigned right_slot = left_slot == 0 ? 1 : 0;
-    uint8_t left = 0, right = 0;
-
-    if (left_slot >= ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT ||
-        ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT != 2) {
-        return ZMK_BEHAVIOR_OPAQUE;
-    }
-
-    zmk_split_central_get_peripheral_battery_level(left_slot, &left);
-    zmk_split_central_get_peripheral_battery_level(right_slot, &right);
-
-    /* Prevent a held modifier from altering the generated ASCII keystrokes. */
-    atomic_inc(&active_sequences);
-    zmk_hid_masked_modifiers_set(0xFF);
-
     type_line(&event, "LEFT   ", left);
     type_line(&event, "RIGHT  ", right);
 
