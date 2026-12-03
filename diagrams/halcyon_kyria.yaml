@@ -87,13 +87,11 @@
         "tl": "18"
       },
       {
-        "tap": "N",
-        "hold": "⇧",
+        "tap": "hmr_click LSHIFT N",
         "tl": "19"
       },
       {
-        "tap": "A",
-        "hold": "∧",
+        "tap": "hmr_click LCTRL A",
         "tl": "20"
       },
       {
