@@ -274,14 +274,6 @@
             bindings = <&kp KP_NUMLOCK &kp KP_NUMLOCK>;
         };
 
-        scroll_lock_bell: scroll_lock_bell {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <100>;
-            tap-ms = <40>;
-            bindings = <&kp SCROLLLOCK &kp SCROLLLOCK>;
-        };
-
         m_amp_c_dot: macro_amp_c_dot {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
@@ -769,7 +761,7 @@
                 &trans             // 31
 
                 // Upper thumbs, right - positions 32-33
-                &scroll_lock_bell             // 32
+                &num_lock_bell             // 32
                 &trans             // 33
 
                 // Row 2, right - positions 34-39
