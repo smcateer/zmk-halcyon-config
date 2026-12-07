@@ -810,8 +810,10 @@
     };
 };
 
-// Release sticky modifiers immediately after the next key press, rather
-// than waiting for that key to be released. Applies to both &sk LSHIFT keys.
+// Arm both one-shot Shift keys without sending a modifier until the next
+// qualifying keypress. Release immediately after that keypress; retain the
+// default 1000 ms timeout.
 &sk {
+    lazy;
     quick-release;
 };
