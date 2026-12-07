@@ -265,6 +265,23 @@
             bindings = <&kp K_CANCEL &to BASE>;
         };
 
+        // Windows Toggle Keys audible feedback; restore the original lock state.
+        num_lock_bell: num_lock_bell {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <100>;
+            tap-ms = <40>;
+            bindings = <&kp KP_NUMLOCK &kp KP_NUMLOCK>;
+        };
+
+        scroll_lock_bell: scroll_lock_bell {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <100>;
+            tap-ms = <40>;
+            bindings = <&kp SCROLLLOCK &kp SCROLLLOCK>;
+        };
+
         m_amp_c_dot: macro_amp_c_dot {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
@@ -644,7 +661,7 @@
 
                 // Upper thumbs, left - positions 30-31
                 &trans            // 30
-                &trans            // 31
+                &num_lock_bell            // 31
                 // Upper thumbs, right - positions 32-33
                 &trans            // 32
                 &trans            // 33
@@ -752,7 +769,7 @@
                 &trans             // 31
 
                 // Upper thumbs, right - positions 32-33
-                &trans             // 32
+                &scroll_lock_bell             // 32
                 &trans             // 33
 
                 // Row 2, right - positions 34-39
