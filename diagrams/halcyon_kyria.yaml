@@ -824,8 +824,7 @@
         "tl": "30"
       },
       {
-        "tap": "▽",
-        "type": "trans",
+        "tap": "num_lock_bell",
         "tl": "31"
       },
       {
@@ -1066,8 +1065,7 @@
         "tl": "31"
       },
       {
-        "tap": "▽",
-        "type": "trans",
+        "tap": "num_lock_bell",
         "tl": "32"
       },
       {
