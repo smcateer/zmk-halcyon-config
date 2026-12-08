@@ -29,6 +29,7 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
+#include <zephyr/bluetooth/att.h>
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/sys/byteorder.h>
@@ -95,6 +96,10 @@ static uint8_t prev_modifiers;
 static bool mh_paused;
 static bool pairing_requested;
 static bool report_map_valid;
+static bool known_map_active;
+static bool pnp_verified;
+static bool hid_info_verified;
+static struct bt_gatt_read_params pnp_read;
 static bool link_encrypted;
 static bool pairing_finished;
 static unsigned map_read_retries;
@@ -281,7 +286,8 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
     else atomic_inc(&diag_other);
     /* Linux subscribes before reading the map. Never deliver any unvalidated
      * input, even if the peer sends notifications during initialization. */
-    if (!report_map_valid || !link_encrypted || !have_bond) return BT_GATT_ITER_CONTINUE;
+    if ((!report_map_valid && !known_map_active) || !link_encrypted || !have_bond ||
+        bt_conn_get_security(conn) < BT_SECURITY_L2) return BT_GATT_ITER_CONTINUE;
     if ((params->value_handle == report_handles[0] && length != 7) ||
         (params->value_handle == report_handles[1] && length != 8) ||
         (params->value_handle == report_handles[2] && length != 2)) return BT_GATT_ITER_CONTINUE;
@@ -333,8 +339,22 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
             diag_stage = "retrying map read";
             k_work_reschedule(&map_retry, K_MSEC(700));
         } else {
-            /* Preserve the bond, and fail closed; never subscribe without a valid map. */
-            diag_stage = "map read failed";
+            /* The live map is unavailable, not a mismatched map. Use the
+             * exact profile captured on Linux only for this known EM06
+             * hardware/firmware identity and checked input layout.
+             * Never allow a partial or mismatching live descriptor. */
+            if (em06_known_map_allowed(err, report_map_len, pnp_verified,
+                                       hid_info_verified, diag_preflight_step == 8,
+                                       diag_sub_confirmed == 3,
+                                       link_encrypted && have_bond &&
+                                       pairing_finished &&
+                                       bt_conn_get_security(conn) >= BT_SECURITY_L2)) {
+                known_map_active = true;
+                diag_stage = "ready known map";
+                LOG_WRN("EM06 using captured map; live read returned ATT 0x05");
+            } else {
+                diag_stage = "map read failed";
+            }
         }
         return BT_GATT_ITER_STOP;
     }
@@ -350,6 +370,7 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
         bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
         return BT_GATT_ITER_STOP;
     }
+    known_map_active = false;
     diag_stage = "ready";
     diag_error_at = "none";
     diag_error = 0;
@@ -423,6 +444,9 @@ static uint8_t preflight_cb(struct bt_conn *conn, uint8_t err,
         return BT_GATT_ITER_STOP;
     }
     const uint8_t *bytes = data;
+    if (preflight_step == 0) {
+        hid_info_verified = em06_hid_info_matches(bytes, len);
+    }
     if (preflight_step == 1 && bytes[0] != 1) {
         diag_fail("protocol mode", bytes[0]);
         diag_stage = "preflight failed";
@@ -456,7 +480,7 @@ static void preflight_next(struct bt_conn *conn) {
     }
 }
 
-static void start_preflight(struct bt_conn *conn) {
+static void prepare_preflight(struct bt_conn *conn) {
     diag_found = n_reports;
     diag_stage = "preflight";
     if (!info_handle || !proto_handle || !map_handle || n_reports != 3 ||
@@ -481,6 +505,38 @@ static void start_preflight(struct bt_conn *conn) {
     preflight_next(conn);
 }
 
+/* Read Device Information PnP ID by UUID, rather than trusting the
+ * advertised device name. This is a compatibility identifier, not
+ * cryptographic authentication. */
+static uint8_t pnp_read_cb(struct bt_conn *conn, uint8_t err,
+                           struct bt_gatt_read_params *params, const void *data,
+                           uint16_t len) {
+    ARG_UNUSED(params);
+    if (conn != mouse_conn) return BT_GATT_ITER_STOP;
+    pnp_verified = !err && data && em06_pnp_matches(data, len);
+    if (!pnp_verified) {
+        diag_fail("pnp read or match", err ? err : -EINVAL);
+        diag_stage = "pnp failed";
+        return BT_GATT_ITER_STOP;
+    }
+    prepare_preflight(conn);
+    return BT_GATT_ITER_STOP;
+}
+
+static void start_preflight(struct bt_conn *conn) {
+    diag_stage = "checking pnp";
+    pnp_read.func = pnp_read_cb;
+    pnp_read.handle_count = 0;
+    pnp_read.by_uuid.uuid = BT_UUID_DIS_PNP_ID;
+    pnp_read.by_uuid.start_handle = 1;
+    pnp_read.by_uuid.end_handle = 0xffff;
+    int err = bt_gatt_read(conn, &pnp_read);
+    if (err) {
+        diag_fail("pnp start", err);
+        diag_stage = "pnp failed";
+    }
+}
+
 /* Read the map only after the protocol and report references have been
  * checked and all three notification subscriptions acknowledged. */
 static void subscribe_phase(struct bt_conn *conn) {
@@ -489,6 +545,7 @@ static void subscribe_phase(struct bt_conn *conn) {
     if (map_handle) {
         report_map_len = 0;
         report_map_valid = false;
+        known_map_active = false;
         map_read.func = read_map_cb;
         map_read.handle_count = 1;
         map_read.single.handle = map_handle;
@@ -639,6 +696,7 @@ static void start_discovery(struct bt_conn *conn) {
      * has no Report Map characteristic -- without this reset we would then keep
      * decoding with the old mouse's layout instead of falling back to boot. */
     report_map_valid = false;
+    known_map_active = pnp_verified = hid_info_verified = false;
 
     disc.uuid = BT_UUID_HIDS;
     disc.func = disc_service_cb;
@@ -957,6 +1015,7 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     map_read_retries = 0;
     mtu_done = false;
     diag_mtu = diag_preflight_step = diag_sub_confirmed = 0;
+    known_map_active = pnp_verified = hid_info_verified = false;
     atomic_inc(&diag_links);
     diag_stage = "connected securing";
 
@@ -988,6 +1047,7 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason) {
     LOG_INF("mouse disconnected (reason 0x%02x)", reason);
     reset_report_state();
     report_map_valid = false;
+    known_map_active = pnp_verified = hid_info_verified = false;
     link_encrypted = false;
     pairing_finished = false;
     k_work_cancel_delayable(&discovery_retry);
@@ -1099,7 +1159,7 @@ void em06_status_text(char *out, size_t size) {
     snprintk(out, size,
         "EM06 STATUS\nStage: %s\nBond: %u Link: %u\nScan: %u Match: %u Conn: %u\n"
         "HID: %u Map: %u/166 Diff: %d Valid: %u\nSub queued: %u/%u\n"
-        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\nMTU: %u Preflight: %u Sub OK: %u\n",
+        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\nMTU: %u Preflight: %u Sub OK: %u\nPnP: %u Known map: %u\n",
         diag_stage, (unsigned)have_bond, (unsigned)(mouse_conn != NULL && !connecting),
         (unsigned)atomic_get(&diag_scans), (unsigned)atomic_get(&diag_matches),
         (unsigned)atomic_get(&diag_links), diag_found, diag_map_len, diag_map_diff,
@@ -1107,7 +1167,8 @@ void em06_status_text(char *out, size_t size) {
         (unsigned)atomic_get(&diag_rx), (unsigned)atomic_get(&diag_mouse),
         (unsigned)atomic_get(&diag_keyboard), (unsigned)atomic_get(&diag_other),
         diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size,
-        diag_security_level, diag_bond_complete, diag_map_retries, diag_mtu, diag_preflight_step, diag_sub_confirmed);
+        diag_security_level, diag_bond_complete, diag_map_retries, diag_mtu, diag_preflight_step, diag_sub_confirmed,
+        (unsigned)pnp_verified, (unsigned)known_map_active);
 }
 
 void zmk_ble_mouse_host_dump(void) {
