@@ -107,6 +107,7 @@ static unsigned diag_found, diag_attempted, diag_accepted;
 static atomic_t diag_scans, diag_matches, diag_links, diag_rx, diag_mouse, diag_keyboard, diag_other;
 static unsigned diag_last_len;
 static unsigned diag_disconnect;
+static unsigned diag_peer_auth, diag_peer_key_size;
 
 static void diag_fail(const char *where, int error) {
     diag_error_at = where;
@@ -712,6 +713,22 @@ static void mh_begin(void) {
 
 /* ---- connection callbacks (shared; filter to our central mouse link) --- */
 
+/* Only this explicitly selected EM06 connection may use legacy pairing.
+ * Other connections retain ZMK's global Secure Connections accept policy.
+ * Keep encrypted Security Mode 1 Level 2 and 16-byte keys. */
+static enum bt_security_err em06_pairing_accept(struct bt_conn *conn,
+                                               const struct bt_conn_pairing_feat *feat) {
+    if (conn != mouse_conn) return BT_SECURITY_ERR_PAIR_NOT_ALLOWED;
+    diag_peer_auth = feat->auth_req;
+    diag_peer_key_size = feat->max_enc_key_size;
+    if (feat->max_enc_key_size < 16) return BT_SECURITY_ERR_AUTH_REQUIREMENT;
+    return BT_SECURITY_ERR_SUCCESS;
+}
+
+static const struct bt_conn_auth_cb em06_auth = {
+    .pairing_accept = em06_pairing_accept,
+};
+
 static void on_connected(struct bt_conn *conn, uint8_t err) {
     /* bt_conn_cb callbacks are GLOBAL -- they fire for every connection on the
      * device (including ZMK's own split-central link, also role CENTRAL), so
@@ -764,6 +781,12 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
     LOG_INF("PAIR: connected to mouse %s (had bond: %s); securing", addr,
             have_bond ? "yes" : "no");
+    int overlay = bt_conn_auth_cb_overlay(conn, &em06_auth);
+    if (overlay) {
+        diag_fail("auth overlay", overlay);
+        bt_conn_disconnect(conn, BT_HCI_ERR_AUTH_FAIL);
+        return;
+    }
     int sec = bt_conn_set_security(conn, BT_SECURITY_L2);
     if (sec) {
         diag_fail("set security", sec);
@@ -811,6 +834,7 @@ void zmk_ble_mouse_host_pair(void) {
     diag_error = 0;
     diag_map_len = 0;
     diag_map_diff = -1;
+    diag_peer_auth = diag_peer_key_size = 0;
     diag_found = diag_attempted = diag_accepted = diag_disconnect = diag_last_len = 0;
     atomic_set(&diag_scans, 0); atomic_set(&diag_matches, 0); atomic_set(&diag_links, 0);
     atomic_set(&diag_rx, 0); atomic_set(&diag_mouse, 0); atomic_set(&diag_keyboard, 0);
@@ -887,14 +911,14 @@ void em06_status_text(char *out, size_t size) {
     snprintk(out, size,
         "EM06 STATUS\nStage: %s\nBond: %u Link: %u\nScan: %u Match: %u Conn: %u\n"
         "HID: %u Map: %u/166 Diff: %d Valid: %u\nSub queued: %u/%u\n"
-        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\n",
+        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\n",
         diag_stage, (unsigned)have_bond, (unsigned)(mouse_conn != NULL && !connecting),
         (unsigned)atomic_get(&diag_scans), (unsigned)atomic_get(&diag_matches),
         (unsigned)atomic_get(&diag_links), diag_found, diag_map_len, diag_map_diff,
         (unsigned)report_map_valid, diag_accepted, diag_attempted,
         (unsigned)atomic_get(&diag_rx), (unsigned)atomic_get(&diag_mouse),
         (unsigned)atomic_get(&diag_keyboard), (unsigned)atomic_get(&diag_other),
-        diag_last_len, diag_error_at, diag_error, diag_disconnect);
+        diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size);
 }
 
 void zmk_ble_mouse_host_dump(void) {
