@@ -95,6 +95,12 @@ static uint8_t prev_modifiers;
 static bool mh_paused;
 static bool pairing_requested;
 static bool report_map_valid;
+static bool link_encrypted;
+static bool pairing_finished;
+static unsigned map_read_retries;
+static unsigned diag_security_level;
+static unsigned diag_bond_complete;
+static unsigned diag_map_retries;
 static atomic_t release_pending;
 static atomic_t report_epoch;
 /* Diagnostic state is retained after disconnect so the cause is visible. */
@@ -117,6 +123,8 @@ static void diag_fail(const char *where, int error) {
 
 static void mh_begin(void);
 static void start_discovery(struct bt_conn *conn);
+static void schedule_secure_discovery(void);
+static void subscribe_phase(struct bt_conn *conn);
 static void clear_bond(void);
 
 /* Never call bt_conn_le_create() (which mh_begin() may do) from within a BT
@@ -275,6 +283,14 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
 
 static void do_subscribes(struct bt_conn *conn);
 
+static void map_retry_fn(struct k_work *work) {
+    ARG_UNUSED(work);
+    if (mouse_conn && link_encrypted && pairing_finished && have_bond) {
+        subscribe_phase(mouse_conn);
+    }
+}
+static K_WORK_DELAYABLE_DEFINE(map_retry, map_retry_fn);
+
 static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
                            struct bt_gatt_read_params *params, const void *data,
                            uint16_t length) {
@@ -291,10 +307,22 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
     for (unsigned i = 0; i < MIN(report_map_len, sizeof(em06_report_map)); i++) {
         if (report_map[i] != em06_report_map[i]) { diag_map_diff = i; break; }
     }
-    report_map_valid = !err && report_map_len == sizeof(em06_report_map) &&
+    if (err) {
+        diag_fail("map read att", err);
+        if (map_read_retries++ < 3) {
+            diag_map_retries++;
+            diag_stage = "retrying map read";
+            k_work_reschedule(&map_retry, K_MSEC(700));
+        } else {
+            /* Preserve the bond, and fail closed; never subscribe without a valid map. */
+            diag_stage = "map read failed";
+        }
+        return BT_GATT_ITER_STOP;
+    }
+    report_map_valid = report_map_len == sizeof(em06_report_map) &&
                        memcmp(report_map, em06_report_map, sizeof(em06_report_map)) == 0;
     if (!report_map_valid) {
-        diag_fail("map mismatch", err ? err : -EINVAL);
+        diag_fail("map mismatch", -EINVAL);
         diag_stage = "map rejected";
         LOG_ERR("EM06 report map mismatch; refusing input");
         mh_paused = true;
@@ -304,6 +332,8 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
         return BT_GATT_ITER_STOP;
     }
     diag_stage = "map verified";
+    diag_error_at = "none";
+    diag_error = 0;
     do_subscribes(conn);
     return BT_GATT_ITER_STOP;
 }
@@ -362,9 +392,14 @@ static void subscribe_phase(struct bt_conn *conn) {
         map_read.single.offset = 0;
         int err = bt_gatt_read(conn, &map_read);
         if (err) {
-            diag_fail("map read", err);
-            LOG_ERR("report map read failed (err %d)", err);
-            bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+            diag_fail("map read start", err);
+            if (map_read_retries++ < 3) {
+                diag_map_retries++;
+                diag_stage = "retrying map read";
+                k_work_reschedule(&map_retry, K_MSEC(700));
+            } else {
+                diag_stage = "map read failed";
+            }
         }
     } else {
         diag_fail("no map", -ENOENT);
@@ -442,11 +477,19 @@ static uint8_t disc_service_cb(struct bt_conn *conn, const struct bt_gatt_attr *
 
 static void discovery_retry_fn(struct k_work *work) {
     ARG_UNUSED(work);
-    if (mouse_conn) {
+    if (mouse_conn && link_encrypted && pairing_finished && have_bond) {
         start_discovery(mouse_conn);
     }
 }
 static K_WORK_DELAYABLE_DEFINE(discovery_retry, discovery_retry_fn);
+
+static void schedule_secure_discovery(void) {
+    if (mouse_conn && link_encrypted && pairing_finished && have_bond && !disc_started) {
+        diag_stage = "bonded settling";
+        /* Legacy key distribution continues after encryption becomes active. */
+        k_work_reschedule(&discovery_retry, K_MSEC(800));
+    }
+}
 
 static void start_discovery(struct bt_conn *conn) {
     if (disc_started) {
@@ -707,6 +750,7 @@ static void mh_begin(void) {
          * time. */
         start_scan();
     } else {
+        diag_stage = "idle";
         LOG_INF("no mouse bonded; waiting for a pairing trigger");
     }
 }
@@ -774,6 +818,9 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     }
 
     fail_streak_end();
+    link_encrypted = false;
+    pairing_finished = have_bond;
+    map_read_retries = 0;
     atomic_inc(&diag_links);
     diag_stage = "connected securing";
 
@@ -805,6 +852,10 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason) {
     LOG_INF("mouse disconnected (reason 0x%02x)", reason);
     reset_report_state();
     report_map_valid = false;
+    link_encrypted = false;
+    pairing_finished = false;
+    k_work_cancel_delayable(&discovery_retry);
+    k_work_cancel_delayable(&map_retry);
 
     bt_conn_unref(mouse_conn);
     mouse_conn = NULL;
@@ -835,6 +886,7 @@ void zmk_ble_mouse_host_pair(void) {
     diag_map_len = 0;
     diag_map_diff = -1;
     diag_peer_auth = diag_peer_key_size = 0;
+    diag_security_level = diag_bond_complete = diag_map_retries = 0;
     diag_found = diag_attempted = diag_accepted = diag_disconnect = diag_last_len = 0;
     atomic_set(&diag_scans, 0); atomic_set(&diag_matches, 0); atomic_set(&diag_links, 0);
     atomic_set(&diag_rx, 0); atomic_set(&diag_mouse, 0); atomic_set(&diag_keyboard, 0);
@@ -911,14 +963,15 @@ void em06_status_text(char *out, size_t size) {
     snprintk(out, size,
         "EM06 STATUS\nStage: %s\nBond: %u Link: %u\nScan: %u Match: %u Conn: %u\n"
         "HID: %u Map: %u/166 Diff: %d Valid: %u\nSub queued: %u/%u\n"
-        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\n",
+        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\n",
         diag_stage, (unsigned)have_bond, (unsigned)(mouse_conn != NULL && !connecting),
         (unsigned)atomic_get(&diag_scans), (unsigned)atomic_get(&diag_matches),
         (unsigned)atomic_get(&diag_links), diag_found, diag_map_len, diag_map_diff,
         (unsigned)report_map_valid, diag_accepted, diag_attempted,
         (unsigned)atomic_get(&diag_rx), (unsigned)atomic_get(&diag_mouse),
         (unsigned)atomic_get(&diag_keyboard), (unsigned)atomic_get(&diag_other),
-        diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size);
+        diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size,
+        diag_security_level, diag_bond_complete, diag_map_retries);
 }
 
 void zmk_ble_mouse_host_dump(void) {
@@ -975,10 +1028,12 @@ static void on_security_changed(struct bt_conn *conn, bt_security_t level,
         bt_conn_disconnect(conn, BT_HCI_ERR_AUTH_FAIL); /* triggers rescan via disconnect */
         return;
     }
+    diag_security_level = level;
     LOG_INF("PAIR: security established, level %d (encrypted)", level);
     if (level >= BT_SECURITY_L2) {
-        diag_stage = "encrypted";
-        start_discovery(conn);
+        link_encrypted = true;
+        diag_stage = pairing_finished ? "encrypted" : "waiting for bond";
+        schedule_secure_discovery();
     }
 }
 
@@ -1003,9 +1058,12 @@ static void on_pairing_complete(struct bt_conn *conn, bool bonded) {
     }
     bt_addr_le_copy(&mouse_addr, bt_conn_get_dst(conn));
     have_bond = true;
+    pairing_finished = true;
+    diag_bond_complete++;
     pairing_requested = false; /* pairing session complete; back to reconnect-only */
     int err = settings_save_one("mouse_host/addr", &mouse_addr, sizeof(mouse_addr));
     if (err) diag_fail("save bond", err);
+    schedule_secure_discovery();
 
     char s[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(&mouse_addr, s, sizeof(s));
