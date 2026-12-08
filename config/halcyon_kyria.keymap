@@ -520,7 +520,7 @@
                 &kp F8                      // 8
                 &kp F9                      // 9
                 &kp F10                     // 10
-                &none             // 11
+                &kp F13             // 11
                 // Row 1, left - positions 12-17
                 &trans            // 12
                 &kp LGUI                    // 13
@@ -535,7 +535,7 @@
                 &kp F5                      // 20
                 &kp F6                      // 21
                 &kp F11                     // 22
-                &none                       // 23
+                &kp F14                       // 23
 
                 // Row 2, left - positions 24-29
                 &trans                      // 24
@@ -557,7 +557,7 @@
                 &kp F2                      // 36
                 &kp F3                      // 37
                 &kp F12                     // 38
-                &none                       // 39
+                &kp F15                       // 39
 
                 // Thumbs, left - positions 40-44
                 &trans            // 40
