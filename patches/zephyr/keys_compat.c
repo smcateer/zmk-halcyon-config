@@ -462,7 +462,7 @@ static int keys_set_impl(const char *name, size_t len_rd, settings_read_cb read_
 	}
 
 #if !defined(CONFIG_BT_SMP_SC_PAIR_ONLY)
-	if (len != expected) {
+	if ((size_t)len != expected) {
 		return -EINVAL;
 	}
 	/* Reject inconsistent key types rather than weakening normal bonds.

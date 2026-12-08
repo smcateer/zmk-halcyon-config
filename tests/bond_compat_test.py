@@ -25,8 +25,8 @@ prefix = r"""
 #include <errno.h>
 #define CONFIG_BT_SETTINGS 1
 #define CONFIG_BT_ID_MAX 1
-#define CONFIG_BT_KEYS_OVERWRITE_OLDEST 0
-#define IS_ENABLED(x) (x)
+#define IS_ENABLED(x) 0
+#define __ASSERT_NO_MSG(x) assert(x)
 #define BUILD_ASSERT(x, msg) _Static_assert(x, msg)
 #define ROUND_UP(x,a) (((x)+(a)-1)/(a)*(a))
 #define LOG_ERR(...) ((void)0)
