@@ -27,6 +27,9 @@
 #include <zmk/hid.h>
 #include <zmk/split/central.h>
 #include <dt-bindings/zmk/keys.h>
+#if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
+#include <zmk/ble_mouse_host.h>
+#endif
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -41,7 +44,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 /* Each character occupies two queue entries; reserve the final cleanup event. */
 BUILD_ASSERT(CONFIG_ZMK_BEHAVIORS_QUEUE_SIZE >=
                  2 * (sizeof(BUILD_HEADER) - 1 +
-                      2 * (sizeof("RIGHT  [############]  100%\n") - 1)) + 1,
+                      (2 + IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)) *
+                          (sizeof("RIGHT  [############]  100%\n") - 1)) + 1,
              "Kyria diagnostic exceeds behavior queue capacity");
 
 static atomic_t active_sequences;
@@ -118,12 +122,12 @@ static void type_text(struct zmk_behavior_binding_event *event, const char *s) {
 }
 
 static void type_line(struct zmk_behavior_binding_event *event,
-                      const char *label, uint8_t pct) {
+                      const char *label, int pct) {
     type_text(event, label);
     type_char(event, '[');
 
     /* Round percentage to the closest of the 12 bar segments. */
-    unsigned filled = pct == 0 ? 0 : ((unsigned)pct * BAR_WIDTH + 50) / 100;
+    unsigned filled = pct < 0 ? 0 : ((unsigned)pct * BAR_WIDTH + 50) / 100;
     if (filled > BAR_WIDTH) {
         filled = BAR_WIDTH;
     }
@@ -132,7 +136,7 @@ static void type_line(struct zmk_behavior_binding_event *event,
     }
     type_text(event, "]  ");
 
-    if (pct == 0) {
+    if (pct < 0) {
         type_text(event, "--");
     } else if (pct >= 100) {
         type_text(event, "100");
@@ -173,8 +177,11 @@ static int on_pressed(struct zmk_behavior_binding *binding,
     zmk_hid_masked_modifiers_set(0xFF);
 
     type_text(&event, BUILD_HEADER);
-    type_line(&event, "LEFT   ", left);
-    type_line(&event, "RIGHT  ", right);
+    type_line(&event, "LEFT   ", left ? left : -1);
+    type_line(&event, "RIGHT  ", right ? right : -1);
+#if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
+    type_line(&event, "EM06   ", em06_battery_level());
+#endif
 
     struct zmk_behavior_binding end = {
         .behavior_dev = binding->behavior_dev,

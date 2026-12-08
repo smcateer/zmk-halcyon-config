@@ -28,6 +28,10 @@ static inline bool em06_known_map_allowed(unsigned att_error, size_t bytes_recei
     return att_error == 0x05 && bytes_received == 0 && pnp && hid_info &&
            reports && subscriptions && secured_bond;
 }
+/* Standard BAS percentage, not the keyboard halves' zero sentinel. */
+static inline int em06_decode_battery(const uint8_t *p, size_t n) {
+    return p && n == 1 && p[0] <= 100 ? p[0] : -1;
+}
 enum em06_kind { EM06_MOUSE, EM06_KEYBOARD, EM06_CONSUMER };
 struct em06_report { enum em06_kind kind; uint8_t buttons, modifiers; int16_t x,y; int8_t wheel,pan; };
 static inline int16_t em06_s16(const uint8_t *p) {

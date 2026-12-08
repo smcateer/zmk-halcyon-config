@@ -2,6 +2,13 @@
 #include "../src/em06_report.h"
 int main(void) {
     struct em06_report r;
+    const uint8_t empty[] = {0}, half[] = {50}, full[] = {100}, invalid[] = {101};
+    assert(em06_decode_battery(empty, 1) == 0);
+    assert(em06_decode_battery(half, 1) == 50);
+    assert(em06_decode_battery(full, 1) == 100);
+    assert(em06_decode_battery(invalid, 1) == -1);
+    assert(em06_decode_battery(half, 0) == -1);
+    assert(em06_decode_battery(NULL, 1) == -1);
     assert(sizeof(em06_report_map)==166);
     const uint8_t pnp[]={0x02,0xa7,0x25,0x67,0xfa,0,3};
     const uint8_t wrong_pnp[]={0x02,0xa7,0x25,0x67,0xfa,0,4};
