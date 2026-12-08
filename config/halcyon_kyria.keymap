@@ -62,6 +62,21 @@
 
 / {
     behaviors {
+        mouse_pair: mouse_pair {
+            compatible = "zmk,behavior-mouse-host-pair";
+            #binding-cells = <0>;
+            display-name = "Pair EM06";
+        };
+        mouse_unpair: mouse_unpair {
+            compatible = "zmk,behavior-mouse-host-unpair";
+            #binding-cells = <0>;
+            display-name = "Unpair EM06";
+        };
+        mouse_dump: mouse_dump {
+            compatible = "zmk,behavior-mouse-host-dump";
+            #binding-cells = <0>;
+            display-name = "EM06 debug log";
+        };
         // These behaviors are implemented on the central dongle.
         kyria_encoder_mode: kyria_encoder_mode {
             compatible = "zmk,behavior-kyria-encoder-mode";
@@ -364,17 +379,17 @@
                 &none             // 49
                 // Encoder, left push action - position 50
                 &kp LG(TAB)       // 50
-                // Blank, left - unused encoder key positions 51-54
+                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
                 &none             // 51
-                &none             // 52
-                &none             // 53
+                &mkp MB5             // 52
+                &mkp MB4             // 53
                 &none             // 54
 
-                // Blank, right - unused encoder key positions 55-58
-                &none             // 55
-                &none             // 56
-                &none             // 57
-                &none             // 58
+                // EM06 M5-M8 (55-58)
+                &mkp MB2             // 55
+                &mkp MB3             // 56
+                &mkp MB1             // 57
+                &kp LCTRL             // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59
@@ -468,17 +483,17 @@
                 &trans            // 49
                 // Encoder, left push action - position 50
                 &none             // 50
-                // Blank, left - unused encoder key positions 51-54
+                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
                 &none                       // 51
-                &none                       // 52
-                &none                       // 53
+                &trans                       // 52
+                &trans                       // 53
                 &none                       // 54
 
-                // Blank, right - unused encoder key positions 55-58
-                &none                       // 55
-                &none                       // 56
-                &none                       // 57
-                &none                       // 58
+                // EM06 M5-M8 (55-58)
+                &trans                       // 55
+                &trans                       // 56
+                &trans                       // 57
+                &trans                       // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59
@@ -509,7 +524,7 @@
                 // Row 0, left - positions 0-5
                 &tog FUNC                   // 0
                 &kyria_battery    // 01
-                &none                       // 2
+                &mouse_pair                       // 2
                 &kp LC(LS(TAB))             // 3
                 &kp LC(TAB)                 // 4
                 &kp LG(TAB)                 // 5
@@ -539,8 +554,8 @@
 
                 // Row 2, left - positions 24-29
                 &trans                      // 24
-                &none                       // 25
-                &none                       // 26
+                &mouse_unpair                       // 25
+                &mouse_dump                       // 26
                 &none              // 27
                 &none             // 28
                 &kp LS(LA(LCTRL))                     // 29
@@ -574,17 +589,17 @@
                 &trans            // 49
                 // Encoder, left push action - position 50
                 &none             // 50
-                // Blank, left - unused encoder key positions 51-54
+                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
                 &none                       // 51
-                &none                       // 52
-                &none                       // 53
+                &trans                       // 52
+                &trans                       // 53
                 &none                       // 54
 
-                // Blank, right - unused encoder key positions 55-58
-                &none                       // 55
-                &none                       // 56
-                &none                       // 57
-                &none                       // 58
+                // EM06 M5-M8 (55-58)
+                &trans                       // 55
+                &trans                       // 56
+                &trans                       // 57
+                &trans                       // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59
@@ -680,17 +695,17 @@
                 &trans            // 49
                 // Encoder, left push action - position 50
                 &none             // 50
-                // Blank, left - unused encoder key positions 51-54
+                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
                 &none                  // 51
-                &none                  // 52
-                &none                  // 53
+                &trans                  // 52
+                &trans                  // 53
                 &none                  // 54
 
-                // Blank, right - unused encoder key positions 55-58
-                &none                  // 55
-                &none                  // 56
-                &none                  // 57
-                &none                  // 58
+                // EM06 M5-M8 (55-58)
+                &trans                  // 55
+                &trans                  // 56
+                &trans                  // 57
+                &trans                  // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59
@@ -788,17 +803,17 @@
 
                 // Encoder, left push action - position 50
                 &none             // 50
-                // Blank, left - unused encoder key positions 51-54
+                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
                 &none              // 51
-                &none              // 52
-                &none              // 53
+                &trans              // 52
+                &trans              // 53
                 &none              // 54
 
-                // Blank, right - unused encoder key positions 55-58
-                &none              // 55
-                &none              // 56
-                &none              // 57
-                &none              // 58
+                // EM06 M5-M8 (55-58)
+                &trans              // 55
+                &trans              // 56
+                &trans              // 57
+                &trans              // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59

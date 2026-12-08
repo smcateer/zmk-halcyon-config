@@ -64,3 +64,10 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     src/behavior_kyria_encoder_mode.c
     src/behavior_kyria_encoder_action.c)
 endif()
+
+# EM06 HID host, built on the central dongle only.
+if(CONFIG_ZMK_BLE_MOUSE_HOST)
+  target_include_directories(app PRIVATE include)
+  target_sources(app PRIVATE src/em06_host.c
+    src/behavior_mouse_host_pair.c src/behavior_mouse_host_unpair.c src/behavior_mouse_host_dump.c)
+endif()

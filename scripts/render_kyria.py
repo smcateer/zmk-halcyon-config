@@ -13,7 +13,7 @@ import re
 
 LAYERS = ("base_layer", "num_layer", "function_layer", "nav_layer", "sym_layer")
 VISIBLE_POSITIONS = list(range(51)) + [59]
-UNUSED_POSITIONS = set(range(51, 59))
+UNUSED_POSITIONS = {51, 54}  # M1 and M4 are onboard EM06 actions
 # Symbolic modifier labels are for the SVG only; the ZMK keymap is unchanged.
 MODIFIERS = {"LG": "⌘", "LC": "∧", "LS": "⇧", "LA": "⎇",
              "RG": "⌘", "RC": "∧", "RS": "⇧", "RA": "⎇"}
@@ -178,7 +178,7 @@ def run(root, output_dir):
     (output_dir / "halcyon_kyria-layout.json").write_text(json.dumps(geometry, indent=2) + "\n", encoding="utf-8")
     # JSON is valid YAML; avoiding extra runtime dependencies for this conversion step.
     (output_dir / "halcyon_kyria.yaml").write_text(json.dumps({"layers": layers}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Generated {len(layers)} layers of {len(geometry)} physical controls (8 unused slots omitted)")
+    print(f"Generated {len(layers)} layers of {len(geometry)} physical controls (8 EM06 virtual/reserved slots omitted)")
 
 
 if __name__ == "__main__":

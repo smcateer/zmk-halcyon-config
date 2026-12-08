@@ -15,3 +15,33 @@ config ZMK_BEHAVIOR_KYRIA_ENCODER
     help
       Dynamic encoder dispatch according to held modes and the ordinary
       keyboard layer, without encoder-specific layers.
+
+config ZMK_BLE_MOUSE_HOST
+    bool "Experimental EM06 Bluetooth HID host"
+    default y
+    depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE && DT_HAS_ZMK_BLE_MOUSE_HOST_ENABLED
+    select ZMK_POINTING
+    select BT_CENTRAL
+    select BT_OBSERVER
+    select BT_GATT_CLIENT
+    select BT_GATT_AUTO_DISCOVER_CCC
+    select BT_SMP
+    select BT_EXT_ADV
+
+if ZMK_BLE_MOUSE_HOST
+config ZMK_BLE_MOUSE_HOST_MAX_REPORTS
+    int
+    default 6
+config ZMK_BLE_MOUSE_HOST_WAIT_FOR_SPLIT
+    bool
+    default y
+config ZMK_BLE_MOUSE_HOST_RETRY_LOG_INTERVAL_SEC
+    int
+    default 600
+config ZMK_BLE_MOUSE_HOST_FORGET_ON_BOOT
+    bool
+    default n
+module = ZMK_BLE_MOUSE_HOST
+module-str = EM06 host
+source "subsys/logging/Kconfig.template.log_config"
+endif

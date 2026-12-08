@@ -61,3 +61,8 @@ The branch and seven-character commit identify the config repository checkout us
 The [render script](./scripts/render_kyria.py) turns the ZMK keymap into input for keymap-drawer. It includes the encoder push buttons and skips the eight unused firmware positions. The SVG is checked in alongside the keymap so the diagram can show what’s on the branch you’re looking at.
 
 ![Kyria keymap](./diagrams/halcyon_kyria.svg)
+
+
+## Experimental EM06 host (em06-hid-host)
+
+See [EM06 setup and test notes](docs/em06.md). The existing Halcyon layout has 60 positions; this branch repurposes the eight unused encoder-module positions 51–58 as M1–M8, without moving the physical keyboard keys or encoders. The keyboard diagram intentionally omits these virtual slots.
