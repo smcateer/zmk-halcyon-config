@@ -96,7 +96,7 @@ static void type_text(struct zmk_behavior_binding_event *event, const char *s) {
 static int on_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
     if (!atomic_cas(&printing, 0, 1)) return ZMK_BEHAVIOR_OPAQUE;
-    char status[320];
+    char status[380];
     em06_status_text(status, sizeof(status));
     zmk_ble_mouse_host_dump();
     type_text(&event, status);

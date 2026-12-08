@@ -101,6 +101,19 @@ static unsigned map_read_retries;
 static unsigned diag_security_level;
 static unsigned diag_bond_complete;
 static unsigned diag_map_retries;
+static uint16_t diag_mtu;
+static unsigned diag_preflight_step;
+static unsigned diag_sub_confirmed;
+static uint16_t info_handle;
+static bool mtu_done;
+static struct bt_gatt_exchange_params mtu_exchange;
+static struct bt_gatt_read_params preflight_read;
+static unsigned preflight_step;
+static uint16_t preflight_handles[8];
+static uint8_t preflight_expected[8];
+static unsigned preflight_count;
+static unsigned subscribe_next;
+static void start_preflight(struct bt_conn *conn);
 static atomic_t release_pending;
 static atomic_t report_epoch;
 /* Diagnostic state is retained after disconnect so the cause is visible. */
@@ -266,6 +279,12 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
     if (length == 7) atomic_inc(&diag_mouse);
     else if (length == 8) atomic_inc(&diag_keyboard);
     else atomic_inc(&diag_other);
+    /* Linux subscribes before reading the map. Never deliver any unvalidated
+     * input, even if the peer sends notifications during initialization. */
+    if (!report_map_valid || !link_encrypted || !have_bond) return BT_GATT_ITER_CONTINUE;
+    if ((params->value_handle == report_handles[0] && length != 7) ||
+        (params->value_handle == report_handles[1] && length != 8) ||
+        (params->value_handle == report_handles[2] && length != 2)) return BT_GATT_ITER_CONTINUE;
     if (length != 7 && length != 8 && length != 2) return BT_GATT_ITER_CONTINUE;
     memcpy(r.buf, data, r.len);
     if (k_msgq_put(&rep_q, &r, K_NO_WAIT) == 0) {
@@ -331,55 +350,139 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
         bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
         return BT_GATT_ITER_STOP;
     }
-    diag_stage = "map verified";
+    diag_stage = "ready";
     diag_error_at = "none";
     diag_error = 0;
-    do_subscribes(conn);
     return BT_GATT_ITER_STOP;
 }
 
-static void do_subscribe(struct bt_conn *conn, uint16_t value_handle, int idx) {
-    sub[idx].notify = notify_cb;
-    sub[idx].value = BT_GATT_CCC_NOTIFY;
-    sub[idx].value_handle = value_handle;
-    sub[idx].ccc_handle = BT_GATT_AUTO_DISCOVER_CCC_HANDLE; /* auto-discover */
-    sub[idx].disc_params = &sub_disc[idx];
-    sub[idx].end_handle = svc_end;
+/* Validate input report references before enabling CCC notifications, as
+ * observed in the Linux trace. The exact descriptor is still mandatory
+ * before forwarding any data. */
+static void subscribe_one(struct bt_conn *conn);
 
-    diag_attempted++;
-    int err = bt_gatt_subscribe(conn, &sub[idx]);
-    if (err && err != -EALREADY) {
-        diag_fail("subscribe", err);
-        LOG_ERR("subscribe (handle %u) failed (err %d)", value_handle, err);
-    } else {
-        diag_accepted++;
-        LOG_INF("subscribed to input report (handle %u)", value_handle);
+static void subscription_done(struct bt_conn *conn, uint8_t err,
+                              struct bt_gatt_subscribe_params *params) {
+    ARG_UNUSED(params);
+    if (conn != mouse_conn) return;
+    if (err) {
+        diag_fail("subscribe att", err);
+        diag_stage = "subscribe failed";
+        return;
     }
+    diag_sub_confirmed++;
+    subscribe_next++;
+    subscribe_one(conn);
 }
 
-/* Subscribe to every notifying HID input report (report protocol) AND, if
- * present, the boot mouse report -- so we receive pointer data regardless of the
- * mouse's active protocol mode. Most BLE mice ignore a switch to boot protocol
- * and keep sending report-protocol notifications. Protocol Mode resets to Report
- * on each connection (per HOGP), so we leave it at the default. */
+static void subscribe_one(struct bt_conn *conn) {
+    if (subscribe_next == (unsigned)n_reports) {
+        subscribe_phase(conn);
+        return;
+    }
+    unsigned i = subscribe_next;
+    sub[i].notify = notify_cb;
+    sub[i].subscribe = subscription_done;
+    sub[i].value = BT_GATT_CCC_NOTIFY;
+    sub[i].value_handle = report_handles[i];
+    /* The captured EM06 layout places Report Reference at +1, CCC at +2.
+     * The preflight verifies the reference; auto-discovery locates CCC. */
+    sub[i].ccc_handle = BT_GATT_AUTO_DISCOVER_CCC_HANDLE;
+    sub[i].disc_params = &sub_disc[i];
+    sub[i].end_handle = report_handles[i] + 2;
+    sub[i].min_security = BT_SECURITY_L2;
+    atomic_set_bit(sub[i].flags, BT_GATT_SUBSCRIBE_FLAG_VOLATILE);
+    diag_attempted++;
+    int err = bt_gatt_subscribe(conn, &sub[i]);
+    if (err) {
+        diag_fail("subscribe start", err);
+        diag_stage = "subscribe failed";
+        return;
+    }
+    n_subs = i + 1;
+    diag_accepted++;
+}
+
 static void do_subscribes(struct bt_conn *conn) {
     diag_stage = "subscribing";
-    diag_attempted = diag_accepted = 0;
-    n_subs = 0;
-    for (int i = 0; i < n_reports && n_subs < MAX_SUBS; i++) {
-        do_subscribe(conn, report_handles[i], n_subs++);
-    }
-    /* EM06 report protocol only, never subscribe to boot reports. */
+    diag_attempted = diag_accepted = diag_sub_confirmed = 0;
+    subscribe_next = n_subs = 0;
     use_boot = false;
-
-    diag_stage = diag_accepted ? "subscriptions queued" : "no subscriptions";
-    LOG_INF("mouse ready: %d subscription(s) (%d report char(s) + %s boot)", n_subs, n_reports,
-            boot_mouse_handle ? "1" : "0");
+    subscribe_one(conn);
 }
 
-/* Read & parse the report map FIRST, then subscribe (in read_map_cb). A GATT
- * read issued while subscribe CCC writes are in flight can fail or be starved,
- * which previously left us decoding reports with the wrong (boot) layout. */
+static void preflight_next(struct bt_conn *conn);
+static uint8_t preflight_cb(struct bt_conn *conn, uint8_t err,
+                            struct bt_gatt_read_params *params, const void *data,
+                            uint16_t len) {
+    ARG_UNUSED(params);
+    if (conn != mouse_conn) return BT_GATT_ITER_STOP;
+    if (err || !data || len != preflight_expected[preflight_step]) {
+        diag_fail("preflight read", err ? err : -EINVAL);
+        diag_stage = "preflight failed";
+        return BT_GATT_ITER_STOP;
+    }
+    const uint8_t *bytes = data;
+    if (preflight_step == 1 && bytes[0] != 1) {
+        diag_fail("protocol mode", bytes[0]);
+        diag_stage = "preflight failed";
+        return BT_GATT_ITER_STOP;
+    }
+    if (preflight_step >= 3 && (preflight_step & 1) &&
+        (bytes[0] != (preflight_step - 1) / 2 || bytes[1] != 1)) {
+        diag_fail("report reference", -EINVAL);
+        diag_stage = "preflight failed";
+        return BT_GATT_ITER_STOP;
+    }
+    preflight_step++;
+    preflight_next(conn);
+    return BT_GATT_ITER_STOP;
+}
+
+static void preflight_next(struct bt_conn *conn) {
+    diag_preflight_step = preflight_step;
+    if (preflight_step == preflight_count) {
+        do_subscribes(conn);
+        return;
+    }
+    preflight_read.func = preflight_cb;
+    preflight_read.handle_count = 1;
+    preflight_read.single.handle = preflight_handles[preflight_step];
+    preflight_read.single.offset = 0;
+    int err = bt_gatt_read(conn, &preflight_read);
+    if (err) {
+        diag_fail("preflight start", err);
+        diag_stage = "preflight failed";
+    }
+}
+
+static void start_preflight(struct bt_conn *conn) {
+    diag_found = n_reports;
+    diag_stage = "preflight";
+    if (!info_handle || !proto_handle || !map_handle || n_reports != 3 ||
+        report_handles[2] + 2 > svc_end) {
+        diag_fail("hid layout", -EINVAL);
+        diag_stage = "preflight failed";
+        return;
+    }
+    preflight_handles[0] = info_handle;
+    preflight_handles[1] = proto_handle;
+    preflight_expected[0] = 4;
+    preflight_expected[1] = 1;
+    const uint8_t sizes[] = {7,8,2};
+    for (unsigned i = 0; i < 3; i++) {
+        preflight_handles[2+2*i] = report_handles[i];
+        preflight_expected[2+2*i] = sizes[i];
+        preflight_handles[3+2*i] = report_handles[i]+1;
+        preflight_expected[3+2*i] = 2;
+    }
+    preflight_count = 8;
+    preflight_step = 0;
+    preflight_next(conn);
+}
+
+/* Read the map only after the protocol and report references have been
+ * checked and all three notification subscriptions acknowledged. */
 static void subscribe_phase(struct bt_conn *conn) {
     diag_found = n_reports;
     diag_stage = "reading map";
@@ -416,12 +519,14 @@ static uint8_t disc_chrc_cb(struct bt_conn *conn, const struct bt_gatt_attr *att
     if (!attr) {
         LOG_INF("HID characteristics: %d report(s), boot=%s, proto=%s, map=%s", n_reports,
                 boot_mouse_handle ? "y" : "n", proto_handle ? "y" : "n", map_handle ? "y" : "n");
-        subscribe_phase(conn);
+        start_preflight(conn);
         return BT_GATT_ITER_STOP;
     }
 
     struct bt_gatt_chrc *c = attr->user_data;
-    if (!bt_uuid_cmp(c->uuid, BT_UUID_HIDS_PROTOCOL_MODE)) {
+    if (!bt_uuid_cmp(c->uuid, BT_UUID_HIDS_INFO)) {
+        info_handle = c->value_handle;
+    } else if (!bt_uuid_cmp(c->uuid, BT_UUID_HIDS_PROTOCOL_MODE)) {
         proto_handle = c->value_handle;
     } else if (!bt_uuid_cmp(c->uuid, BT_UUID_HIDS_REPORT_MAP)) {
         map_handle = c->value_handle;
@@ -491,7 +596,36 @@ static void schedule_secure_discovery(void) {
     }
 }
 
+static void mtu_done_cb(struct bt_conn *conn, uint8_t err,
+                        struct bt_gatt_exchange_params *params) {
+    ARG_UNUSED(params);
+    if (conn != mouse_conn) return;
+    diag_mtu = bt_gatt_get_mtu(conn);
+    if (err) {
+        diag_fail("mtu exchange", err);
+        diag_stage = "mtu failed";
+        return;
+    }
+    mtu_done = true;
+    k_work_reschedule(&discovery_retry, K_MSEC(30));
+}
+
 static void start_discovery(struct bt_conn *conn) {
+    if (!mtu_done) {
+        diag_stage = "exchange mtu";
+        mtu_exchange.func = mtu_done_cb;
+        int err = bt_gatt_exchange_mtu(conn, &mtu_exchange);
+        if (err == -EALREADY) {
+            mtu_done = true;
+            diag_mtu = bt_gatt_get_mtu(conn);
+        } else {
+            if (err) {
+                diag_fail("mtu start", err);
+                diag_stage = "mtu failed";
+            }
+            return;
+        }
+    }
     if (disc_started) {
         return;
     }
@@ -499,7 +633,7 @@ static void start_discovery(struct bt_conn *conn) {
     diag_stage = "discovering hid";
 
     n_reports = 0;
-    proto_handle = map_handle = boot_mouse_handle = 0;
+    proto_handle = map_handle = boot_mouse_handle = info_handle = 0;
     /* Drop any layout parsed from a previous mouse. subscribe_phase() normally
      * clears this before re-reading the report map, but not if the (new) mouse
      * has no Report Map characteristic -- without this reset we would then keep
@@ -821,6 +955,8 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     link_encrypted = false;
     pairing_finished = have_bond;
     map_read_retries = 0;
+    mtu_done = false;
+    diag_mtu = diag_preflight_step = diag_sub_confirmed = 0;
     atomic_inc(&diag_links);
     diag_stage = "connected securing";
 
@@ -963,7 +1099,7 @@ void em06_status_text(char *out, size_t size) {
     snprintk(out, size,
         "EM06 STATUS\nStage: %s\nBond: %u Link: %u\nScan: %u Match: %u Conn: %u\n"
         "HID: %u Map: %u/166 Diff: %d Valid: %u\nSub queued: %u/%u\n"
-        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\n",
+        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\nMTU: %u Preflight: %u Sub OK: %u\n",
         diag_stage, (unsigned)have_bond, (unsigned)(mouse_conn != NULL && !connecting),
         (unsigned)atomic_get(&diag_scans), (unsigned)atomic_get(&diag_matches),
         (unsigned)atomic_get(&diag_links), diag_found, diag_map_len, diag_map_diff,
@@ -971,7 +1107,7 @@ void em06_status_text(char *out, size_t size) {
         (unsigned)atomic_get(&diag_rx), (unsigned)atomic_get(&diag_mouse),
         (unsigned)atomic_get(&diag_keyboard), (unsigned)atomic_get(&diag_other),
         diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size,
-        diag_security_level, diag_bond_complete, diag_map_retries);
+        diag_security_level, diag_bond_complete, diag_map_retries, diag_mtu, diag_preflight_step, diag_sub_confirmed);
 }
 
 void zmk_ble_mouse_host_dump(void) {
