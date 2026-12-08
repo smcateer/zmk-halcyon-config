@@ -6,3 +6,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cc -std=c11 -Wall -Wextra -Werror tests/em06_report_test.c -o /tmp/em06-test && /tmp/em06-test
+
+      - run: python3 tests/bond_compat_test.py
