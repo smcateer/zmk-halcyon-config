@@ -39,6 +39,7 @@
 #include <zmk/events/position_state_changed.h>
 #include <zephyr/sys/atomic.h>
 #include <string.h>
+#include <zephyr/sys/printk.h>
 #include "em06_report.h"
 
 LOG_MODULE_REGISTER(ble_mouse_host, CONFIG_ZMK_BLE_MOUSE_HOST_LOG_LEVEL);
@@ -96,6 +97,22 @@ static bool pairing_requested;
 static bool report_map_valid;
 static atomic_t release_pending;
 static atomic_t report_epoch;
+/* Diagnostic state is retained after disconnect so the cause is visible. */
+static const char *diag_stage = "idle";
+static const char *diag_error_at = "none";
+static int diag_error;
+static uint16_t diag_map_len;
+static int diag_map_diff = -1;
+static unsigned diag_found, diag_attempted, diag_accepted;
+static atomic_t diag_scans, diag_matches, diag_links, diag_rx, diag_mouse, diag_keyboard, diag_other;
+static unsigned diag_last_len;
+static unsigned diag_disconnect;
+
+static void diag_fail(const char *where, int error) {
+    diag_error_at = where;
+    diag_error = error;
+}
+
 
 static void mh_begin(void);
 static void start_discovery(struct bt_conn *conn);
@@ -235,12 +252,18 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
         .is_boot = (params->value_handle == boot_mouse_handle),
         .len = MIN(length, sizeof(r.buf)),
     };
+    atomic_inc(&diag_rx);
+    diag_last_len = length;
+    if (length == 7) atomic_inc(&diag_mouse);
+    else if (length == 8) atomic_inc(&diag_keyboard);
+    else atomic_inc(&diag_other);
     if (length != 7 && length != 8 && length != 2) return BT_GATT_ITER_CONTINUE;
     memcpy(r.buf, data, r.len);
     if (k_msgq_put(&rep_q, &r, K_NO_WAIT) == 0) {
         k_work_submit(&rep_work);
     } else {
         /* Lost state transition: fail closed, release held inputs and reconnect. */
+        diag_fail("report queue", -ENOMEM);
         reset_report_state();
         bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
     }
@@ -262,9 +285,16 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
         return BT_GATT_ITER_CONTINUE; /* keep reading (blob) until the full map is returned */
     }
 
+    diag_map_len = report_map_len;
+    diag_map_diff = -1;
+    for (unsigned i = 0; i < MIN(report_map_len, sizeof(em06_report_map)); i++) {
+        if (report_map[i] != em06_report_map[i]) { diag_map_diff = i; break; }
+    }
     report_map_valid = !err && report_map_len == sizeof(em06_report_map) &&
                        memcmp(report_map, em06_report_map, sizeof(em06_report_map)) == 0;
     if (!report_map_valid) {
+        diag_fail("map mismatch", err ? err : -EINVAL);
+        diag_stage = "map rejected";
         LOG_ERR("EM06 report map mismatch; refusing input");
         mh_paused = true;
         pairing_requested = false;
@@ -272,6 +302,7 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
         bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
         return BT_GATT_ITER_STOP;
     }
+    diag_stage = "map verified";
     do_subscribes(conn);
     return BT_GATT_ITER_STOP;
 }
@@ -284,10 +315,13 @@ static void do_subscribe(struct bt_conn *conn, uint16_t value_handle, int idx) {
     sub[idx].disc_params = &sub_disc[idx];
     sub[idx].end_handle = svc_end;
 
+    diag_attempted++;
     int err = bt_gatt_subscribe(conn, &sub[idx]);
     if (err && err != -EALREADY) {
+        diag_fail("subscribe", err);
         LOG_ERR("subscribe (handle %u) failed (err %d)", value_handle, err);
     } else {
+        diag_accepted++;
         LOG_INF("subscribed to input report (handle %u)", value_handle);
     }
 }
@@ -298,6 +332,8 @@ static void do_subscribe(struct bt_conn *conn, uint16_t value_handle, int idx) {
  * and keep sending report-protocol notifications. Protocol Mode resets to Report
  * on each connection (per HOGP), so we leave it at the default. */
 static void do_subscribes(struct bt_conn *conn) {
+    diag_stage = "subscribing";
+    diag_attempted = diag_accepted = 0;
     n_subs = 0;
     for (int i = 0; i < n_reports && n_subs < MAX_SUBS; i++) {
         do_subscribe(conn, report_handles[i], n_subs++);
@@ -305,6 +341,7 @@ static void do_subscribes(struct bt_conn *conn) {
     /* EM06 report protocol only, never subscribe to boot reports. */
     use_boot = false;
 
+    diag_stage = diag_accepted ? "subscriptions queued" : "no subscriptions";
     LOG_INF("mouse ready: %d subscription(s) (%d report char(s) + %s boot)", n_subs, n_reports,
             boot_mouse_handle ? "1" : "0");
 }
@@ -313,6 +350,8 @@ static void do_subscribes(struct bt_conn *conn) {
  * read issued while subscribe CCC writes are in flight can fail or be starved,
  * which previously left us decoding reports with the wrong (boot) layout. */
 static void subscribe_phase(struct bt_conn *conn) {
+    diag_found = n_reports;
+    diag_stage = "reading map";
     if (map_handle) {
         report_map_len = 0;
         report_map_valid = false;
@@ -322,10 +361,12 @@ static void subscribe_phase(struct bt_conn *conn) {
         map_read.single.offset = 0;
         int err = bt_gatt_read(conn, &map_read);
         if (err) {
+            diag_fail("map read", err);
             LOG_ERR("report map read failed (err %d)", err);
             bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
         }
     } else {
+        diag_fail("no map", -ENOENT);
         LOG_ERR("EM06 has no report map");
         mh_paused = true;
         pairing_requested = false;
@@ -361,6 +402,7 @@ static uint8_t disc_chrc_cb(struct bt_conn *conn, const struct bt_gatt_attr *att
 static uint8_t disc_service_cb(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                struct bt_gatt_discover_params *params) {
     if (!attr) {
+        diag_fail("no hid service", -ENOENT);
         if (pairing_attempt) {
             /* We connected to a scan match that has no HID service -- a device
              * that advertised the mouse appearance but isn't one. Undo the bond
@@ -378,6 +420,7 @@ static uint8_t disc_service_cb(struct bt_conn *conn, const struct bt_gatt_attr *
         return BT_GATT_ITER_STOP;
     }
 
+    diag_stage = "hid service found";
     struct bt_gatt_service_val *v = attr->user_data;
     svc_end = v->end_handle;
     LOG_INF("HID service handles %u..%u", attr->handle, svc_end);
@@ -390,6 +433,7 @@ static uint8_t disc_service_cb(struct bt_conn *conn, const struct bt_gatt_attr *
 
     int err = bt_gatt_discover(conn, &disc);
     if (err) {
+        diag_fail("characteristic discovery", err);
         LOG_ERR("characteristic discovery failed (err %d)", err);
     }
     return BT_GATT_ITER_STOP;
@@ -408,6 +452,7 @@ static void start_discovery(struct bt_conn *conn) {
         return;
     }
     disc_started = true;
+    diag_stage = "discovering hid";
 
     n_reports = 0;
     proto_handle = map_handle = boot_mouse_handle = 0;
@@ -437,6 +482,7 @@ static void start_discovery(struct bt_conn *conn) {
          * otherwise leave the mouse connected+secured but never subscribed --
          * connected but silently unresponsive. Retry a few times rather than
          * giving up on the first failure. */
+        diag_fail("service discovery", err);
         disc_started = false;
         if (retry_count < 5) {
             retry_count++;
@@ -485,10 +531,12 @@ static void connect_to(const bt_addr_le_t *addr) {
     static int last_create_err;
 
     connecting = true;
+    diag_stage = "connecting";
     mh_scan_stop();
 
     int err = bt_conn_le_create(addr, BT_CONN_LE_CREATE_CONN, MH_CONN_PARAM, &mouse_conn);
     if (err) {
+        diag_fail("connection create", err);
         if (err != last_create_err) {
             LOG_WRN("create connection failed (err %d); retrying in 1 s", err);
         }
@@ -523,6 +571,7 @@ static void scan_cb(const bt_addr_le_t *addr, int8_t rssi, uint8_t adv_type,
         return;
     }
 
+    atomic_inc(&diag_scans);
     bool match = false;
     bt_data_parse(ad, is_em06_ad, &match);
     if (!match) {
@@ -532,6 +581,7 @@ static void scan_cb(const bt_addr_le_t *addr, int8_t rssi, uint8_t adv_type,
     char s[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(addr, s, sizeof(s));
     LOG_INF("found HID mouse %s (rssi %d), connecting", s, rssi);
+    atomic_inc(&diag_matches);
     pairing_attempt = true; /* scanning only ever runs during fresh pairing */
     connect_to(addr);
 }
@@ -541,12 +591,14 @@ static K_WORK_DELAYABLE_DEFINE(scan_retry, scan_retry_fn);
 
 static void start_scan(void) {
     mode = MH_SCAN;
+    diag_stage = "scanning";
     int err = bt_le_scan_start(BT_LE_SCAN_ACTIVE, scan_cb);
     if (err && err != -EALREADY) {
         /* A pairing scan can be requested while the BT stack is still busy
          * (e.g. -EBUSY), so a start can transiently fail. Retry shortly rather
          * than going silent until some other event (disconnect, another
          * pairing key press) happens to call mh_begin() again. */
+        diag_fail("scan start", err);
         LOG_ERR("scan start failed (err %d); retrying shortly", err);
         k_work_reschedule(&scan_retry, K_MSEC(200));
     } else {
@@ -626,6 +678,7 @@ static void mh_begin(void) {
      * scan to find a lost peripheral: hold off until the split is back.
      * on_connected() resumes us when it reconnects. */
     if (split_missing()) {
+        diag_stage = "waiting for halves";
         if (!split_wait_logged) {
             LOG_INF("split peripheral not connected; holding mouse (re)connect");
             split_wait_logged = true;
@@ -681,6 +734,7 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     connecting = false;
 
     if (err) {
+        diag_fail("connect callback", err);
         fail_streak++;
         fail_unlogged++;
         if (fail_log_due()) {
@@ -703,6 +757,8 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     }
 
     fail_streak_end();
+    atomic_inc(&diag_links);
+    diag_stage = "connected securing";
 
     char addr[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
@@ -710,6 +766,7 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
             have_bond ? "yes" : "no");
     int sec = bt_conn_set_security(conn, BT_SECURITY_L2);
     if (sec) {
+        diag_fail("set security", sec);
         LOG_WRN("set_security failed (err %d); refusing unencrypted input", sec);
         bt_conn_disconnect(conn, BT_HCI_ERR_AUTH_FAIL);
     }
@@ -720,6 +777,8 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason) {
         return;
     }
 
+    diag_disconnect = reason;
+    diag_stage = "disconnected";
     LOG_INF("mouse disconnected (reason 0x%02x)", reason);
     reset_report_state();
     report_map_valid = false;
@@ -747,6 +806,15 @@ static void clear_bond(void) {
 }
 
 void zmk_ble_mouse_host_pair(void) {
+    diag_stage = "pair requested";
+    diag_error_at = "none";
+    diag_error = 0;
+    diag_map_len = 0;
+    diag_map_diff = -1;
+    diag_found = diag_attempted = diag_accepted = diag_disconnect = diag_last_len = 0;
+    atomic_set(&diag_scans, 0); atomic_set(&diag_matches, 0); atomic_set(&diag_links, 0);
+    atomic_set(&diag_rx, 0); atomic_set(&diag_mouse, 0); atomic_set(&diag_keyboard, 0);
+    atomic_set(&diag_other, 0);
     LOG_INF("PAIR: pairing trigger -- forgetting any bonded mouse and scanning");
     mh_paused = false;
     pairing_requested = true;
@@ -814,6 +882,21 @@ void zmk_ir_tx_active(bool active) {
 #endif
 }
 
+/* The status key can be used without a serial logging build. */
+void em06_status_text(char *out, size_t size) {
+    snprintk(out, size,
+        "EM06 STATUS\nStage: %s\nBond: %u Link: %u\nScan: %u Match: %u Conn: %u\n"
+        "HID: %u Map: %u/166 Diff: %d Valid: %u\nSub queued: %u/%u\n"
+        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\n",
+        diag_stage, (unsigned)have_bond, (unsigned)(mouse_conn != NULL && !connecting),
+        (unsigned)atomic_get(&diag_scans), (unsigned)atomic_get(&diag_matches),
+        (unsigned)atomic_get(&diag_links), diag_found, diag_map_len, diag_map_diff,
+        (unsigned)report_map_valid, diag_accepted, diag_attempted,
+        (unsigned)atomic_get(&diag_rx), (unsigned)atomic_get(&diag_mouse),
+        (unsigned)atomic_get(&diag_keyboard), (unsigned)atomic_get(&diag_other),
+        diag_last_len, diag_error_at, diag_error, diag_disconnect);
+}
+
 void zmk_ble_mouse_host_dump(void) {
     char s[BT_ADDR_LE_STR_LEN];
 
@@ -848,6 +931,7 @@ static void on_security_changed(struct bt_conn *conn, bt_security_t level,
         return;
     }
     if (err) {
+        diag_fail("security changed", err);
         /* The peer rejected our keys -- typically because its pairing was
          * removed on its side. Drop the stale bond and re-pair from scratch.
          * Defense in depth: only clear the stored bond if this connection is
@@ -869,6 +953,7 @@ static void on_security_changed(struct bt_conn *conn, bt_security_t level,
     }
     LOG_INF("PAIR: security established, level %d (encrypted)", level);
     if (level >= BT_SECURITY_L2) {
+        diag_stage = "encrypted";
         start_discovery(conn);
     }
 }
@@ -887,6 +972,7 @@ static void on_pairing_complete(struct bt_conn *conn, bool bonded) {
     }
 
     if (!bonded) {
+        diag_fail("not bonded", -EACCES);
         LOG_ERR("EM06 did not bond; disconnecting");
         bt_conn_disconnect(conn, BT_HCI_ERR_AUTH_FAIL);
         return;
@@ -895,6 +981,7 @@ static void on_pairing_complete(struct bt_conn *conn, bool bonded) {
     have_bond = true;
     pairing_requested = false; /* pairing session complete; back to reconnect-only */
     int err = settings_save_one("mouse_host/addr", &mouse_addr, sizeof(mouse_addr));
+    if (err) diag_fail("save bond", err);
 
     char s[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(&mouse_addr, s, sizeof(s));

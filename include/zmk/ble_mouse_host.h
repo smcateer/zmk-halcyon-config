@@ -4,6 +4,8 @@
  */
 
 #pragma once
+#include <stddef.h>
+void em06_status_text(char *out, size_t size);
 
 /* Forget the bonded mouse (if any), disconnect it (if connected), and
  * actively scan to pair a new one. Intended for a keymap trigger. */

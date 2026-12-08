@@ -75,7 +75,7 @@
         mouse_dump: mouse_dump {
             compatible = "zmk,behavior-mouse-host-dump";
             #binding-cells = <0>;
-            display-name = "EM06 debug log";
+            display-name = "EM06 status";
         };
         // These behaviors are implemented on the central dongle.
         kyria_encoder_mode: kyria_encoder_mode {
