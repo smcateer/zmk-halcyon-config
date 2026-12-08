@@ -71,3 +71,15 @@ if(CONFIG_ZMK_BLE_MOUSE_HOST)
   target_sources(app PRIVATE src/em06_host.c
     src/behavior_mouse_host_pair.c src/behavior_mouse_host_unpair.c src/behavior_mouse_host_dump.c)
 endif()
+
+# Preserve standard Zephyr SC bond records in the experimental legacy-HID build.
+if(CONFIG_ZMK_BLE_EXTERNAL_HID_LEGACY_PAIRING)
+  execute_process(
+    COMMAND "${PYTHON_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/patches/zephyr/apply_bond_compat.py"
+      "${ZEPHYR_BASE}"
+    RESULT_VARIABLE KYRIA_BOND_PATCH_RESULT)
+  if(NOT KYRIA_BOND_PATCH_RESULT EQUAL 0)
+    message(FATAL_ERROR "Kyria bond compatibility patch failed")
+  endif()
+endif()
