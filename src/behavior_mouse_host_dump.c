@@ -57,40 +57,7 @@ static uint32_t ascii_key(char ch) {
     case '=': return EQUAL;
     case '!': return LS(N1);
     case '@': return LS(N2);
-    case '(struct zmk_behavior_binding *binding,
-                      struct zmk_behavior_binding_event event) {
-    if (!atomic_cas(&printing, 0, 1)) return ZMK_BEHAVIOR_OPAQUE;
-    char status[320];
-    em06_status_text(status, sizeof(status));
-    zmk_ble_mouse_host_dump();
-    type_text(&event, status);
-    struct zmk_behavior_binding end = {.behavior_dev = binding->behavior_dev, .param1 = END_SEQUENCE};
-    if (zmk_behavior_queue_add(&event, end, false, 0) < 0) atomic_clear(&printing);
-    return ZMK_BEHAVIOR_OPAQUE;
-}
-
-static int on_released(struct zmk_behavior_binding *binding,
-                       struct zmk_behavior_binding_event event) {
-    ARG_UNUSED(event);
-    if (binding->param1 == END_SEQUENCE) atomic_clear(&printing);
-    return ZMK_BEHAVIOR_OPAQUE;
-}
-
-static const struct behavior_driver_api behavior_mouse_host_dump_api = {
-    .binding_pressed = on_pressed,
-    .binding_released = on_released,
-};
-
-static int behavior_mouse_host_dump_init(const struct device *dev) {
-    ARG_UNUSED(dev);
-    return 0;
-}
-
-#define DT_DRV_COMPAT zmk_behavior_mouse_host_dump
-
-BEHAVIOR_DT_INST_DEFINE(0, behavior_mouse_host_dump_init, NULL, NULL, NULL, POST_KERNEL,
-                        CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &behavior_mouse_host_dump_api);
-: return LS(N4);
+    case '$': return LS(N4);
     case '^': return LS(N6);
     case '&': return LS(N7);
     case '*': return LS(N8);
@@ -128,30 +95,34 @@ static void type_text(struct zmk_behavior_binding_event *event, const char *s) {
 
 static int on_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
-    ARG_UNUSED(binding);
-    ARG_UNUSED(event);
+    if (!atomic_cas(&printing, 0, 1)) return ZMK_BEHAVIOR_OPAQUE;
+    char status[320];
+    em06_status_text(status, sizeof(status));
     zmk_ble_mouse_host_dump();
+    type_text(&event, status);
+    struct zmk_behavior_binding end = {
+        .behavior_dev = binding->behavior_dev, .param1 = END_SEQUENCE,
+    };
+    if (zmk_behavior_queue_add(&event, end, false, 0) < 0) atomic_clear(&printing);
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
 static int on_released(struct zmk_behavior_binding *binding,
                        struct zmk_behavior_binding_event event) {
-    ARG_UNUSED(binding);
     ARG_UNUSED(event);
+    if (binding->param1 == END_SEQUENCE) atomic_clear(&printing);
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
 static const struct behavior_driver_api behavior_mouse_host_dump_api = {
     .binding_pressed = on_pressed,
     .binding_released = on_released,
+#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+#endif
 };
-
-static int behavior_mouse_host_dump_init(const struct device *dev) {
-    ARG_UNUSED(dev);
-    return 0;
-}
 
 #define DT_DRV_COMPAT zmk_behavior_mouse_host_dump
 
-BEHAVIOR_DT_INST_DEFINE(0, behavior_mouse_host_dump_init, NULL, NULL, NULL, POST_KERNEL,
+BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL,
                         CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &behavior_mouse_host_dump_api);
