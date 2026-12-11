@@ -42,6 +42,7 @@
 #include <string.h>
 #include <zephyr/sys/printk.h>
 #include "em06_report.h"
+#include "em06_motion.h"
 
 LOG_MODULE_REGISTER(ble_mouse_host, CONFIG_ZMK_BLE_MOUSE_HOST_LOG_LEVEL);
 
@@ -187,6 +188,7 @@ K_MSGQ_DEFINE(rep_q, sizeof(struct raw_rep), 64, 4);
 
 /* Positions 51..58 are reserved Halcyon module slots, M1..M8. */
 static const uint8_t mouse_positions[] = {57, 55, 56, 53, 52};
+static struct em06_motion motion;
 static void position_event(uint8_t position, bool pressed, int64_t timestamp) {
     raise_zmk_position_state_changed((struct zmk_position_state_changed){
         .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
@@ -220,7 +222,15 @@ static void emit_motion(int dx, int dy, int wheel, int pan) {
     if (pan) input_report_rel(mh_dev, INPUT_REL_HWHEEL, pan, --remaining == 0, K_NO_WAIT);
 }
 
+/* Control markers share the input FIFO with wheel events, so the
+ * input processor presses Ctrl before the first zoom tick and releases it
+ * only after the last. Do not drop a modifier transition when the FIFO fills. */
+static void zoom_ctrl(bool down) {
+    input_report_key(mh_dev, INPUT_KEY_LEFTCTRL, down ? 1 : 0, true, K_FOREVER);
+}
+
 static void release_all_buttons(void) {
+    if (em06_motion_reset(&motion)) zoom_ctrl(false);
     apply_buttons(0, k_uptime_get());
     apply_modifier(0, k_uptime_get());
 }
@@ -235,8 +245,19 @@ static void parse_and_inject(const struct raw_rep *r) {
     struct em06_report decoded;
     if (!em06_decode(r->buf, r->len, &decoded)) return;
     if (decoded.kind == EM06_MOUSE) {
-        apply_buttons(decoded.buttons, r->timestamp);
-        emit_motion(decoded.x, decoded.y, decoded.wheel, decoded.pan);
+        // M6 is a gesture: tap produces the normal middle position event;
+        // held motion becomes Ctrl+wheel, without a middle-button drag.
+        apply_buttons(decoded.buttons & ~BIT(2), r->timestamp);
+        struct em06_motion_result m = em06_motion_update(
+            &motion, (decoded.buttons & BIT(2)) != 0, decoded.x, decoded.y,
+            decoded.wheel, decoded.pan, r->timestamp);
+        if (m.ctrl_release) zoom_ctrl(false);
+        if (m.middle_tap) {
+            position_event(56, true, r->timestamp);
+            position_event(56, false, r->timestamp);
+        }
+        if (m.ctrl_press) zoom_ctrl(true);
+        emit_motion(m.x, m.y, m.wheel, m.pan);
     } else if (decoded.kind == EM06_KEYBOARD) {
         apply_modifier(decoded.modifiers, r->timestamp);
     }

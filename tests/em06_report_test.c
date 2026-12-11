@@ -1,5 +1,6 @@
 #include <assert.h>
 #include "../src/em06_report.h"
+#include "../src/em06_motion.h"
 int main(void) {
     struct em06_report r;
     const uint8_t empty[] = {0}, half[] = {50}, full[] = {100}, invalid[] = {101};
@@ -35,5 +36,37 @@ int main(void) {
     const uint8_t consumer[]={0x83,1};
     assert(em06_decode(consumer,sizeof(consumer),&r) && r.kind==EM06_CONSUMER);
     assert(!em06_decode(consumer,1,&r));
+    struct em06_motion m = {0};
+    struct em06_motion_result a;
+    a = em06_motion_update(&m, false, 7, -5, 1, -1, 0);
+    assert(a.x == 7 && a.y == -5 && a.wheel == 0 && a.pan == 0);
+    a = em06_motion_update(&m, false, 0, 0, 1, -1, 10);
+    assert(a.wheel == 1 && a.pan == -1);
+    a = em06_motion_update(&m, false, 0, 0, -1, 1, 20);
+    assert(a.wheel == 0 && a.pan == 0);
+    a = em06_motion_update(&m, false, 0, 0, 1, -1, 30);
+    assert(a.wheel == 0 && a.pan == 0);
+    a = em06_motion_update(&m, true, 0, 0, 0, 0, 40);
+    assert(!a.middle_tap && !a.ctrl_press);
+    a = em06_motion_update(&m, false, 0, 0, 0, 0, 100);
+    assert(a.middle_tap && !a.ctrl_release);
+    a = em06_motion_update(&m, true, 0, -24, 0, 0, 200);
+    assert(a.wheel == 0 && a.y == 0 && !a.ctrl_press);
+    a = em06_motion_update(&m, true, 0, -24, 0, 0, 210);
+    assert(a.wheel == 1 && a.ctrl_press && a.y == 0);
+    a = em06_motion_update(&m, true, 10, 96, 0, 0, 220);
+    assert(a.wheel == -2 && !a.ctrl_press && a.x == 0);
+    a = em06_motion_update(&m, false, 0, 0, 1, 0, 230);
+    assert(a.ctrl_release && !a.middle_tap && a.wheel == 0);
+    a = em06_motion_update(&m, true, 0, 0, 0, 0, 300);
+    a = em06_motion_update(&m, false, 0, 0, 0, 0, 600);
+    assert(!a.middle_tap);
+    a = em06_motion_update(&m, true, 0, -48, 0, 0, 700);
+    assert(a.ctrl_press && em06_motion_reset(&m));
+    assert(!em06_motion_reset(&m));
+    a = em06_motion_update(&m, true, 20, 0, 0, 0, 800);
+    assert(!a.ctrl_press && a.x == 0);
+    a = em06_motion_update(&m, false, 0, 0, 0, 0, 810);
+    assert(!a.middle_tap);
     return 0;
 }

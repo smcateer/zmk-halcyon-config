@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 
-LAYERS = ("base_layer", "num_layer", "function_layer", "nav_layer", "sym_layer")
+LAYERS = ("base_layer", "num_layer", "function_layer", "nav_layer", "sym_layer", "mirror_num_layer")
 VISIBLE_POSITIONS = list(range(51)) + [59]
 UNUSED_POSITIONS = {51, 54}  # M1 and M4 are onboard EM06 actions
 # Symbolic modifier labels are for the SVG only; the ZMK keymap is unchanged.
@@ -123,7 +123,7 @@ def read_layer(source, name):
 
 
 def annotate_encoder(key, name, sensor, layer):
-    if key["tap"] == "–":
+    if key["tap"] == "–" and layer != "mirror_num_layer":
         key["tap"] = "Enc " + name
     if not sensor or sensor.startswith("&noop_sensor"):
         return
@@ -158,7 +158,7 @@ def run(root, output_dir):
     assert len(geometry) == len(VISIBLE_POSITIONS) == 52
 
     labels = {"base_layer": "Base", "num_layer": "Num / Mouse", "function_layer": "Function",
-              "nav_layer": "Navigation", "sym_layer": "Symbols"}
+              "nav_layer": "Navigation", "sym_layer": "Symbols", "mirror_num_layer": "Mirror Number"}
     layers = {}
     for name in LAYERS:
         positions, sensors = read_layer(source, name)

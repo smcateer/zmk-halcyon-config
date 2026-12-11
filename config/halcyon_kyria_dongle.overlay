@@ -1,9 +1,24 @@
+#include <dt-bindings/zmk/keys.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
 / {
+    // A private control event in the EM06 input FIFO orders Ctrl press and
+    // release with the zoom wheel reports. No Ctrl event goes to the mouse
+    // report itself; the native ZMK behavior maintains modifier refcounts.
+    em06_zoom_ctrl: em06_zoom_ctrl {
+        compatible = "zmk,input-processor-behaviors";
+        #input-processor-cells = <0>;
+        type = <INPUT_EV_KEY>;
+        codes = <INPUT_KEY_LEFTCTRL>;
+        bindings = <&kp LCTRL>;
+    };
+
     mouse_host: mouse_host {
         compatible = "zmk,ble-mouse-host";
     };
     mouse_host_listener {
         compatible = "zmk,input-listener";
         device = <&mouse_host>;
+        input-processors = <&em06_zoom_ctrl>;
     };
 };

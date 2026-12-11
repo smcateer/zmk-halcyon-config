@@ -21,6 +21,7 @@
 #define FUNC 2
 #define NAV  3
 #define SYM  4
+#define MNUM 5
 // Hold-tap mode IDs match src/kyria_encoder_state.h.
 #define ENC_MODE_LEFT_CTRL_TAB           2
 #define ENC_MODE_RIGHT_NAV_PAGE          4
@@ -261,6 +262,28 @@
      * "&c."
      */
     macros {
+        // One action per press, without autorepeat if a button is held.
+        em06_copy: em06_copy {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LC(C)>;
+        };
+        em06_paste: em06_paste {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LC(V)>;
+        };
+        em06_screenshot: em06_screenshot {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp PRINTSCREEN>;
+        };
         // Select a window by releasing Alt when the held B key is released.
         // The encoder controller tracks the physical B hold separately.
         enc_middle_alt: enc_middle_alt {
@@ -295,6 +318,15 @@
             wait-ms = <60>;
             tap-ms = <30>;
             bindings = <&kp AMPS &kp C &kp DOT>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+        em06_screenshot_combo {
+            key-positions = <52 53>;
+            timeout-ms = <100>;
+            bindings = <&em06_screenshot>;
         };
     };
 
@@ -381,15 +413,15 @@
                 &kp LG(TAB)       // 50
                 // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
                 &none             // 51
-                &mkp MB5             // 52
-                &mkp MB4             // 53
+                &em06_copy        // 52
+                &em06_paste       // 53
                 &none             // 54
 
                 // EM06 M5-M8 (55-58)
                 &mkp MB2             // 55
                 &mkp MB3             // 56
                 &mkp MB1             // 57
-                &kp LCTRL             // 58
+                &sl MNUM          // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59
@@ -829,6 +861,75 @@
                 // Unused right soldered encoder
                 <&noop_sensor>;
 
+        };
+
+        // Mirrored Number: resolve transparent NUM thumb keys to their Base
+        // bindings before mirroring; right-hand keys and both encoders disabled.
+        mirror_num_layer {
+            display-name = "Mirror Number";
+            bindings = <
+                &none                                // 0
+                &none                                // 1
+                &kp N9                               // 2
+                &kp N8                               // 3
+                &kp N7                               // 4
+                &phtl LA(F4) C_AL_CALC               // 5
+                &none                                // 6
+                &none                                // 7
+                &none                                // 8
+                &none                                // 9
+                &none                                // 10
+                &none                                // 11
+                &none                                // 12
+                &phtl LGUI N0                        // 13
+                &phtl LALT N6                        // 14
+                &phtl LCTRL N5                       // 15
+                &phtl LSHIFT N4                      // 16
+                &kp LG(LS(LA(LCTRL)))                // 17
+                &none                                // 18
+                &none                                // 19
+                &none                                // 20
+                &none                                // 21
+                &none                                // 22
+                &none                                // 23
+                &none                                // 24
+                &kp DOT                              // 25
+                &kp N3                               // 26
+                &kp N2                               // 27
+                &kp N1                               // 28
+                &kp LS(LA(LCTRL))                    // 29
+                &kp AT                               // 30
+                &kp COLON                            // 31
+                &none                                // 32
+                &none                                // 33
+                &none                                // 34
+                &none                                // 35
+                &none                                // 36
+                &none                                // 37
+                &none                                // 38
+                &none                                // 39
+                &none                                // 40
+                &none                                // 41
+                &kp BACKSPACE                        // 42
+                &kp SPACE                            // 43
+                &sl SYM                              // 44
+                &none                                // 45
+                &none                                // 46
+                &none                                // 47
+                &none                                // 48
+                &none                                // 49
+                &none                                // 50
+                &none                                // 51
+                &trans                               // 52
+                &trans                               // 53
+                &none                                // 54
+                &trans                               // 55
+                &trans                               // 56
+                &trans                               // 57
+                &trans                               // 58
+                &none                                // 59
+            >;
+            sensor-bindings = <&noop_sensor>, <&noop_sensor>, <&noop_sensor>, <&noop_sensor>;
         };
 
     };
