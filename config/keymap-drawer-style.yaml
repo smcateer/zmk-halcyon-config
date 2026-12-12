@@ -29,3 +29,8 @@ draw_config:
       fill: #7a828e;
       opacity: 0.38;
     }
+
+    /* EM06 onboard controls are not remappable firmware positions. */
+    rect.key.onboard { stroke-dasharray: 3 3; }
+    /* Decorative ball: circular, with no outline or key legends. */
+    rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: none; }
