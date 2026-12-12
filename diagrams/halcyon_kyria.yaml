@@ -69,11 +69,13 @@
         "tl": "14"
       },
       {
-        "tap": "hml_click LCTRL T",
+        "tap": "T",
+        "hold": "∧",
         "tl": "15"
       },
       {
-        "tap": "hml_click LSHIFT H",
+        "tap": "H",
+        "hold": "⇧",
         "tl": "16"
       },
       {
@@ -87,11 +89,13 @@
         "tl": "18"
       },
       {
-        "tap": "hmr_click LSHIFT N",
+        "tap": "N",
+        "hold": "⇧",
         "tl": "19"
       },
       {
-        "tap": "hmr_click LCTRL A",
+        "tap": "A",
+        "hold": "∧",
         "tl": "20"
       },
       {
@@ -223,10 +227,50 @@
         "hold": "↺ ⌘∧←"
       },
       {
+        "tap": "DPI",
+        "tl": "M1",
+        "type": "onboard"
+      },
+      {
+        "tap": "Copy",
+        "tl": "M2"
+      },
+      {
+        "tap": "Paste",
+        "tl": "M3"
+      },
+      {
+        "tap": "Drag scroll",
+        "tl": "M4",
+        "type": "onboard"
+      },
+      {
+        "tap": "Right",
+        "tl": "M5"
+      },
+      {
+        "tap": "Middle",
+        "tl": "M6",
+        "hold": "Zoom"
+      },
+      {
+        "tap": "Left",
+        "tl": "M7"
+      },
+      {
+        "tap": "MNUM",
+        "tl": "M8",
+        "hold": "SL"
+      },
+      {
         "tap": "Enc R",
         "tl": "59",
         "shifted": "↻ Wheel↓",
         "hold": "↺ Wheel↑"
+      },
+      {
+        "tap": "",
+        "type": "ball"
       }
     ],
     "Num / Mouse": [
@@ -460,8 +504,52 @@
         "tl": "50"
       },
       {
+        "tap": "DPI",
+        "tl": "M1",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M2"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M3"
+      },
+      {
+        "tap": "Drag scroll",
+        "tl": "M4",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M5"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M6"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M7"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M8"
+      },
+      {
         "tap": "Enc R",
         "tl": "59"
+      },
+      {
+        "tap": "",
+        "type": "ball"
       }
     ],
     "Function": [
@@ -686,8 +774,52 @@
         "tl": "50"
       },
       {
+        "tap": "DPI",
+        "tl": "M1",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M2"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M3"
+      },
+      {
+        "tap": "Drag scroll",
+        "tl": "M4",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M5"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M6"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M7"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M8"
+      },
+      {
         "tap": "Enc R",
         "tl": "59"
+      },
+      {
+        "tap": "",
+        "type": "ball"
       }
     ],
     "Navigation": [
@@ -917,10 +1049,54 @@
         "tl": "50"
       },
       {
+        "tap": "DPI",
+        "tl": "M1",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M2"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M3"
+      },
+      {
+        "tap": "Drag scroll",
+        "tl": "M4",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M5"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M6"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M7"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M8"
+      },
+      {
         "tap": "Enc R",
         "tl": "59",
         "shifted": "↻ →",
         "hold": "↺ ←"
+      },
+      {
+        "tap": "",
+        "type": "ball"
       }
     ],
     "Symbols": [
@@ -1152,8 +1328,52 @@
         "tl": "50"
       },
       {
+        "tap": "DPI",
+        "tl": "M1",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M2"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M3"
+      },
+      {
+        "tap": "Drag scroll",
+        "tl": "M4",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M5"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M6"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M7"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M8"
+      },
+      {
         "tap": "Enc R",
         "tl": "59"
+      },
+      {
+        "tap": "",
+        "type": "ball"
       }
     ],
     "Mirror Number": [
@@ -1367,9 +1587,69 @@
         "tl": "50"
       },
       {
+        "tap": "DPI",
+        "tl": "M1",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M2"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M3"
+      },
+      {
+        "tap": "Drag scroll",
+        "tl": "M4",
+        "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M5"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M6"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M7"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M8"
+      },
+      {
         "tap": "–",
         "tl": "59"
+      },
+      {
+        "tap": "",
+        "type": "ball"
       }
     ]
-  }
+  },
+  "combos": [
+    {
+      "p": [
+        52,
+        53
+      ],
+      "k": {
+        "tap": "Screenshot"
+      },
+      "a": "top",
+      "o": 0.3,
+      "w": 90,
+      "h": 19,
+      "d": true
+    }
+  ]
 }

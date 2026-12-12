@@ -1,4 +1,4 @@
-<svg width="964" height="1736" viewBox="0 0 964 1736" class="keymap" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="1328" height="1900" viewBox="0 0 1328 1900" class="keymap" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <style>/* inherit to force styles through use tags */
 svg path {
     fill: inherit;
@@ -140,10 +140,15 @@ text.key.tl {
   fill: #7a828e;
   opacity: 0.38;
 }
+
+/* EM06 onboard controls are not remappable firmware positions. */
+rect.key.onboard { stroke-dasharray: 3 3; }
+/* Decorative ball: circular, with no outline or key legends. */
+rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: none; }
 </style>
 <g transform="translate(34, 0)" class="layer-Base">
 <text x="0" y="28" class="label" id="Base">Base:</text>
-<g transform="translate(0, 56)">
+<g transform="translate(0, 83)">
 <g transform="translate(28, 28)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">Esc</text>
@@ -177,34 +182,34 @@ text.key.tl {
 <text x="0" y="24" class="key hold"><tspan style="font-size: 88%">Enc ⎇Tab</tspan></text>
 <text x="-24" y="-24" class="key tl">05</text>
 </g>
-<g transform="translate(588, 28)" class="key keypos-6">
+<g transform="translate(633, 28)" class="key keypos-6">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">J</text>
 <text x="0" y="24" class="key hold">Enc ↔</text>
 <text x="-24" y="-24" class="key tl">06</text>
 </g>
-<g transform="translate(644, 28)" class="key keypos-7">
+<g transform="translate(689, 28)" class="key keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">L</text>
 <text x="0" y="24" class="key hold"><tspan style="font-size: 88%">Enc Fast</tspan></text>
 <text x="-24" y="-24" class="key tl">07</text>
 </g>
-<g transform="translate(700, 28)" class="key keypos-8">
+<g transform="translate(745, 28)" class="key keypos-8">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">U</text>
 <text x="-24" y="-24" class="key tl">08</text>
 </g>
-<g transform="translate(756, 28)" class="key keypos-9">
+<g transform="translate(801, 28)" class="key keypos-9">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">Y</text>
 <text x="-24" y="-24" class="key tl">09</text>
 </g>
-<g transform="translate(812, 28)" class="key keypos-10">
+<g transform="translate(857, 28)" class="key keypos-10">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">&#x27;</text>
 <text x="-24" y="-24" class="key tl">10</text>
 </g>
-<g transform="translate(868, 28)" class="key keypos-11">
+<g transform="translate(913, 28)" class="key keypos-11">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap"><tspan style="font-size: 88%">CapsWord</tspan></text>
 <text x="-24" y="-24" class="key tl">11</text>
@@ -228,16 +233,14 @@ text.key.tl {
 </g>
 <g transform="translate(196, 84)" class="key keypos-15">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">
-<tspan x="0" dy="-1.2em" style="font-size: 78%">hml_click</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">LCTRL</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">T</tspan>
-</text>
+<text x="0" y="0" class="key tap">T</text>
+<text x="0" y="24" class="key hold">∧</text>
 <text x="-24" y="-24" class="key tl">15</text>
 </g>
 <g transform="translate(252, 84)" class="key keypos-16">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">
-<tspan x="0" dy="-1.2em" style="font-size: 78%">hml_click</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">LSHIFT</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">H</tspan>
-</text>
+<text x="0" y="0" class="key tap">H</text>
+<text x="0" y="24" class="key hold">⇧</text>
 <text x="-24" y="-24" class="key tl">16</text>
 </g>
 <g transform="translate(308, 84)" class="key keypos-17">
@@ -246,39 +249,37 @@ text.key.tl {
 <text x="0" y="24" class="key hold">✦</text>
 <text x="-24" y="-24" class="key tl">17</text>
 </g>
-<g transform="translate(588, 84)" class="key keypos-18">
+<g transform="translate(633, 84)" class="key keypos-18">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">X</text>
 <text x="0" y="24" class="key hold">✦</text>
 <text x="-24" y="-24" class="key tl">18</text>
 </g>
-<g transform="translate(644, 84)" class="key keypos-19">
+<g transform="translate(689, 84)" class="key keypos-19">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">
-<tspan x="0" dy="-1.2em" style="font-size: 78%">hmr_click</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">LSHIFT</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">N</tspan>
-</text>
+<text x="0" y="0" class="key tap">N</text>
+<text x="0" y="24" class="key hold">⇧</text>
 <text x="-24" y="-24" class="key tl">19</text>
 </g>
-<g transform="translate(700, 84)" class="key keypos-20">
+<g transform="translate(745, 84)" class="key keypos-20">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">
-<tspan x="0" dy="-1.2em" style="font-size: 78%">hmr_click</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">LCTRL</tspan><tspan x="0" dy="1.2em" style="font-size: 78%">A</tspan>
-</text>
+<text x="0" y="0" class="key tap">A</text>
+<text x="0" y="24" class="key hold">∧</text>
 <text x="-24" y="-24" class="key tl">20</text>
 </g>
-<g transform="translate(756, 84)" class="key keypos-21">
+<g transform="translate(801, 84)" class="key keypos-21">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">I</text>
 <text x="0" y="24" class="key hold">⎇</text>
 <text x="-24" y="-24" class="key tl">21</text>
 </g>
-<g transform="translate(812, 84)" class="key keypos-22">
+<g transform="translate(857, 84)" class="key keypos-22">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">O</text>
 <text x="0" y="24" class="key hold">⌘</text>
 <text x="-24" y="-24" class="key tl">22</text>
 </g>
-<g transform="translate(868, 84)" class="key keypos-23">
+<g transform="translate(913, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">-</text>
 <text x="-24" y="-24" class="key tl">23</text>
@@ -326,47 +327,47 @@ text.key.tl {
 <text x="0" y="0" class="key tap"><tspan style="font-size: 64%">reset_to_b…</tspan></text>
 <text x="-24" y="-24" class="key tl">31</text>
 </g>
-<g transform="translate(476, 140)" class="key keypos-32">
+<g transform="translate(521, 140)" class="key keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">:</text>
 <text x="-24" y="-24" class="key tl">32</text>
 </g>
-<g transform="translate(532, 140)" class="key keypos-33">
+<g transform="translate(577, 140)" class="key keypos-33">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">@</text>
 <text x="-24" y="-24" class="key tl">33</text>
 </g>
-<g transform="translate(588, 140)" class="key keypos-34">
+<g transform="translate(633, 140)" class="key keypos-34">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">Z</text>
 <text x="0" y="24" class="key hold">♣</text>
 <text x="-24" y="-24" class="key tl">34</text>
 </g>
-<g transform="translate(644, 140)" class="key keypos-35">
+<g transform="translate(689, 140)" class="key keypos-35">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">M</text>
 <text x="-24" y="-24" class="key tl">35</text>
 </g>
-<g transform="translate(700, 140)" class="key keypos-36">
+<g transform="translate(745, 140)" class="key keypos-36">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">,</text>
 <text x="0" y="-24" class="key shifted">!</text>
 <text x="-24" y="-24" class="key tl">36</text>
 </g>
-<g transform="translate(756, 140)" class="key keypos-37">
+<g transform="translate(801, 140)" class="key keypos-37">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">.</text>
 <text x="0" y="-24" class="key shifted">?</text>
 <text x="-24" y="-24" class="key tl">37</text>
 </g>
-<g transform="translate(812, 140)" class="key keypos-38">
+<g transform="translate(857, 140)" class="key keypos-38">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Sticky</tspan><tspan x="0" dy="1.2em">⇧</tspan>
 </text>
 <text x="-24" y="-24" class="key tl">38</text>
 </g>
-<g transform="translate(868, 140)" class="key keypos-39">
+<g transform="translate(913, 140)" class="key keypos-39">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">⌘</text>
 <text x="-24" y="-24" class="key tl">39</text>
@@ -402,29 +403,29 @@ text.key.tl {
 </text>
 <text x="-24" y="-24" class="key tl">44</text>
 </g>
-<g transform="translate(476, 196)" class="key keypos-45">
+<g transform="translate(521, 196)" class="key keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">SL</tspan><tspan x="0" dy="1.2em">SYM</tspan>
 </text>
 <text x="-24" y="-24" class="key tl">45</text>
 </g>
-<g transform="translate(532, 196)" class="key keypos-46">
+<g transform="translate(577, 196)" class="key keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">Space</text>
 <text x="-24" y="-24" class="key tl">46</text>
 </g>
-<g transform="translate(588, 196)" class="key keypos-47">
+<g transform="translate(633, 196)" class="key keypos-47">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">Bksp</text>
 <text x="-24" y="-24" class="key tl">47</text>
 </g>
-<g transform="translate(644, 196)" class="key keypos-48">
+<g transform="translate(689, 196)" class="key keypos-48">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">48</text>
 </g>
-<g transform="translate(700, 196)" class="key keypos-49">
+<g transform="translate(745, 196)" class="key keypos-49">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">49</text>
@@ -436,7 +437,51 @@ text.key.tl {
 <text x="0" y="-24" class="key shifted">↻ ⌘∧→</text>
 <text x="-24" y="-24" class="key tl">50</text>
 </g>
-<g transform="translate(504, 28)" class="key keypos-51">
+<g transform="translate(1064, 28)" class="key onboard keypos-51">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">DPI</text>
+<text x="-24" y="-24" class="key onboard tl">M1</text>
+</g>
+<g transform="translate(1120, 28)" class="key keypos-52">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Copy</text>
+<text x="-24" y="-24" class="key tl">M2</text>
+</g>
+<g transform="translate(1176, 28)" class="key keypos-53">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Paste</text>
+<text x="-24" y="-24" class="key tl">M3</text>
+</g>
+<g transform="translate(1232, 28)" class="key onboard keypos-54">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">
+<tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
+</text>
+<text x="-24" y="-24" class="key onboard tl">M4</text>
+</g>
+<g transform="translate(1232, 196)" class="key keypos-55">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Right</text>
+<text x="-24" y="-24" class="key tl">M5</text>
+</g>
+<g transform="translate(1148, 196)" class="key keypos-56">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Middle</text>
+<text x="0" y="24" class="key hold">Zoom</text>
+<text x="-24" y="-24" class="key tl">M6</text>
+</g>
+<g transform="translate(1064, 196)" class="key keypos-57">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Left</text>
+<text x="-24" y="-24" class="key tl">M7</text>
+</g>
+<g transform="translate(994, 112)" class="key keypos-58">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">MNUM</text>
+<text x="0" y="24" class="key hold">SL</text>
+<text x="-24" y="-24" class="key tl">M8</text>
+</g>
+<g transform="translate(549, 28)" class="key keypos-59">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Enc</tspan><tspan x="0" dy="1.2em">R</tspan>
@@ -445,11 +490,20 @@ text.key.tl {
 <text x="0" y="-24" class="key shifted"><tspan style="font-size: 88%">↻ Wheel↓</tspan></text>
 <text x="-24" y="-24" class="key tl">59</text>
 </g>
+<g transform="translate(1148, 112)" class="key ball keypos-60">
+<rect rx="6" ry="6" x="-43" y="-43" width="86" height="86" class="key ball"/>
+</g>
+<g class="combo combopos-0">
+<path d="M1148,-18 h-22 a6.0,6.0 0 0 0 -6.0,6.0 v21" class="combo"/>
+<path d="M1148,-18 h22 a6.0,6.0 0 0 1 6.0,6.0 v21" class="combo"/>
+<rect rx="6" ry="6" x="1103" y="-27" width="90" height="19" class="combo"/>
+<text x="1148" y="-18" class="combo tap"><tspan style="font-size: 70%">Screenshot</tspan></text>
 </g>
 </g>
-<g transform="translate(34, 280)" class="layer-Num / Mouse">
+</g>
+<g transform="translate(34, 307)" class="layer-Num / Mouse">
 <text x="0" y="28" class="label" id="Num--Mouse">Num / Mouse:</text>
-<g transform="translate(0, 56)">
+<g transform="translate(0, 83)">
 <g transform="translate(28, 28)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
@@ -482,33 +536,33 @@ text.key.tl {
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">05</text>
 </g>
-<g transform="translate(588, 28)" class="key keypos-6">
+<g transform="translate(633, 28)" class="key keypos-6">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap"><tspan style="font-size: 78%">C_AL_CALC</tspan></text>
 <text x="0" y="24" class="key hold">⎇F4</text>
 <text x="-24" y="-24" class="key tl">06</text>
 </g>
-<g transform="translate(644, 28)" class="key keypos-7">
+<g transform="translate(689, 28)" class="key keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">7</text>
 <text x="-24" y="-24" class="key tl">07</text>
 </g>
-<g transform="translate(700, 28)" class="key keypos-8">
+<g transform="translate(745, 28)" class="key keypos-8">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">8</text>
 <text x="-24" y="-24" class="key tl">08</text>
 </g>
-<g transform="translate(756, 28)" class="key keypos-9">
+<g transform="translate(801, 28)" class="key keypos-9">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">9</text>
 <text x="-24" y="-24" class="key tl">09</text>
 </g>
-<g transform="translate(812, 28)" class="key keypos-10">
+<g transform="translate(857, 28)" class="key keypos-10">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">10</text>
 </g>
-<g transform="translate(868, 28)" class="key keypos-11">
+<g transform="translate(913, 28)" class="key keypos-11">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">11</text>
@@ -547,36 +601,36 @@ text.key.tl {
 <text x="0" y="0" class="key tap">✦</text>
 <text x="-24" y="-24" class="key tl">17</text>
 </g>
-<g transform="translate(588, 84)" class="key keypos-18">
+<g transform="translate(633, 84)" class="key keypos-18">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">✦</text>
 <text x="-24" y="-24" class="key tl">18</text>
 </g>
-<g transform="translate(644, 84)" class="key keypos-19">
+<g transform="translate(689, 84)" class="key keypos-19">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">4</text>
 <text x="0" y="24" class="key hold">⇧</text>
 <text x="-24" y="-24" class="key tl">19</text>
 </g>
-<g transform="translate(700, 84)" class="key keypos-20">
+<g transform="translate(745, 84)" class="key keypos-20">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">5</text>
 <text x="0" y="24" class="key hold">∧</text>
 <text x="-24" y="-24" class="key tl">20</text>
 </g>
-<g transform="translate(756, 84)" class="key keypos-21">
+<g transform="translate(801, 84)" class="key keypos-21">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">6</text>
 <text x="0" y="24" class="key hold">⎇</text>
 <text x="-24" y="-24" class="key tl">21</text>
 </g>
-<g transform="translate(812, 84)" class="key keypos-22">
+<g transform="translate(857, 84)" class="key keypos-22">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">0</text>
 <text x="0" y="24" class="key hold">⌘</text>
 <text x="-24" y="-24" class="key tl">22</text>
 </g>
-<g transform="translate(868, 84)" class="key keypos-23">
+<g transform="translate(913, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">23</text>
@@ -621,42 +675,42 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">31</text>
 </g>
-<g transform="translate(476, 140)" class="key trans keypos-32">
+<g transform="translate(521, 140)" class="key trans keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">32</text>
 </g>
-<g transform="translate(532, 140)" class="key trans keypos-33">
+<g transform="translate(577, 140)" class="key trans keypos-33">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">33</text>
 </g>
-<g transform="translate(588, 140)" class="key keypos-34">
+<g transform="translate(633, 140)" class="key keypos-34">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">♣</text>
 <text x="-24" y="-24" class="key tl">34</text>
 </g>
-<g transform="translate(644, 140)" class="key keypos-35">
+<g transform="translate(689, 140)" class="key keypos-35">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">1</text>
 <text x="-24" y="-24" class="key tl">35</text>
 </g>
-<g transform="translate(700, 140)" class="key keypos-36">
+<g transform="translate(745, 140)" class="key keypos-36">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">2</text>
 <text x="-24" y="-24" class="key tl">36</text>
 </g>
-<g transform="translate(756, 140)" class="key keypos-37">
+<g transform="translate(801, 140)" class="key keypos-37">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">3</text>
 <text x="-24" y="-24" class="key tl">37</text>
 </g>
-<g transform="translate(812, 140)" class="key keypos-38">
+<g transform="translate(857, 140)" class="key keypos-38">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">.</text>
 <text x="-24" y="-24" class="key tl">38</text>
 </g>
-<g transform="translate(868, 140)" class="key keypos-39">
+<g transform="translate(913, 140)" class="key keypos-39">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">39</text>
@@ -686,27 +740,27 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">44</text>
 </g>
-<g transform="translate(476, 196)" class="key trans keypos-45">
+<g transform="translate(521, 196)" class="key trans keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">45</text>
 </g>
-<g transform="translate(532, 196)" class="key trans keypos-46">
+<g transform="translate(577, 196)" class="key trans keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">46</text>
 </g>
-<g transform="translate(588, 196)" class="key trans keypos-47">
+<g transform="translate(633, 196)" class="key trans keypos-47">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">47</text>
 </g>
-<g transform="translate(644, 196)" class="key trans keypos-48">
+<g transform="translate(689, 196)" class="key trans keypos-48">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">48</text>
 </g>
-<g transform="translate(700, 196)" class="key trans keypos-49">
+<g transform="translate(745, 196)" class="key trans keypos-49">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">49</text>
@@ -718,18 +772,69 @@ text.key.tl {
 </text>
 <text x="-24" y="-24" class="key tl">50</text>
 </g>
-<g transform="translate(504, 28)" class="key keypos-51">
+<g transform="translate(1064, 28)" class="key onboard keypos-51">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">DPI</text>
+<text x="-24" y="-24" class="key onboard tl">M1</text>
+</g>
+<g transform="translate(1120, 28)" class="key trans keypos-52">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M2</text>
+</g>
+<g transform="translate(1176, 28)" class="key trans keypos-53">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M3</text>
+</g>
+<g transform="translate(1232, 28)" class="key onboard keypos-54">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">
+<tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
+</text>
+<text x="-24" y="-24" class="key onboard tl">M4</text>
+</g>
+<g transform="translate(1232, 196)" class="key trans keypos-55">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M5</text>
+</g>
+<g transform="translate(1148, 196)" class="key trans keypos-56">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M6</text>
+</g>
+<g transform="translate(1064, 196)" class="key trans keypos-57">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M7</text>
+</g>
+<g transform="translate(994, 112)" class="key trans keypos-58">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M8</text>
+</g>
+<g transform="translate(549, 28)" class="key keypos-59">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Enc</tspan><tspan x="0" dy="1.2em">R</tspan>
 </text>
 <text x="-24" y="-24" class="key tl">59</text>
 </g>
+<g transform="translate(1148, 112)" class="key ball keypos-60">
+<rect rx="6" ry="6" x="-43" y="-43" width="86" height="86" class="key ball"/>
+</g>
+<g class="combo combopos-0">
+<path d="M1148,-18 h-22 a6.0,6.0 0 0 0 -6.0,6.0 v21" class="combo"/>
+<path d="M1148,-18 h22 a6.0,6.0 0 0 1 6.0,6.0 v21" class="combo"/>
+<rect rx="6" ry="6" x="1103" y="-27" width="90" height="19" class="combo"/>
+<text x="1148" y="-18" class="combo tap"><tspan style="font-size: 70%">Screenshot</tspan></text>
 </g>
 </g>
-<g transform="translate(34, 560)" class="layer-Function">
+</g>
+<g transform="translate(34, 615)" class="layer-Function">
 <text x="0" y="28" class="label" id="Function">Function:</text>
-<g transform="translate(0, 56)">
+<g transform="translate(0, 83)">
 <g transform="translate(28, 28)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
@@ -762,32 +867,32 @@ text.key.tl {
 <text x="0" y="0" class="key tap">⌘Tab</text>
 <text x="-24" y="-24" class="key tl">05</text>
 </g>
-<g transform="translate(588, 28)" class="key keypos-6">
+<g transform="translate(633, 28)" class="key keypos-6">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">INS</text>
 <text x="-24" y="-24" class="key tl">06</text>
 </g>
-<g transform="translate(644, 28)" class="key keypos-7">
+<g transform="translate(689, 28)" class="key keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F7</text>
 <text x="-24" y="-24" class="key tl">07</text>
 </g>
-<g transform="translate(700, 28)" class="key keypos-8">
+<g transform="translate(745, 28)" class="key keypos-8">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F8</text>
 <text x="-24" y="-24" class="key tl">08</text>
 </g>
-<g transform="translate(756, 28)" class="key keypos-9">
+<g transform="translate(801, 28)" class="key keypos-9">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F9</text>
 <text x="-24" y="-24" class="key tl">09</text>
 </g>
-<g transform="translate(812, 28)" class="key keypos-10">
+<g transform="translate(857, 28)" class="key keypos-10">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F10</text>
 <text x="-24" y="-24" class="key tl">10</text>
 </g>
-<g transform="translate(868, 28)" class="key keypos-11">
+<g transform="translate(913, 28)" class="key keypos-11">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F13</text>
 <text x="-24" y="-24" class="key tl">11</text>
@@ -822,32 +927,32 @@ text.key.tl {
 <text x="0" y="0" class="key tap">✦</text>
 <text x="-24" y="-24" class="key tl">17</text>
 </g>
-<g transform="translate(588, 84)" class="key keypos-18">
+<g transform="translate(633, 84)" class="key keypos-18">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap"><tspan style="font-size: 70%">SCROLLLOCK</tspan></text>
 <text x="-24" y="-24" class="key tl">18</text>
 </g>
-<g transform="translate(644, 84)" class="key keypos-19">
+<g transform="translate(689, 84)" class="key keypos-19">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F4</text>
 <text x="-24" y="-24" class="key tl">19</text>
 </g>
-<g transform="translate(700, 84)" class="key keypos-20">
+<g transform="translate(745, 84)" class="key keypos-20">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F5</text>
 <text x="-24" y="-24" class="key tl">20</text>
 </g>
-<g transform="translate(756, 84)" class="key keypos-21">
+<g transform="translate(801, 84)" class="key keypos-21">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F6</text>
 <text x="-24" y="-24" class="key tl">21</text>
 </g>
-<g transform="translate(812, 84)" class="key keypos-22">
+<g transform="translate(857, 84)" class="key keypos-22">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F11</text>
 <text x="-24" y="-24" class="key tl">22</text>
 </g>
-<g transform="translate(868, 84)" class="key keypos-23">
+<g transform="translate(913, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F14</text>
 <text x="-24" y="-24" class="key tl">23</text>
@@ -892,42 +997,42 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">31</text>
 </g>
-<g transform="translate(476, 140)" class="key trans keypos-32">
+<g transform="translate(521, 140)" class="key trans keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">32</text>
 </g>
-<g transform="translate(532, 140)" class="key trans keypos-33">
+<g transform="translate(577, 140)" class="key trans keypos-33">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">33</text>
 </g>
-<g transform="translate(588, 140)" class="key keypos-34">
+<g transform="translate(633, 140)" class="key keypos-34">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">34</text>
 </g>
-<g transform="translate(644, 140)" class="key keypos-35">
+<g transform="translate(689, 140)" class="key keypos-35">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F1</text>
 <text x="-24" y="-24" class="key tl">35</text>
 </g>
-<g transform="translate(700, 140)" class="key keypos-36">
+<g transform="translate(745, 140)" class="key keypos-36">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F2</text>
 <text x="-24" y="-24" class="key tl">36</text>
 </g>
-<g transform="translate(756, 140)" class="key keypos-37">
+<g transform="translate(801, 140)" class="key keypos-37">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F3</text>
 <text x="-24" y="-24" class="key tl">37</text>
 </g>
-<g transform="translate(812, 140)" class="key keypos-38">
+<g transform="translate(857, 140)" class="key keypos-38">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F12</text>
 <text x="-24" y="-24" class="key tl">38</text>
 </g>
-<g transform="translate(868, 140)" class="key keypos-39">
+<g transform="translate(913, 140)" class="key keypos-39">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">F15</text>
 <text x="-24" y="-24" class="key tl">39</text>
@@ -957,27 +1062,27 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">44</text>
 </g>
-<g transform="translate(476, 196)" class="key trans keypos-45">
+<g transform="translate(521, 196)" class="key trans keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">45</text>
 </g>
-<g transform="translate(532, 196)" class="key trans keypos-46">
+<g transform="translate(577, 196)" class="key trans keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">46</text>
 </g>
-<g transform="translate(588, 196)" class="key trans keypos-47">
+<g transform="translate(633, 196)" class="key trans keypos-47">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">47</text>
 </g>
-<g transform="translate(644, 196)" class="key trans keypos-48">
+<g transform="translate(689, 196)" class="key trans keypos-48">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">48</text>
 </g>
-<g transform="translate(700, 196)" class="key trans keypos-49">
+<g transform="translate(745, 196)" class="key trans keypos-49">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">49</text>
@@ -989,18 +1094,69 @@ text.key.tl {
 </text>
 <text x="-24" y="-24" class="key tl">50</text>
 </g>
-<g transform="translate(504, 28)" class="key keypos-51">
+<g transform="translate(1064, 28)" class="key onboard keypos-51">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">DPI</text>
+<text x="-24" y="-24" class="key onboard tl">M1</text>
+</g>
+<g transform="translate(1120, 28)" class="key trans keypos-52">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M2</text>
+</g>
+<g transform="translate(1176, 28)" class="key trans keypos-53">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M3</text>
+</g>
+<g transform="translate(1232, 28)" class="key onboard keypos-54">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">
+<tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
+</text>
+<text x="-24" y="-24" class="key onboard tl">M4</text>
+</g>
+<g transform="translate(1232, 196)" class="key trans keypos-55">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M5</text>
+</g>
+<g transform="translate(1148, 196)" class="key trans keypos-56">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M6</text>
+</g>
+<g transform="translate(1064, 196)" class="key trans keypos-57">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M7</text>
+</g>
+<g transform="translate(994, 112)" class="key trans keypos-58">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M8</text>
+</g>
+<g transform="translate(549, 28)" class="key keypos-59">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Enc</tspan><tspan x="0" dy="1.2em">R</tspan>
 </text>
 <text x="-24" y="-24" class="key tl">59</text>
 </g>
+<g transform="translate(1148, 112)" class="key ball keypos-60">
+<rect rx="6" ry="6" x="-43" y="-43" width="86" height="86" class="key ball"/>
+</g>
+<g class="combo combopos-0">
+<path d="M1148,-18 h-22 a6.0,6.0 0 0 0 -6.0,6.0 v21" class="combo"/>
+<path d="M1148,-18 h22 a6.0,6.0 0 0 1 6.0,6.0 v21" class="combo"/>
+<rect rx="6" ry="6" x="1103" y="-27" width="90" height="19" class="combo"/>
+<text x="1148" y="-18" class="combo tap"><tspan style="font-size: 70%">Screenshot</tspan></text>
 </g>
 </g>
-<g transform="translate(34, 840)" class="layer-Navigation">
+</g>
+<g transform="translate(34, 922)" class="layer-Navigation">
 <text x="0" y="28" class="label" id="Navigation">Navigation:</text>
-<g transform="translate(0, 56)">
+<g transform="translate(0, 83)">
 <g transform="translate(28, 28)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
@@ -1033,34 +1189,34 @@ text.key.tl {
 <text x="0" y="0" class="key tap">∧R</text>
 <text x="-24" y="-24" class="key tl">05</text>
 </g>
-<g transform="translate(588, 28)" class="key keypos-6">
+<g transform="translate(633, 28)" class="key keypos-6">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="0" y="24" class="key hold">Enc ↑↓</text>
 <text x="-24" y="-24" class="key tl">06</text>
 </g>
-<g transform="translate(644, 28)" class="key keypos-7">
+<g transform="translate(689, 28)" class="key keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">HOME</text>
 <text x="0" y="24" class="key hold">Enc Pg</text>
 <text x="-24" y="-24" class="key tl">07</text>
 </g>
-<g transform="translate(700, 28)" class="key keypos-8">
+<g transform="translate(745, 28)" class="key keypos-8">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">PgDn</text>
 <text x="-24" y="-24" class="key tl">08</text>
 </g>
-<g transform="translate(756, 28)" class="key keypos-9">
+<g transform="translate(801, 28)" class="key keypos-9">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">PgUp</text>
 <text x="-24" y="-24" class="key tl">09</text>
 </g>
-<g transform="translate(812, 28)" class="key keypos-10">
+<g transform="translate(857, 28)" class="key keypos-10">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">END</text>
 <text x="-24" y="-24" class="key tl">10</text>
 </g>
-<g transform="translate(868, 28)" class="key keypos-11">
+<g transform="translate(913, 28)" class="key keypos-11">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap"><tspan style="font-size: 88%">CAPSLOCK</tspan></text>
 <text x="-24" y="-24" class="key tl">11</text>
@@ -1095,32 +1251,32 @@ text.key.tl {
 <text x="0" y="0" class="key tap">✦</text>
 <text x="-24" y="-24" class="key tl">17</text>
 </g>
-<g transform="translate(588, 84)" class="key keypos-18">
+<g transform="translate(633, 84)" class="key keypos-18">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">18</text>
 </g>
-<g transform="translate(644, 84)" class="key keypos-19">
+<g transform="translate(689, 84)" class="key keypos-19">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">←</text>
 <text x="-24" y="-24" class="key tl">19</text>
 </g>
-<g transform="translate(700, 84)" class="key keypos-20">
+<g transform="translate(745, 84)" class="key keypos-20">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">↓</text>
 <text x="-24" y="-24" class="key tl">20</text>
 </g>
-<g transform="translate(756, 84)" class="key keypos-21">
+<g transform="translate(801, 84)" class="key keypos-21">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">↑</text>
 <text x="-24" y="-24" class="key tl">21</text>
 </g>
-<g transform="translate(812, 84)" class="key keypos-22">
+<g transform="translate(857, 84)" class="key keypos-22">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">→</text>
 <text x="-24" y="-24" class="key tl">22</text>
 </g>
-<g transform="translate(868, 84)" class="key keypos-23">
+<g transform="translate(913, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap"><tspan style="font-size: 64%">K_APPLICAT…</tspan></text>
 <text x="-24" y="-24" class="key tl">23</text>
@@ -1168,42 +1324,42 @@ text.key.tl {
 <text x="0" y="0" class="key tap"><tspan style="font-size: 64%">num_lock_b…</tspan></text>
 <text x="-24" y="-24" class="key tl">31</text>
 </g>
-<g transform="translate(476, 140)" class="key trans keypos-32">
+<g transform="translate(521, 140)" class="key trans keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">32</text>
 </g>
-<g transform="translate(532, 140)" class="key trans keypos-33">
+<g transform="translate(577, 140)" class="key trans keypos-33">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">33</text>
 </g>
-<g transform="translate(588, 140)" class="key keypos-34">
+<g transform="translate(633, 140)" class="key keypos-34">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">34</text>
 </g>
-<g transform="translate(644, 140)" class="key keypos-35">
+<g transform="translate(689, 140)" class="key keypos-35">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">∧B</text>
 <text x="-24" y="-24" class="key tl">35</text>
 </g>
-<g transform="translate(700, 140)" class="key keypos-36">
+<g transform="translate(745, 140)" class="key keypos-36">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">∧I</text>
 <text x="-24" y="-24" class="key tl">36</text>
 </g>
-<g transform="translate(756, 140)" class="key keypos-37">
+<g transform="translate(801, 140)" class="key keypos-37">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">∧U</text>
 <text x="-24" y="-24" class="key tl">37</text>
 </g>
-<g transform="translate(812, 140)" class="key keypos-38">
+<g transform="translate(857, 140)" class="key keypos-38">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">38</text>
 </g>
-<g transform="translate(868, 140)" class="key trans keypos-39">
+<g transform="translate(913, 140)" class="key trans keypos-39">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">39</text>
@@ -1233,27 +1389,27 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">44</text>
 </g>
-<g transform="translate(476, 196)" class="key trans keypos-45">
+<g transform="translate(521, 196)" class="key trans keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">45</text>
 </g>
-<g transform="translate(532, 196)" class="key trans keypos-46">
+<g transform="translate(577, 196)" class="key trans keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">46</text>
 </g>
-<g transform="translate(588, 196)" class="key trans keypos-47">
+<g transform="translate(633, 196)" class="key trans keypos-47">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">47</text>
 </g>
-<g transform="translate(644, 196)" class="key trans keypos-48">
+<g transform="translate(689, 196)" class="key trans keypos-48">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">48</text>
 </g>
-<g transform="translate(700, 196)" class="key trans keypos-49">
+<g transform="translate(745, 196)" class="key trans keypos-49">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">49</text>
@@ -1265,7 +1421,49 @@ text.key.tl {
 </text>
 <text x="-24" y="-24" class="key tl">50</text>
 </g>
-<g transform="translate(504, 28)" class="key keypos-51">
+<g transform="translate(1064, 28)" class="key onboard keypos-51">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">DPI</text>
+<text x="-24" y="-24" class="key onboard tl">M1</text>
+</g>
+<g transform="translate(1120, 28)" class="key trans keypos-52">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M2</text>
+</g>
+<g transform="translate(1176, 28)" class="key trans keypos-53">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M3</text>
+</g>
+<g transform="translate(1232, 28)" class="key onboard keypos-54">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">
+<tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
+</text>
+<text x="-24" y="-24" class="key onboard tl">M4</text>
+</g>
+<g transform="translate(1232, 196)" class="key trans keypos-55">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M5</text>
+</g>
+<g transform="translate(1148, 196)" class="key trans keypos-56">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M6</text>
+</g>
+<g transform="translate(1064, 196)" class="key trans keypos-57">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M7</text>
+</g>
+<g transform="translate(994, 112)" class="key trans keypos-58">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M8</text>
+</g>
+<g transform="translate(549, 28)" class="key keypos-59">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Enc</tspan><tspan x="0" dy="1.2em">R</tspan>
@@ -1274,11 +1472,20 @@ text.key.tl {
 <text x="0" y="-24" class="key shifted">↻ →</text>
 <text x="-24" y="-24" class="key tl">59</text>
 </g>
+<g transform="translate(1148, 112)" class="key ball keypos-60">
+<rect rx="6" ry="6" x="-43" y="-43" width="86" height="86" class="key ball"/>
+</g>
+<g class="combo combopos-0">
+<path d="M1148,-18 h-22 a6.0,6.0 0 0 0 -6.0,6.0 v21" class="combo"/>
+<path d="M1148,-18 h22 a6.0,6.0 0 0 1 6.0,6.0 v21" class="combo"/>
+<rect rx="6" ry="6" x="1103" y="-27" width="90" height="19" class="combo"/>
+<text x="1148" y="-18" class="combo tap"><tspan style="font-size: 70%">Screenshot</tspan></text>
 </g>
 </g>
-<g transform="translate(34, 1120)" class="layer-Symbols">
+</g>
+<g transform="translate(34, 1229)" class="layer-Symbols">
 <text x="0" y="28" class="label" id="Symbols">Symbols:</text>
-<g transform="translate(0, 56)">
+<g transform="translate(0, 83)">
 <g transform="translate(28, 28)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
@@ -1311,32 +1518,32 @@ text.key.tl {
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">05</text>
 </g>
-<g transform="translate(588, 28)" class="key keypos-6">
+<g transform="translate(633, 28)" class="key keypos-6">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">06</text>
 </g>
-<g transform="translate(644, 28)" class="key keypos-7">
+<g transform="translate(689, 28)" class="key keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">&lt;</text>
 <text x="-24" y="-24" class="key tl">07</text>
 </g>
-<g transform="translate(700, 28)" class="key keypos-8">
+<g transform="translate(745, 28)" class="key keypos-8">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">&gt;</text>
 <text x="-24" y="-24" class="key tl">08</text>
 </g>
-<g transform="translate(756, 28)" class="key keypos-9">
+<g transform="translate(801, 28)" class="key keypos-9">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">{</text>
 <text x="-24" y="-24" class="key tl">09</text>
 </g>
-<g transform="translate(812, 28)" class="key keypos-10">
+<g transform="translate(857, 28)" class="key keypos-10">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">}</text>
 <text x="-24" y="-24" class="key tl">10</text>
 </g>
-<g transform="translate(868, 28)" class="key keypos-11">
+<g transform="translate(913, 28)" class="key keypos-11">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">⎇]</text>
 <text x="-24" y="-24" class="key tl">11</text>
@@ -1375,36 +1582,36 @@ text.key.tl {
 <text x="0" y="0" class="key tap">~</text>
 <text x="-24" y="-24" class="key tl">17</text>
 </g>
-<g transform="translate(588, 84)" class="key keypos-18">
+<g transform="translate(633, 84)" class="key keypos-18">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">$</text>
 <text x="-24" y="-24" class="key tl">18</text>
 </g>
-<g transform="translate(644, 84)" class="key keypos-19">
+<g transform="translate(689, 84)" class="key keypos-19">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">[</text>
 <text x="0" y="24" class="key hold">⇧</text>
 <text x="-24" y="-24" class="key tl">19</text>
 </g>
-<g transform="translate(700, 84)" class="key keypos-20">
+<g transform="translate(745, 84)" class="key keypos-20">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">]</text>
 <text x="0" y="24" class="key hold">∧</text>
 <text x="-24" y="-24" class="key tl">20</text>
 </g>
-<g transform="translate(756, 84)" class="key keypos-21">
+<g transform="translate(801, 84)" class="key keypos-21">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">(</text>
 <text x="0" y="24" class="key hold">⎇</text>
 <text x="-24" y="-24" class="key tl">21</text>
 </g>
-<g transform="translate(812, 84)" class="key keypos-22">
+<g transform="translate(857, 84)" class="key keypos-22">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">)</text>
 <text x="0" y="24" class="key hold">⌘</text>
 <text x="-24" y="-24" class="key tl">22</text>
 </g>
-<g transform="translate(868, 84)" class="key keypos-23">
+<g transform="translate(913, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">&amp;c.</text>
 <text x="-24" y="-24" class="key tl">23</text>
@@ -1449,42 +1656,42 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">31</text>
 </g>
-<g transform="translate(476, 140)" class="key keypos-32">
+<g transform="translate(521, 140)" class="key keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap"><tspan style="font-size: 64%">num_lock_b…</tspan></text>
 <text x="-24" y="-24" class="key tl">32</text>
 </g>
-<g transform="translate(532, 140)" class="key trans keypos-33">
+<g transform="translate(577, 140)" class="key trans keypos-33">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">33</text>
 </g>
-<g transform="translate(588, 140)" class="key keypos-34">
+<g transform="translate(633, 140)" class="key keypos-34">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">;</text>
 <text x="-24" y="-24" class="key tl">34</text>
 </g>
-<g transform="translate(644, 140)" class="key keypos-35">
+<g transform="translate(689, 140)" class="key keypos-35">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">?</text>
 <text x="-24" y="-24" class="key tl">35</text>
 </g>
-<g transform="translate(700, 140)" class="key keypos-36">
+<g transform="translate(745, 140)" class="key keypos-36">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">,</text>
 <text x="-24" y="-24" class="key tl">36</text>
 </g>
-<g transform="translate(756, 140)" class="key keypos-37">
+<g transform="translate(801, 140)" class="key keypos-37">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">.</text>
 <text x="-24" y="-24" class="key tl">37</text>
 </g>
-<g transform="translate(812, 140)" class="key keypos-38">
+<g transform="translate(857, 140)" class="key keypos-38">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">!</text>
 <text x="-24" y="-24" class="key tl">38</text>
 </g>
-<g transform="translate(868, 140)" class="key keypos-39">
+<g transform="translate(913, 140)" class="key keypos-39">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">∧→</text>
 <text x="-24" y="-24" class="key tl">39</text>
@@ -1514,27 +1721,27 @@ text.key.tl {
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">44</text>
 </g>
-<g transform="translate(476, 196)" class="key trans keypos-45">
+<g transform="translate(521, 196)" class="key trans keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">45</text>
 </g>
-<g transform="translate(532, 196)" class="key trans keypos-46">
+<g transform="translate(577, 196)" class="key trans keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">46</text>
 </g>
-<g transform="translate(588, 196)" class="key trans keypos-47">
+<g transform="translate(633, 196)" class="key trans keypos-47">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">47</text>
 </g>
-<g transform="translate(644, 196)" class="key trans keypos-48">
+<g transform="translate(689, 196)" class="key trans keypos-48">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">48</text>
 </g>
-<g transform="translate(700, 196)" class="key trans keypos-49">
+<g transform="translate(745, 196)" class="key trans keypos-49">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">49</text>
@@ -1546,18 +1753,69 @@ text.key.tl {
 </text>
 <text x="-24" y="-24" class="key tl">50</text>
 </g>
-<g transform="translate(504, 28)" class="key keypos-51">
+<g transform="translate(1064, 28)" class="key onboard keypos-51">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">DPI</text>
+<text x="-24" y="-24" class="key onboard tl">M1</text>
+</g>
+<g transform="translate(1120, 28)" class="key trans keypos-52">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M2</text>
+</g>
+<g transform="translate(1176, 28)" class="key trans keypos-53">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M3</text>
+</g>
+<g transform="translate(1232, 28)" class="key onboard keypos-54">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">
+<tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
+</text>
+<text x="-24" y="-24" class="key onboard tl">M4</text>
+</g>
+<g transform="translate(1232, 196)" class="key trans keypos-55">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M5</text>
+</g>
+<g transform="translate(1148, 196)" class="key trans keypos-56">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M6</text>
+</g>
+<g transform="translate(1064, 196)" class="key trans keypos-57">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M7</text>
+</g>
+<g transform="translate(994, 112)" class="key trans keypos-58">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M8</text>
+</g>
+<g transform="translate(549, 28)" class="key keypos-59">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Enc</tspan><tspan x="0" dy="1.2em">R</tspan>
 </text>
 <text x="-24" y="-24" class="key tl">59</text>
 </g>
+<g transform="translate(1148, 112)" class="key ball keypos-60">
+<rect rx="6" ry="6" x="-43" y="-43" width="86" height="86" class="key ball"/>
+</g>
+<g class="combo combopos-0">
+<path d="M1148,-18 h-22 a6.0,6.0 0 0 0 -6.0,6.0 v21" class="combo"/>
+<path d="M1148,-18 h22 a6.0,6.0 0 0 1 6.0,6.0 v21" class="combo"/>
+<rect rx="6" ry="6" x="1103" y="-27" width="90" height="19" class="combo"/>
+<text x="1148" y="-18" class="combo tap"><tspan style="font-size: 70%">Screenshot</tspan></text>
 </g>
 </g>
-<g transform="translate(34, 1400)" class="layer-Mirror Number">
+</g>
+<g transform="translate(34, 1536)" class="layer-Mirror Number">
 <text x="0" y="28" class="label" id="Mirror-Number">Mirror Number:</text>
-<g transform="translate(0, 56)">
+<g transform="translate(0, 83)">
 <g transform="translate(28, 28)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
@@ -1589,32 +1847,32 @@ text.key.tl {
 <text x="0" y="24" class="key hold">⎇F4</text>
 <text x="-24" y="-24" class="key tl">05</text>
 </g>
-<g transform="translate(588, 28)" class="key keypos-6">
+<g transform="translate(633, 28)" class="key keypos-6">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">06</text>
 </g>
-<g transform="translate(644, 28)" class="key keypos-7">
+<g transform="translate(689, 28)" class="key keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">07</text>
 </g>
-<g transform="translate(700, 28)" class="key keypos-8">
+<g transform="translate(745, 28)" class="key keypos-8">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">08</text>
 </g>
-<g transform="translate(756, 28)" class="key keypos-9">
+<g transform="translate(801, 28)" class="key keypos-9">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">09</text>
 </g>
-<g transform="translate(812, 28)" class="key keypos-10">
+<g transform="translate(857, 28)" class="key keypos-10">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">10</text>
 </g>
-<g transform="translate(868, 28)" class="key keypos-11">
+<g transform="translate(913, 28)" class="key keypos-11">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">11</text>
@@ -1653,32 +1911,32 @@ text.key.tl {
 <text x="0" y="0" class="key tap">✦</text>
 <text x="-24" y="-24" class="key tl">17</text>
 </g>
-<g transform="translate(588, 84)" class="key keypos-18">
+<g transform="translate(633, 84)" class="key keypos-18">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">18</text>
 </g>
-<g transform="translate(644, 84)" class="key keypos-19">
+<g transform="translate(689, 84)" class="key keypos-19">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">19</text>
 </g>
-<g transform="translate(700, 84)" class="key keypos-20">
+<g transform="translate(745, 84)" class="key keypos-20">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">20</text>
 </g>
-<g transform="translate(756, 84)" class="key keypos-21">
+<g transform="translate(801, 84)" class="key keypos-21">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">21</text>
 </g>
-<g transform="translate(812, 84)" class="key keypos-22">
+<g transform="translate(857, 84)" class="key keypos-22">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">22</text>
 </g>
-<g transform="translate(868, 84)" class="key keypos-23">
+<g transform="translate(913, 84)" class="key keypos-23">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">23</text>
@@ -1723,42 +1981,42 @@ text.key.tl {
 <text x="0" y="0" class="key tap">:</text>
 <text x="-24" y="-24" class="key tl">31</text>
 </g>
-<g transform="translate(476, 140)" class="key keypos-32">
+<g transform="translate(521, 140)" class="key keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">32</text>
 </g>
-<g transform="translate(532, 140)" class="key keypos-33">
+<g transform="translate(577, 140)" class="key keypos-33">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">33</text>
 </g>
-<g transform="translate(588, 140)" class="key keypos-34">
+<g transform="translate(633, 140)" class="key keypos-34">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">34</text>
 </g>
-<g transform="translate(644, 140)" class="key keypos-35">
+<g transform="translate(689, 140)" class="key keypos-35">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">35</text>
 </g>
-<g transform="translate(700, 140)" class="key keypos-36">
+<g transform="translate(745, 140)" class="key keypos-36">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">36</text>
 </g>
-<g transform="translate(756, 140)" class="key keypos-37">
+<g transform="translate(801, 140)" class="key keypos-37">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">37</text>
 </g>
-<g transform="translate(812, 140)" class="key keypos-38">
+<g transform="translate(857, 140)" class="key keypos-38">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">38</text>
 </g>
-<g transform="translate(868, 140)" class="key keypos-39">
+<g transform="translate(913, 140)" class="key keypos-39">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">39</text>
@@ -1790,27 +2048,27 @@ text.key.tl {
 </text>
 <text x="-24" y="-24" class="key tl">44</text>
 </g>
-<g transform="translate(476, 196)" class="key keypos-45">
+<g transform="translate(521, 196)" class="key keypos-45">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">45</text>
 </g>
-<g transform="translate(532, 196)" class="key keypos-46">
+<g transform="translate(577, 196)" class="key keypos-46">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">46</text>
 </g>
-<g transform="translate(588, 196)" class="key keypos-47">
+<g transform="translate(633, 196)" class="key keypos-47">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">47</text>
 </g>
-<g transform="translate(644, 196)" class="key keypos-48">
+<g transform="translate(689, 196)" class="key keypos-48">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">48</text>
 </g>
-<g transform="translate(700, 196)" class="key keypos-49">
+<g transform="translate(745, 196)" class="key keypos-49">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">49</text>
@@ -1820,10 +2078,61 @@ text.key.tl {
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">50</text>
 </g>
-<g transform="translate(504, 28)" class="key keypos-51">
+<g transform="translate(1064, 28)" class="key onboard keypos-51">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">DPI</text>
+<text x="-24" y="-24" class="key onboard tl">M1</text>
+</g>
+<g transform="translate(1120, 28)" class="key trans keypos-52">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M2</text>
+</g>
+<g transform="translate(1176, 28)" class="key trans keypos-53">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M3</text>
+</g>
+<g transform="translate(1232, 28)" class="key onboard keypos-54">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
+<text x="0" y="0" class="key onboard tap">
+<tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
+</text>
+<text x="-24" y="-24" class="key onboard tl">M4</text>
+</g>
+<g transform="translate(1232, 196)" class="key trans keypos-55">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M5</text>
+</g>
+<g transform="translate(1148, 196)" class="key trans keypos-56">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M6</text>
+</g>
+<g transform="translate(1064, 196)" class="key trans keypos-57">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M7</text>
+</g>
+<g transform="translate(994, 112)" class="key trans keypos-58">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<text x="0" y="0" class="key trans tap">▽</text>
+<text x="-24" y="-24" class="key trans tl">M8</text>
+</g>
+<g transform="translate(549, 28)" class="key keypos-59">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">59</text>
+</g>
+<g transform="translate(1148, 112)" class="key ball keypos-60">
+<rect rx="6" ry="6" x="-43" y="-43" width="86" height="86" class="key ball"/>
+</g>
+<g class="combo combopos-0">
+<path d="M1148,-18 h-22 a6.0,6.0 0 0 0 -6.0,6.0 v21" class="combo"/>
+<path d="M1148,-18 h22 a6.0,6.0 0 0 1 6.0,6.0 v21" class="combo"/>
+<rect rx="6" ry="6" x="1103" y="-27" width="90" height="19" class="combo"/>
+<text x="1148" y="-18" class="combo tap"><tspan style="font-size: 70%">Screenshot</tspan></text>
 </g>
 </g>
 </g>
