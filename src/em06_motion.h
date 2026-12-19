@@ -4,19 +4,20 @@
 #include <stdbool.h>
 
 #define EM06_MIDDLE_TAP_MS 280
-#define EM06_ZOOM_COUNTS_PER_TICK 48
+#define EM06_ZOOM_COUNTS_PER_TICK 96
+#define EM06_ZOOM_MAX_STEPS_PER_REPORT 4
 #define EM06_ZOOM_DEADZONE 12
 
 struct em06_motion {
     int wheel_remainder, pan_remainder;
     int zoom_y, travel;
     int64_t middle_at;
-    bool middle_down, moved, zoom_active;
+    bool middle_down, moved;
 };
 
 struct em06_motion_result {
-    int x, y, wheel, pan;
-    bool middle_tap, ctrl_press, ctrl_release;
+    int x, y, wheel, pan, zoom_steps;
+    bool middle_tap;
 };
 
 /* Signed remainder preserves small movements and cancels direction reversals. */
@@ -35,7 +36,7 @@ static inline struct em06_motion_result em06_motion_update(
         if (!state->middle_down) {
             state->middle_at = timestamp;
             state->zoom_y = state->travel = 0;
-            state->moved = state->zoom_active = false;
+            state->moved = false;
         }
         state->middle_down = true;
         if (!state->moved) {
@@ -43,20 +44,20 @@ static inline struct em06_motion_result em06_motion_update(
             state->moved = state->travel >= EM06_ZOOM_DEADZONE;
         }
         state->zoom_y -= y; /* up = zoom in */
-        out.wheel = state->zoom_y / EM06_ZOOM_COUNTS_PER_TICK;
-        state->zoom_y -= out.wheel * EM06_ZOOM_COUNTS_PER_TICK;
-        if (out.wheel && !state->zoom_active) {
-            out.ctrl_press = true;
-            state->zoom_active = true;
-        }
+        out.zoom_steps = state->zoom_y / EM06_ZOOM_COUNTS_PER_TICK;
+        state->zoom_y -= out.zoom_steps * EM06_ZOOM_COUNTS_PER_TICK;
+        /* Bound shortcut bursts to avoid monopolizing the work queue. */
+        if (out.zoom_steps > EM06_ZOOM_MAX_STEPS_PER_REPORT)
+            out.zoom_steps = EM06_ZOOM_MAX_STEPS_PER_REPORT;
+        if (out.zoom_steps < -EM06_ZOOM_MAX_STEPS_PER_REPORT)
+            out.zoom_steps = -EM06_ZOOM_MAX_STEPS_PER_REPORT;
         // No pointer movement or ordinary scroll during a middle hold.
         return out;
     }
     if (state->middle_down) {
-        out.middle_tap = !state->moved && !state->zoom_active &&
+        out.middle_tap = !state->moved &&
                          timestamp - state->middle_at < EM06_MIDDLE_TAP_MS;
-        out.ctrl_release = state->zoom_active;
-        state->middle_down = state->moved = state->zoom_active = false;
+        state->middle_down = state->moved = false;
         state->zoom_y = state->travel = 0;
     }
     out.x = x;
@@ -67,8 +68,6 @@ static inline struct em06_motion_result em06_motion_update(
 }
 
 /* A lost connection never synthesizes a middle click. */
-static inline bool em06_motion_reset(struct em06_motion *state) {
-    bool release = state->zoom_active;
+static inline void em06_motion_reset(struct em06_motion *state) {
     *state = (struct em06_motion){0};
-    return release;
 }
