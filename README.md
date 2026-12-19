@@ -1,4 +1,4 @@
-# Halcyon Kyria
+# Halcyon Kyria + Protoarc EM06
 
 My ZMK config for a wireless [Halcyon Kyria from splitkb](https://splitkb.com/) with two encoders and a central dongle, which now also acts as a Bluetooth HID host for a ProtoArc EM06 trackball. The layout started as a copy of [my Voyager layout](https://configure.zsa.io/voyager/layouts/OwgPr/latest/0), with APTMAK on base. The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config).
 
@@ -10,9 +10,9 @@ I name keys by half, row and position. The first letter is the half (`L` or `R`)
 
 So `RT0` is the outermost key on the right top row and `RT5` is the innermost. `LL3` is the fourth key in from the outside on the left lower thumb row. These are physical positions and don’t change with the layer.
 
-I number the trackball buttons `M1`–`M7` clockwise from the top-left button (viewed from above), with `M8` the side button.
+I number the trackball buttons `M1`–`M7` clockwise from the top-left button, with `M8` the side button.
 
-## Trackball integration: three devices, one keymap
+## Trackball integration
 
 The ProtoArc EM06 connects to the dongle over Bluetooth, alongside the two keyboard halves. The trackball itself is unmodified. Its button reports are translated into ZMK position events so I can assign behaviours to them in the same keymap as the keyboard. The ball and scroll reports go through ZMK's pointing pipeline. The computer receives both keyboard and pointing reports from the dongle, without a separate connection to the trackball or host-side remapping software.
 
