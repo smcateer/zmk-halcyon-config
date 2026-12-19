@@ -4,9 +4,9 @@ My ZMK config for a wireless [Halcyon Kyria from splitkb](https://splitkb.com/) 
 
 ## Trackball integration: three devices, one keymap
 
-![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.jpg)
+![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
 
-*My Kyria and EM06 setup (AI-retouched photograph).*
+*My Kyria and EM06 setup.*
 
 The ProtoArc EM06 connects to the dongle over Bluetooth, alongside the two keyboard halves. The trackball itself is unmodified. Its button reports are translated into ZMK position events so I can assign behaviours to them in the same keymap as the keyboard. The ball and scroll reports go through ZMK's pointing pipeline. The computer receives both keyboard and pointing reports from the dongle, without a separate connection to the trackball or host-side remapping software.
 
