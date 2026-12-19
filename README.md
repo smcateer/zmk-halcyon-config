@@ -2,27 +2,28 @@
 
 My ZMK config for a wireless [Halcyon Kyria from splitkb](https://splitkb.com/) with two encoders and a central dongle, which now also acts as a Bluetooth HID host for a ProtoArc EM06 trackball. The layout started as a copy of [my Voyager layout](https://configure.zsa.io/voyager/layouts/OwgPr/latest/0), with APTMAK on base. The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config).
 
-## Trackball integration: three devices, one keymap
-
 ![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
 
-*My Kyria and EM06 setup.*
+![Kyria and EM06 keymap: all layers, including M1–M8](./diagrams/halcyon_kyria.svg)
+
+## Trackball integration: three devices, one keymap
 
 The ProtoArc EM06 connects to the dongle over Bluetooth, alongside the two keyboard halves. The trackball itself is unmodified. Its button reports are translated into ZMK position events so I can assign behaviours to them in the same keymap as the keyboard. The ball and scroll reports go through ZMK's pointing pipeline. The computer receives both keyboard and pointing reports from the dongle, without a separate connection to the trackball or host-side remapping software.
 
-The six observable buttons participate in the same ZMK layers, combos and macros as the keyboard. I've reused the eight vacant module positions (51–58) for M1–M8; DPI and the drag-scroll mode switch remain onboard functions of the EM06. This is the current Base mapping:
+The six observable buttons participate in the same ZMK layers, combos and macros as the keyboard. I've reused the eight vacant module positions (51–58) for M1–M8; DPI and the drag-scroll mode switch remain onboard functions of the EM06. Number the buttons M1–M7 clockwise from the top-left button (as viewed from above), with M8 the side button. Configure the trackball in **ProtoArc Hub** with the following assignments before pairing it with the dongle. These are the input reports the ZMK decoder expects; the Base actions are assigned separately in the ZMK keymap.
 
-| Button | Base action |
-| --- | --- |
-| M1 | DPI (onboard) |
-| M2 | Copy |
-| M3 | Paste |
-| M2 + M3 | Screenshot |
-| M4 | Drag-scroll (onboard) |
-| M5 | Right click |
-| M6 | Middle click; hold and roll vertically to zoom |
-| M7 | Left click |
-| M8 | One-shot Mirror Number (MNUM) layer |
+| Button | ProtoArc Hub assignment (required) | ZMK Base action |
+| --- | --- | --- |
+| M1 | DPI cycle | DPI (onboard) |
+| M2 | Forward | Copy |
+| M3 | Backward | Paste |
+| M4 | Drag scroll | Drag-scroll (onboard) |
+| M5 | Right click | Right click |
+| M6 | Wheel click | Middle click; hold and roll vertically to zoom |
+| M7 | Left click | Left click |
+| M8 | Ctrl | One-shot Mirror Number (MNUM) layer |
+
+Press M2 and M3 together for a screenshot. Keep Forward, Backward and Ctrl assigned in Hub even though their ZMK actions are different.
 
 The interesting bit for me is MNUM. The Number layer normally has its digits on the right half; pressing the side button on the trackball mirrors that arrangement onto the left half. I can enter numbers with my left hand without taking my right hand off the ball. Tapping M8 gives me a one-shot layer, and holding it makes the layer momentary. The right half is disabled on that layer. It's just another ZMK layer, so the same idea could be applied to navigation, editing or application-specific controls.
 
@@ -41,7 +42,7 @@ A known bonded trackball normally reconnects automatically. LB2 initiates fresh 
 
 The integration is in daily use on my setup and is now on `main`. It remains experimental and specific to this hardware: the EM06 requires legacy encrypted pairing and a device-specific HID report profile fallback. The firmware uses a pinned ZMK fork and compatibility patches. Independent half sleep still needs testing; mouse-aware home-row modifier resolution is a future experiment. See the setup and technical notes before trying it. The [pre-EM06 release](https://github.com/smcateer/zmk-halcyon-config/releases/tag/pre-em06) preserves the original firmware for rollback.
 
-[Full EM06 setup and technical notes](./docs/em06.md) · [Combined keyboard and trackball layer diagram](./diagrams/halcyon_kyria.svg)
+[Full EM06 setup and technical notes](./docs/em06.md)
 
 ## Key addresses
  
@@ -101,5 +102,3 @@ The branch and seven-character commit identify the config repository checkout us
 ## Drawing the layout
 
 The [render script](./scripts/render_kyria.py) turns the ZMK keymap into input for keymap-drawer. It includes the encoder push buttons and the trackball alongside both keyboard halves on every layer. The trackball's programmable buttons are drawn from the same keymap bindings as the keyboard; the two onboard controls and the ball itself are shown for context. The SVG is checked in alongside the keymap so the diagram can show what’s on the branch you’re looking at.
-
-![Kyria keymap](./diagrams/halcyon_kyria.svg)
