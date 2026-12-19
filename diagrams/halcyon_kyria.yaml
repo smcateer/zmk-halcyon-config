@@ -562,7 +562,7 @@
         "tl": "01"
       },
       {
-        "tap": "mouse_pair",
+        "tap": "mouse_dump",
         "tl": "02"
       },
       {
@@ -660,7 +660,7 @@
         "tl": "25"
       },
       {
-        "tap": "mouse_dump",
+        "tap": "mouse_pair",
         "tl": "26"
       },
       {
