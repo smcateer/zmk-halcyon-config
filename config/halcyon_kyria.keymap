@@ -149,24 +149,6 @@
             hold-trigger-on-release;
         };
 
-        // Immediate modifiers for Ctrl-click and Shift-click.
-        // Keep this separate from other left home-row modifiers to avoid
-        // changing their tap/hold behaviour during normal typing.
-        hml_click: home_row_mod_left_mouse_click {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Home Row Mod Left Mouse Click";
-
-            flavor = "balanced";
-            tapping-term-ms = <HOLD_TAP_TERM_MS>;
-            require-prior-idle-ms = <HOME_ROW_PRIOR_IDLE_MS>;
-
-            bindings = <&kp>, <&kp>;
-            hold-trigger-key-positions = <LEFT_HOLD_TRIGGERS>;
-            hold-trigger-on-release;
-            hold-while-undecided;
-        };
-
         hmr: home_row_mod_right {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -181,24 +163,6 @@
             hold-trigger-key-positions = <RIGHT_HOLD_TRIGGERS>;
 
             hold-trigger-on-release;
-        };
-
-        // Immediate right-hand Ctrl and Shift, matching the left hand.
-        hmr_click: home_row_mod_right_mouse_click {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Home Row Mod Right Mouse Click";
-
-            flavor = "balanced";
-            tapping-term-ms = <HOLD_TAP_TERM_MS>;
-            require-prior-idle-ms = <HOME_ROW_PRIOR_IDLE_MS>;
-
-            bindings = <&kp>, <&kp>;
-
-            hold-trigger-key-positions = <RIGHT_HOLD_TRIGGERS>;
-
-            hold-trigger-on-release;
-            hold-while-undecided;
         };
 
         // Hold-taps
@@ -363,14 +327,14 @@
                 &kp TAB           // 12
                 &hml LGUI R       // 13
                 &hml LALT S       // 14
-                &hml_click LCTRL T      // 15
-                &hml_click LSHIFT H     // 16
+                &hml LCTRL T      // 15
+                &hml LSHIFT H     // 16
                 &hml LG(LS(LA(LCTRL))) K      // 17
 
                 // Row 1, right - positions 18-23
                 &hmr LG(LS(LA(LCTRL))) X      // 18
-                &hmr_click LSHIFT N     // 19
-                &hmr_click LCTRL A      // 20
+                &hmr LSHIFT N     // 19
+                &hmr LCTRL A      // 20
                 &hmr LALT I       // 21
                 &hmr LGUI O       // 22
                 &kp MINUS         // 23
