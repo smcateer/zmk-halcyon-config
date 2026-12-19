@@ -45,6 +45,9 @@
 #include <zephyr/sys/printk.h>
 #include "em06_report.h"
 #include "em06_motion.h"
+#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#include <zmk/pointing/resolution_multipliers.h>
+#endif
 
 LOG_MODULE_REGISTER(ble_mouse_host, CONFIG_ZMK_BLE_MOUSE_HOST_LOG_LEVEL);
 
@@ -124,6 +127,10 @@ static unsigned subscribe_next;
 static void start_preflight(struct bt_conn *conn);
 static atomic_t release_pending;
 static atomic_t report_epoch;
+
+uint32_t em06_scroll_epoch(void) {
+    return (uint32_t)atomic_get(&report_epoch);
+}
 /* Diagnostic state is retained after disconnect so the cause is visible. */
 static const char *diag_stage = "idle";
 static const char *diag_error_at = "none";
@@ -263,6 +270,10 @@ static void parse_and_inject(const struct raw_rep *r) {
             position_event(56, false, r->timestamp);
         }
         if (m.zoom_steps) emit_zoom(m.zoom_steps, r->epoch);
+#if !IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+        m.wheel = em06_scale_half(m.wheel, &motion.wheel_remainder);
+        m.pan = em06_scale_half(m.pan, &motion.pan_remainder);
+#endif
         emit_motion(m.x, m.y, m.wheel, m.pan);
     } else if (decoded.kind == EM06_KEYBOARD) {
         apply_modifier(decoded.modifiers, r->timestamp);
@@ -1390,10 +1401,17 @@ void zmk_ir_tx_active(bool active) {
 
 /* The status key can be used without a serial logging build. */
 void em06_status_text(char *out, size_t size) {
+    unsigned wheel_res = 1, pan_res = 1;
+#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+    struct zmk_pointing_resolution_multipliers res =
+        zmk_pointing_resolution_multipliers_get_current_profile();
+    wheel_res = res.wheel + 1;
+    pan_res = res.hor_wheel + 1;
+#endif
     snprintk(out, size,
         "EM06 STATUS\nStage: %s\nBond: %u Link: %u\nScan: %u Match: %u Conn: %u\n"
         "HID: %u Map: %u/166 Diff: %d Valid: %u\nSub queued: %u/%u\n"
-        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\nMTU: %u Preflight: %u Sub OK: %u\nPnP: %u Known map: %u\nBAS: %s %d H: %u Sub: %d Pct: %d\n",
+        "RX: %u Mouse: %u Key: %u Other: %u Len: %u\nError: %s %d Disc: %u\nPeer auth: %u Key size: %u\nSec: %u Bonded: %u Retry: %u\nMTU: %u Preflight: %u Sub OK: %u\nRes: %u/%u\nPnP: %u Known map: %u\nBAS: %s %d H: %u Sub: %d Pct: %d\n",
         diag_stage, (unsigned)have_bond, (unsigned)(mouse_conn != NULL && !connecting),
         (unsigned)atomic_get(&diag_scans), (unsigned)atomic_get(&diag_matches),
         (unsigned)atomic_get(&diag_links), diag_found, diag_map_len, diag_map_diff,
@@ -1401,7 +1419,7 @@ void em06_status_text(char *out, size_t size) {
         (unsigned)atomic_get(&diag_rx), (unsigned)atomic_get(&diag_mouse),
         (unsigned)atomic_get(&diag_keyboard), (unsigned)atomic_get(&diag_other),
         diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size,
-        diag_security_level, diag_bond_complete, diag_map_retries, diag_mtu, diag_preflight_step, diag_sub_confirmed,
+        diag_security_level, diag_bond_complete, diag_map_retries, diag_mtu, diag_preflight_step, diag_sub_confirmed, wheel_res, pan_res,
         (unsigned)pnp_verified, (unsigned)known_map_active,
         battery_stage, battery_error, (unsigned)battery_handle,
         battery_notify_status, em06_battery_level());

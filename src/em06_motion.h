@@ -62,8 +62,9 @@ static inline struct em06_motion_result em06_motion_update(
     }
     out.x = x;
     out.y = y;
-    out.wheel = em06_scale_half(wheel, &state->wheel_remainder);
-    out.pan = em06_scale_half(pan, &state->pan_remainder);
+    // Preserve raw source counts until the selected host's resolution is known.
+    out.wheel = wheel;
+    out.pan = pan;
     return out;
 }
 

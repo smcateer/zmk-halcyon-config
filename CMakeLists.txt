@@ -83,3 +83,15 @@ if(CONFIG_ZMK_BLE_EXTERNAL_HID_LEGACY_PAIRING)
     message(FATAL_ERROR "Kyria bond compatibility patch failed")
   endif()
 endif()
+
+# Correct the pinned upstream Resolution Multiplier path only for the dongle.
+if(CONFIG_ZMK_BLE_MOUSE_HOST AND CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+  execute_process(
+    COMMAND "${PYTHON_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/patches/zmk/apply_scroll_resolution.py"
+      "${APPLICATION_SOURCE_DIR}"
+    RESULT_VARIABLE KYRIA_SCROLL_PATCH_RESULT)
+  if(NOT KYRIA_SCROLL_PATCH_RESULT EQUAL 0)
+    message(FATAL_ERROR "Kyria smooth scrolling patch failed")
+  endif()
+endif()

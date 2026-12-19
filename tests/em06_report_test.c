@@ -1,6 +1,7 @@
 #include <assert.h>
 #include "../src/em06_report.h"
 #include "../src/em06_motion.h"
+#include "../include/zmk/kyria_scroll.h"
 int main(void) {
     struct em06_report r;
     const uint8_t empty[] = {0}, half[] = {50}, full[] = {100}, invalid[] = {101};
@@ -39,13 +40,33 @@ int main(void) {
     struct em06_motion m = {0};
     struct em06_motion_result a;
     a = em06_motion_update(&m, false, 7, -5, 1, -1, 0);
-    assert(a.x == 7 && a.y == -5 && a.wheel == 0 && a.pan == 0 && a.zoom_steps == 0);
-    a = em06_motion_update(&m, false, 0, 0, 1, -1, 10);
-    assert(a.wheel == 1 && a.pan == -1);
-    a = em06_motion_update(&m, false, 0, 0, -1, 1, 20);
-    assert(a.wheel == 0 && a.pan == 0);
-    a = em06_motion_update(&m, false, 0, 0, 1, -1, 30);
-    assert(a.wheel == 0 && a.pan == 0);
+    assert(a.x == 7 && a.y == -5 && a.wheel == 1 && a.pan == -1 && a.zoom_steps == 0);
+    struct kyria_scroll_axis v = {0}, h = {0};
+    // A full-resolution host gets half a detent per input count, on both axes.
+    assert(kyria_scroll_scale(&v, 1, 2, 16, 1, 0) == 8);
+    assert(kyria_scroll_scale(&h, -1, 2, 16, 1, 0) == -8);
+    assert(kyria_scroll_scale(&v, -1, 2, 16, 1, 0) == -8);
+    // Independent signed remainders for a legacy host, including U-turns.
+    assert(kyria_scroll_scale(&v, 1, 2, 1, 1, 0) == 0);
+    assert(kyria_scroll_scale(&h, -1, 2, 1, 1, 0) == 0);
+    assert(kyria_scroll_scale(&v, -1, 2, 1, 1, 0) == 0);
+    assert(kyria_scroll_scale(&h, -1, 2, 1, 1, 0) == -1);
+    assert(kyria_scroll_scale(&v, 1, 2, 1, 1, 0) == 0);
+    assert(kyria_scroll_scale(&v, 1, 2, 1, 1, 0) == 1);
+    // Odd multipliers, endpoint changes, epoch changes, encoder full ticks.
+    assert(kyria_scroll_scale(&v, 1, 2, 3, 1, 0) == 1);
+    assert(kyria_scroll_scale(&v, 1, 2, 3, 1, 0) == 2);
+    assert(kyria_scroll_scale(&v, 1, 2, 1, 1, 0) == 0);
+    assert(kyria_scroll_scale(&v, 1, 2, 1, 2, 0) == 0);
+    assert(kyria_scroll_scale(&v, 1, 2, 1, 2, 1) == 0);
+    assert(kyria_scroll_scale(&v, 1, 1, 16, 2, 1) == 16);
+    assert(kyria_scroll_scale(&v, -2, 1, 16, 2, 1) == -32);
+    assert(kyria_scroll_scale(&v, INT32_MAX, 1, 16, 2, 1) == INT16_MAX);
+    int legacy_remainder = 0;
+    assert(em06_scale_half(1, &legacy_remainder) == 0);
+    assert(em06_scale_half(-1, &legacy_remainder) == 0);
+    assert(em06_scale_half(-1, &legacy_remainder) == 0);
+    assert(em06_scale_half(-1, &legacy_remainder) == -1);
     a = em06_motion_update(&m, true, 0, 0, 0, 0, 40);
     assert(!a.middle_tap && !a.zoom_steps);
     a = em06_motion_update(&m, false, 0, 0, 0, 0, 100);
@@ -63,7 +84,7 @@ int main(void) {
     a = em06_motion_update(&m, true, 0, 0, 0, 0, 223);
     assert(!a.zoom_steps);
     a = em06_motion_update(&m, false, 0, 0, 1, 0, 230);
-    assert(!a.middle_tap && !a.zoom_steps && a.wheel == 0);
+    assert(!a.middle_tap && !a.zoom_steps && a.wheel == 1);
     a = em06_motion_update(&m, true, 0, 0, 0, 0, 300);
     a = em06_motion_update(&m, false, 0, 0, 0, 0, 600);
     assert(!a.middle_tap);
