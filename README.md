@@ -2,6 +2,8 @@
 
 My ZMK config for a wireless [Halcyon Kyria from splitkb](https://splitkb.com/) with two encoders and a central dongle, which now also acts as a Bluetooth HID host for a ProtoArc EM06 trackball. The layout started as a copy of [my Voyager layout](https://configure.zsa.io/voyager/layouts/OwgPr/latest/0), with APTMAK on base. The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config).
 
+The Kyria build has custom powder-coated steel bottom plates and anodized aluminium top plates (both from JLC). The switches are Pro Reds. The caps are LDSAs (with raisers on the upper thumb keys).
+
 ![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
 
 ## Key addresses
