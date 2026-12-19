@@ -1,6 +1,6 @@
 # Halcyon Kyria
 
-My ZMK config for a wireless Halcyon Kyria with two encoders and a central dongle. The layout started as a copy of [my Voyager layout](https://configure.zsa.io/voyager/layouts/OwgPr/latest/0), with APTMAK on base. The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config).
+My ZMK config for a wireless [Halcyon Kyria from splitkb](https://splitkb.com/) with two encoders and a central dongle, which now also acts as a Bluetooth HID host for a ProtoArc EM06 trackball. The layout started as a copy of [my Voyager layout](https://configure.zsa.io/voyager/layouts/OwgPr/latest/0), with APTMAK on base. The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config).
 
 ## Key addresses
  
@@ -40,7 +40,7 @@ On Base, all four keys still type their usual letters when tapped. `LT5` holds A
 
 ## The build
 
-Both halves run on coin cells, with the holders inside the plate stack. I used encoders in place of the displays, black anodised aluminium top plates, stainless-steel bottom plates and blank black LDSA caps. The upper thumb keys are convex so I can tell them apart from the lower row by feel.
+Both halves run on coin cells, with the holders inside the plate stack. I used encoder modules in place of the displays. I had custom plates made by JLCPCB: black anodised aluminium top plates without the puck holes, and stainless-steel bottom plates. The switches are low-profile Kailh Choc v1, with blank black LDSA caps. The five lower thumb keys on each half have the usual LDSA caps; the two upper thumb keys have convex caps on risers, bringing them a few millimetres above the lower row so I can reach them and distinguish the two rows by feel.
 
 To check the dongle firmware build and the batteries, I hit `LT1` on Function and the dongle types this into whatever text field I’m in:
 
@@ -52,17 +52,50 @@ Built: 2026-12-03 10:25
 Battery:
 LEFT   [############]  98%
 RIGHT  [############]  99%
+EM06   [####--------]  30%
 ```
 
-The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is Melbourne local time (CMake configuration time), automatically accounting for AEST and AEDT. The battery readings still come from the two wireless halves; their firmware versions are not reported.
+The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is Melbourne local time (CMake configuration time), automatically accounting for AEST and AEDT. The battery readings come from the two wireless halves and the connected EM06. The trackball currently reports a battery reading taken at connection time. The halves’ firmware versions are not reported.
 
 ## Drawing the layout
 
-The [render script](./scripts/render_kyria.py) turns the ZMK keymap into input for keymap-drawer. It includes the encoder push buttons and skips the eight unused firmware positions. The SVG is checked in alongside the keymap so the diagram can show what’s on the branch you’re looking at.
+The [render script](./scripts/render_kyria.py) turns the ZMK keymap into input for keymap-drawer. It includes the encoder push buttons and the trackball alongside both keyboard halves on every layer. The trackball's programmable buttons are drawn from the same keymap bindings as the keyboard; the two onboard controls and the ball itself are shown for context. The SVG is checked in alongside the keymap so the diagram can show what’s on the branch you’re looking at.
 
 ![Kyria keymap](./diagrams/halcyon_kyria.svg)
 
 
-## Experimental EM06 host (em06-hid-host)
+## Trackball integration
 
-See [EM06 setup and test notes](docs/em06.md). The existing Halcyon layout has 60 positions; this branch repurposes the eight unused encoder-module positions 51–58 as M1–M8, without moving the physical keyboard keys or encoders. The keyboard diagram intentionally omits these virtual slots.
+The ProtoArc EM06 connects to the dongle over Bluetooth, alongside the two keyboard halves. The trackball itself is unmodified. Its button reports are translated into ZMK position events so I can assign behaviours to them in the same keymap as the keyboard. The ball and scroll reports go through ZMK's pointing pipeline. The computer receives both keyboard and pointing reports from the dongle, without a separate connection to the trackball or host-side remapping software.
+
+The Halcyon layout already has 60 firmware positions; I've reused the eight vacant module positions (51–58) for M1–M8. Six are assignable; DPI and drag-scroll remain onboard functions of the EM06.
+
+| Button | Base action |
+| --- | --- |
+| M1 | DPI (onboard) |
+| M2 | Copy |
+| M3 | Paste |
+| M2 + M3 | Screenshot |
+| M4 | Drag-scroll (onboard) |
+| M5 | Right click |
+| M6 | Middle click; hold and roll vertically to zoom |
+| M7 | Left click |
+| M8 | One-shot Mirror Number (MNUM) layer |
+
+The interesting bit for me is MNUM. The Number layer normally has its digits on the right half; pressing the side button on the trackball mirrors that arrangement onto the left half. I can enter numbers with my left hand without taking my right hand off the ball. Tapping M8 gives me a one-shot layer, and holding it makes the layer momentary. The right half is disabled on that layer. It's just another ZMK layer, so the same idea could be applied to navigation, editing or application-specific controls.
+
+Drag-scroll has half the original scrolling sensitivity, with HID Resolution Multiplier support for fractional wheel ticks on compatible hosts. Zoom is separate: M6 ball movement produces discrete Ctrl+= / Ctrl+- taps rather than holding Ctrl during the gesture.
+
+### Function-layer controls
+
+| Key | Action |
+| --- | --- |
+| LT1 | Firmware and battery status |
+| LT2 | EM06 diagnostics |
+| LB1 | Unpair EM06 |
+| LB2 | Pair EM06 |
+
+A known bonded trackball normally reconnects automatically. LB2 initiates fresh pairing, rather than simply reconnecting. Both status actions type their output into the active application.
+
+The integration is experimental but in daily use. The EM06 requires a legacy encrypted pairing compatibility path and a device-specific HID report profile fallback. The firmware is pinned to my ZMK fork and includes compatibility patches. Independent half sleep still needs testing; mouse-aware home-row modifier resolution is a future experiment. See [setup, implementation and test notes](./docs/em06.md) before trying it. The [pre-EM06 release](https://github.com/smcateer/zmk-halcyon-config/releases/tag/pre-em06) preserves the original firmware for rollback.
+
