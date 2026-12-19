@@ -520,7 +520,7 @@
                 // Row 0, left - positions 0-5
                 &tog FUNC                   // 0
                 &kyria_battery    // 01
-                &mouse_pair                       // 2
+                &mouse_dump                       // 2
                 &kp LC(LS(TAB))             // 3
                 &kp LC(TAB)                 // 4
                 &kp LG(TAB)                 // 5
@@ -551,7 +551,7 @@
                 // Row 2, left - positions 24-29
                 &trans                      // 24
                 &mouse_unpair                       // 25
-                &mouse_dump                       // 26
+                &mouse_pair                       // 26
                 &none              // 27
                 &none             // 28
                 &kp LS(LA(LCTRL))                     // 29
