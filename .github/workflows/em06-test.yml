@@ -8,3 +8,5 @@ jobs:
       - run: cc -std=c11 -Wall -Wextra -Werror tests/em06_report_test.c -o /tmp/em06-test && /tmp/em06-test
 
       - run: python3 tests/bond_compat_test.py
+      - run: python3 tests/mirror_digits_test.py
+      - run: cc -std=c11 -Wall -Wextra -Werror tests/encoder_test.c -o /tmp/encoder-test && /tmp/encoder-test

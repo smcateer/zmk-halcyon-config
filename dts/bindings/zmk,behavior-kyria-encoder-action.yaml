@@ -3,9 +3,9 @@ compatible: "zmk,behavior-kyria-encoder-action"
 properties:
   display-name:
     type: string
-  "#binding-cells":
+  "#sensor-binding-cells":
     type: int
-    const: 1
+    const: 2
     required: true
   key-press:
     type: phandle
@@ -22,5 +22,9 @@ properties:
   fast-multiplier:
     type: int
     required: true
-binding-cells:
-  - rotation
+  tap-ms:
+    type: int
+    required: true
+sensor-binding-cells:
+  - param1
+  - param2

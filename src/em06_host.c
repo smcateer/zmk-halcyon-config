@@ -24,8 +24,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/settings/settings.h>
-#include <zephyr/input/input.h>
-#include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -37,14 +35,11 @@
 
 #include <zmk/ble.h>
 #include <zmk/ble_mouse_host.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/keycode_state_changed.h>
-#include <dt-bindings/zmk/keys.h>
 #include <zephyr/sys/atomic.h>
 #include <string.h>
 #include <zephyr/sys/printk.h>
 #include "em06_report.h"
-#include "em06_motion.h"
+#include "em06_internal.h"
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 #include <zmk/pointing/resolution_multipliers.h>
 #endif
@@ -56,10 +51,8 @@ LOG_MODULE_REGISTER(ble_mouse_host, CONFIG_ZMK_BLE_MOUSE_HOST_LOG_LEVEL);
 /* The virtual input device that emits the forwarded pointer events. */
 DEVICE_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL,
                       CONFIG_KERNEL_INIT_PRIORITY_DEVICE, NULL);
-static const struct device *const mh_dev = DEVICE_DT_INST_GET(0);
-
 #define MAX_REPORTS CONFIG_ZMK_BLE_MOUSE_HOST_MAX_REPORTS
-#define MAX_SUBS    (MAX_REPORTS + 1) /* + boot mouse */
+#define MAX_SUBS    MAX_REPORTS
 
 /* Mouse link connection parameters: low latency for responsive pointing.
  * interval 11.25-15 ms (units of 1.25 ms), latency 0, supervision 4 s. */
@@ -89,7 +82,6 @@ static uint16_t map_handle;         /* Report Map (read) */
 static uint16_t boot_mouse_handle;  /* Boot Mouse Input Report (notify) */
 static uint16_t report_handles[MAX_REPORTS];
 static int n_reports;
-static bool use_boot;
 
 static struct bt_gatt_discover_params disc;
 static struct bt_gatt_subscribe_params sub[MAX_SUBS];
@@ -97,8 +89,6 @@ static struct bt_gatt_discover_params sub_disc[MAX_SUBS];
 static int n_subs;
 static struct bt_gatt_read_params map_read;
 
-static uint8_t prev_buttons;
-static uint8_t prev_modifiers;
 static bool mh_paused;
 static bool pairing_requested;
 static bool report_map_valid;
@@ -125,12 +115,6 @@ static uint8_t preflight_expected[8];
 static unsigned preflight_count;
 static unsigned subscribe_next;
 static void start_preflight(struct bt_conn *conn);
-static atomic_t release_pending;
-static atomic_t report_epoch;
-
-uint32_t em06_scroll_epoch(void) {
-    return (uint32_t)atomic_get(&report_epoch);
-}
 /* Diagnostic state is retained after disconnect so the cause is visible. */
 static const char *diag_stage = "idle";
 static const char *diag_error_at = "none";
@@ -182,122 +166,8 @@ static int mh_settings_set(const char *name, size_t len, settings_read_cb read_c
 }
 SETTINGS_STATIC_HANDLER_DEFINE(mouse_host, "mouse_host", NULL, mh_settings_set, NULL, NULL);
 
-/* ---- input injection (runs on a work queue, never in the BT RX thread) -- */
-
-struct raw_rep {
-    uint16_t handle;
-    uint8_t is_boot;
-    atomic_val_t epoch;
-    int64_t timestamp;
-    uint8_t len;
-    uint8_t buf[20];
-};
-
-K_MSGQ_DEFINE(rep_q, sizeof(struct raw_rep), 64, 4);
-
-/* Positions 51..58 are reserved Halcyon module slots, M1..M8. */
-static const uint8_t mouse_positions[] = {57, 55, 56, 53, 52};
-static struct em06_motion motion;
-static void position_event(uint8_t position, bool pressed, int64_t timestamp) {
-    raise_zmk_position_state_changed((struct zmk_position_state_changed){
-        .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
-        .position = position, .state = pressed, .timestamp = timestamp,
-    });
-}
-
-static void apply_buttons(uint8_t buttons, int64_t timestamp) {
-    uint8_t changed = (buttons ^ prev_buttons) & 0x1f;
-    prev_buttons = buttons;
-    for (int b = 0; b < 5; b++) {
-        if (changed & BIT(b)) {
-            position_event(mouse_positions[b], (buttons & BIT(b)) != 0, timestamp);
-        }
-    }
-}
-
-static void apply_modifier(uint8_t mods, int64_t timestamp) {
-    mods &= 1; /* only the dedicated side button is mapped */
-    if (mods != prev_modifiers) {
-        prev_modifiers = mods;
-        position_event(58, mods != 0, timestamp);
-    }
-}
-
-static void emit_motion(int dx, int dy, int wheel, int pan) {
-    int remaining = !!dx + !!dy + !!wheel + !!pan;
-    if (dx) input_report_rel(mh_dev, INPUT_REL_X, dx, --remaining == 0, K_NO_WAIT);
-    if (dy) input_report_rel(mh_dev, INPUT_REL_Y, dy, --remaining == 0, K_NO_WAIT);
-    if (wheel) input_report_rel(mh_dev, INPUT_REL_WHEEL, wheel, --remaining == 0, K_NO_WAIT);
-    if (pan) input_report_rel(mh_dev, INPUT_REL_HWHEEL, pan, --remaining == 0, K_NO_WAIT);
-}
-
-/* Emit complete Ctrl+= / Ctrl+- chords, as on the Number layer.
- * Never latch Ctrl across reports; always pair each press with a release. */
-static void emit_zoom(int steps, atomic_val_t epoch) {
-    uint32_t key = steps > 0 ? LC(EQUAL) : LC(MINUS);
-    int count = steps > 0 ? steps : -steps;
-    for (int i = 0; i < count; i++) {
-        if (epoch != atomic_get(&report_epoch)) break;
-        raise_zmk_keycode_state_changed_from_encoded(key, true, k_uptime_get());
-        raise_zmk_keycode_state_changed_from_encoded(key, false, k_uptime_get());
-    }
-}
-
-static void release_all_buttons(void) {
-    em06_motion_reset(&motion);
-    apply_buttons(0, k_uptime_get());
-    apply_modifier(0, k_uptime_get());
-}
-
 static uint8_t report_map[512];
 static uint16_t report_map_len;
-
-static void parse_and_inject(const struct raw_rep *r) {
-    /* The exact captured EM06 descriptor is required before subscribing.
-     * Its three input payloads have distinct lengths (7, 8, 2 bytes).
-     * HOGP strips the report ID; boot characteristics are never subscribed. */
-    struct em06_report decoded;
-    if (!em06_decode(r->buf, r->len, &decoded)) return;
-    if (decoded.kind == EM06_MOUSE) {
-        // M6 is a gesture: tap produces the normal middle position event;
-        // held motion becomes discrete zoom chords, without a middle drag.
-        apply_buttons(decoded.buttons & ~BIT(2), r->timestamp);
-        struct em06_motion_result m = em06_motion_update(
-            &motion, (decoded.buttons & BIT(2)) != 0, decoded.x, decoded.y,
-            decoded.wheel, decoded.pan, r->timestamp);
-        if (m.middle_tap) {
-            position_event(56, true, r->timestamp);
-            position_event(56, false, r->timestamp);
-        }
-        if (m.zoom_steps) emit_zoom(m.zoom_steps, r->epoch);
-#if !IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-        m.wheel = em06_scale_half(m.wheel, &motion.wheel_remainder);
-        m.pan = em06_scale_half(m.pan, &motion.pan_remainder);
-#endif
-        emit_motion(m.x, m.y, m.wheel, m.pan);
-    } else if (decoded.kind == EM06_KEYBOARD) {
-        apply_modifier(decoded.modifiers, r->timestamp);
-    }
-    /* Consumer controls and all keyboard keycodes are deliberately ignored. */
-}
-
-static void rep_work_cb(struct k_work *work) {
-    ARG_UNUSED(work);
-    struct raw_rep r;
-    for (;;) {
-        if (atomic_cas(&release_pending, 1, 0)) release_all_buttons();
-        if (k_msgq_get(&rep_q, &r, K_NO_WAIT) != 0) break;
-        if (r.epoch == atomic_get(&report_epoch)) parse_and_inject(&r);
-    }
-}
-K_WORK_DEFINE(rep_work, rep_work_cb);
-
-static void reset_report_state(void) {
-    atomic_inc(&report_epoch);
-    k_msgq_purge(&rep_q);
-    atomic_set(&release_pending, 1);
-    k_work_submit(&rep_work);
-}
 
 /* ---- GATT notify ------------------------------------------------------- */
 
@@ -310,13 +180,8 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
         return BT_GATT_ITER_STOP;
     }
 
-    struct raw_rep r = {
-        .handle = params->value_handle,
-        .epoch = atomic_get(&report_epoch),
-        .timestamp = k_uptime_get(),
-        .is_boot = (params->value_handle == boot_mouse_handle),
-        .len = MIN(length, sizeof(r.buf)),
-    };
+    uint32_t epoch = em06_scroll_epoch();
+    int64_t timestamp = k_uptime_get();
     atomic_inc(&diag_rx);
     diag_last_len = length;
     if (length == 7) atomic_inc(&diag_mouse);
@@ -330,218 +195,19 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
         (params->value_handle == report_handles[1] && length != 8) ||
         (params->value_handle == report_handles[2] && length != 2)) return BT_GATT_ITER_CONTINUE;
     if (length != 7 && length != 8 && length != 2) return BT_GATT_ITER_CONTINUE;
-    memcpy(r.buf, data, r.len);
-    if (k_msgq_put(&rep_q, &r, K_NO_WAIT) == 0) {
-        k_work_submit(&rep_work);
-    } else {
+    if (em06_input_submit(data, length, timestamp, epoch)) {
         /* Lost state transition: fail closed, release held inputs and reconnect. */
         diag_fail("report queue", -ENOMEM);
-        reset_report_state();
+        em06_input_reset();
         bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
     }
     return BT_GATT_ITER_CONTINUE;
 }
 
-/* ---- Optional Battery Service client ---------------------------------- */
-
-/* -1 means unavailable, while 0 is a real empty-battery measurement.
- * These requests are independent of the three HID subscriptions and run
- * only after the mouse input path is ready. No polling or extra bonding. */
-static atomic_t em06_battery_pct = ATOMIC_INIT(-1);
-static uint16_t battery_end, battery_handle;
-static bool battery_can_notify;
-static struct bt_gatt_discover_params battery_disc, battery_char_disc;
-static struct bt_gatt_read_params battery_uuid_read;
-static const char *battery_stage = "idle";
-static int battery_error, battery_notify_status;
-static struct bt_gatt_discover_params battery_ccc_disc;
-static struct bt_gatt_read_params battery_read;
-static struct bt_gatt_subscribe_params battery_sub;
-
-int em06_battery_level(void) {
-    return (int)atomic_get(&em06_battery_pct);
-}
-
-static bool battery_link_ready(struct bt_conn *conn) {
+bool em06_battery_link_ready(struct bt_conn *conn) {
     return conn == mouse_conn && have_bond && link_encrypted &&
            (report_map_valid || known_map_active) &&
            bt_conn_get_security(conn) >= BT_SECURITY_L2;
-}
-
-static bool battery_update(const void *data, uint16_t len) {
-    int pct = em06_decode_battery(data, len);
-    if (pct < 0) return false;
-    atomic_set(&em06_battery_pct, pct);
-    return true;
-}
-
-static uint8_t battery_notify_cb(struct bt_conn *conn,
-                                struct bt_gatt_subscribe_params *params,
-                                const void *data, uint16_t len) {
-    ARG_UNUSED(params);
-    if (!data || !battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (battery_update(data, len)) {
-        battery_stage = "notify ok";
-        battery_error = 0;
-    }
-    return BT_GATT_ITER_CONTINUE;
-}
-
-static void battery_sub_done(struct bt_conn *conn, uint8_t err,
-                             struct bt_gatt_subscribe_params *params) {
-    ARG_UNUSED(params);
-    if (conn != mouse_conn) return;
-    battery_notify_status = err ? -(int)err : 1;
-    if (err) LOG_WRN("EM06 battery notification subscription failed: %u", err);
-}
-
-static void battery_subscribe(struct bt_conn *conn) {
-    if (!battery_link_ready(conn) || !battery_can_notify ||
-        battery_handle >= battery_end) return;
-
-    memset(&battery_sub, 0, sizeof(battery_sub));
-    memset(&battery_ccc_disc, 0, sizeof(battery_ccc_disc));
-    battery_sub.notify = battery_notify_cb;
-    battery_sub.subscribe = battery_sub_done;
-    battery_sub.value = BT_GATT_CCC_NOTIFY;
-    battery_sub.value_handle = battery_handle;
-    battery_sub.ccc_handle = BT_GATT_AUTO_DISCOVER_CCC_HANDLE;
-    battery_sub.disc_params = &battery_ccc_disc;
-    battery_sub.end_handle = battery_end;
-    battery_sub.min_security = BT_SECURITY_L2;
-    atomic_set_bit(battery_sub.flags, BT_GATT_SUBSCRIBE_FLAG_VOLATILE);
-    int err = bt_gatt_subscribe(conn, &battery_sub);
-    if (err) {
-        battery_notify_status = err;
-        LOG_WRN("EM06 battery subscribe start failed: %d", err);
-    }
-}
-
-/* Optional Read By Type fallback. No hardcoded attribute handles. */
-static uint8_t battery_uuid_cb(struct bt_conn *conn, uint8_t err,
-                               struct bt_gatt_read_params *params,
-                               const void *data, uint16_t len) {
-    ARG_UNUSED(params);
-    if (!battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (!err && battery_update(data, len)) {
-        battery_stage = "uuid ok";
-        battery_error = 0;
-    } else {
-        battery_stage = "uuid fail";
-        battery_error = err ? err : -EINVAL;
-    }
-    battery_subscribe(conn);
-    return BT_GATT_ITER_STOP;
-}
-
-static void battery_read_by_uuid(struct bt_conn *conn) {
-    if (!battery_link_ready(conn)) return;
-    battery_stage = "uuid read";
-    memset(&battery_uuid_read, 0, sizeof(battery_uuid_read));
-    battery_uuid_read.func = battery_uuid_cb;
-    battery_uuid_read.handle_count = 0;
-    battery_uuid_read.by_uuid.uuid = BT_UUID_BAS_BATTERY_LEVEL;
-    battery_uuid_read.by_uuid.start_handle = 1;
-    battery_uuid_read.by_uuid.end_handle = 0xffff;
-    int err = bt_gatt_read(conn, &battery_uuid_read);
-    if (err) {
-        battery_stage = "uuid start";
-        battery_error = err;
-        battery_subscribe(conn);
-    }
-}
-
-static uint8_t battery_read_cb(struct bt_conn *conn, uint8_t err,
-                              struct bt_gatt_read_params *params,
-                              const void *data, uint16_t len) {
-    ARG_UNUSED(params);
-    if (!battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (!err && battery_update(data, len)) {
-        battery_stage = "read ok";
-        battery_error = 0;
-        battery_subscribe(conn);
-    } else {
-        battery_error = err ? err : -EINVAL;
-        LOG_WRN("EM06 battery read failed: %d", battery_error);
-        battery_read_by_uuid(conn);
-    }
-    return BT_GATT_ITER_STOP;
-}
-
-static uint8_t battery_char_cb(struct bt_conn *conn,
-                              const struct bt_gatt_attr *attr,
-                              struct bt_gatt_discover_params *params) {
-    ARG_UNUSED(params);
-    if (!battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (!attr) {
-        battery_error = -ENOENT;
-        battery_read_by_uuid(conn);
-        return BT_GATT_ITER_STOP;
-    }
-    const struct bt_gatt_chrc *chrc = attr->user_data;
-    battery_handle = chrc->value_handle;
-    battery_can_notify = (chrc->properties & BT_GATT_CHRC_NOTIFY) != 0;
-    if (chrc->properties & BT_GATT_CHRC_READ) {
-        memset(&battery_read, 0, sizeof(battery_read));
-        battery_read.func = battery_read_cb;
-        battery_read.handle_count = 1;
-        battery_read.single.handle = battery_handle;
-        battery_stage = "handle read";
-        int err = bt_gatt_read(conn, &battery_read);
-        if (!err) return BT_GATT_ITER_STOP;
-        battery_error = err;
-        LOG_WRN("EM06 battery read start failed: %d", err);
-    }
-    battery_read_by_uuid(conn);
-    return BT_GATT_ITER_STOP;
-}
-
-static uint8_t battery_service_cb(struct bt_conn *conn,
-                                 const struct bt_gatt_attr *attr,
-                                 struct bt_gatt_discover_params *params) {
-    ARG_UNUSED(params);
-    if (!battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (!attr) {
-        battery_error = -ENOENT;
-        battery_read_by_uuid(conn);
-        return BT_GATT_ITER_STOP;
-    }
-    const struct bt_gatt_service_val *service = attr->user_data;
-    battery_end = service->end_handle;
-    memset(&battery_char_disc, 0, sizeof(battery_char_disc));
-    battery_char_disc.uuid = BT_UUID_BAS_BATTERY_LEVEL;
-    battery_char_disc.func = battery_char_cb;
-    battery_char_disc.start_handle = attr->handle + 1;
-    battery_char_disc.end_handle = battery_end;
-    battery_char_disc.type = BT_GATT_DISCOVER_CHARACTERISTIC;
-    battery_stage = "char disc";
-    int err = bt_gatt_discover(conn, &battery_char_disc);
-    if (err) {
-        battery_error = err;
-        LOG_WRN("EM06 battery characteristic discovery failed: %d", err);
-        battery_read_by_uuid(conn);
-    }
-    return BT_GATT_ITER_STOP;
-}
-
-static void start_battery_discovery(struct bt_conn *conn) {
-    if (!battery_link_ready(conn)) return;
-    battery_stage = "service disc";
-    battery_error = battery_notify_status = 0;
-    battery_handle = battery_end = 0;
-    battery_can_notify = false;
-    memset(&battery_disc, 0, sizeof(battery_disc));
-    battery_disc.uuid = BT_UUID_BAS;
-    battery_disc.func = battery_service_cb;
-    battery_disc.start_handle = 1;
-    battery_disc.end_handle = 0xffff;
-    battery_disc.type = BT_GATT_DISCOVER_PRIMARY;
-    int err = bt_gatt_discover(conn, &battery_disc);
-    if (err) {
-        battery_error = err;
-        LOG_WRN("EM06 battery service discovery failed: %d", err);
-        battery_read_by_uuid(conn);
-    }
 }
 
 /* ---- GATT discovery ---------------------------------------------------- */
@@ -592,7 +258,7 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
                 known_map_active = true;
                 diag_stage = "ready known map";
                 LOG_WRN("EM06 using captured map; live read returned ATT 0x05");
-                start_battery_discovery(conn);
+                em06_battery_start(conn);
             } else {
                 diag_stage = "map read failed";
             }
@@ -615,7 +281,7 @@ static uint8_t read_map_cb(struct bt_conn *conn, uint8_t err,
     diag_stage = "ready";
     diag_error_at = "none";
     diag_error = 0;
-    start_battery_discovery(conn);
+    em06_battery_start(conn);
     return BT_GATT_ITER_STOP;
 }
 
@@ -670,7 +336,6 @@ static void do_subscribes(struct bt_conn *conn) {
     diag_stage = "subscribing";
     diag_attempted = diag_accepted = diag_sub_confirmed = 0;
     subscribe_next = n_subs = 0;
-    use_boot = false;
     subscribe_one(conn);
 }
 
@@ -1252,7 +917,7 @@ static void on_connected(struct bt_conn *conn, uint8_t err) {
     }
 
     fail_streak_end();
-    atomic_set(&em06_battery_pct, -1);
+    em06_battery_reset();
     link_encrypted = false;
     pairing_finished = have_bond;
     map_read_retries = 0;
@@ -1288,8 +953,8 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason) {
     diag_disconnect = reason;
     diag_stage = "disconnected";
     LOG_INF("mouse disconnected (reason 0x%02x)", reason);
-    atomic_set(&em06_battery_pct, -1);
-    reset_report_state();
+    em06_battery_reset();
+    em06_input_reset();
     report_map_valid = false;
     known_map_active = pnp_verified = hid_info_verified = false;
     link_encrypted = false;
@@ -1310,7 +975,7 @@ static void on_disconnected(struct bt_conn *conn, uint8_t reason) {
 }
 
 static void clear_bond(void) {
-    atomic_set(&em06_battery_pct, -1);
+    em06_battery_reset();
     if (have_bond) {
         bt_unpair(BT_ID_DEFAULT, &mouse_addr);
     }
@@ -1359,48 +1024,9 @@ void zmk_ble_mouse_host_unpair(void) {
     }
 }
 
-/* Temporarily stop all radio activity (scan / reconnect-initiate / the mouse
- * link) WITHOUT forgetting the bond, then resume. Used to keep the RF quiet
- * during a timing-critical IR bit-bang (see zmk_ir_tx_active below). */
-void zmk_ble_mouse_host_pause(void) {
-    mh_paused = true;
-    mh_scan_stop();
-    if (mouse_conn) {
-        /* Disconnects a live link, or cancels an in-flight reconnect-initiate
-         * (the biggest RF-jitter source). on_disconnected -> mh_begin sees
-         * mh_paused and idles. */
-        bt_conn_disconnect(mouse_conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
-    }
-}
-
-void zmk_ble_mouse_host_resume(void) {
-    if (!mh_paused) {
-        return;
-    }
-    mh_paused = false;
-    mh_begin(); /* reconnect to the bond (if any) */
-}
-
-/* zmk-ir hook (weak-overridden): quiet the mouse link's RF while IR TX bit-bangs
- * the NEC waveform, so its interrupts don't jitter the timing. The hardware-PWM
- * IR backend (CONFIG_IR_TX_HW_PWM) clocks the carrier in hardware and is immune
- * to jitter, so there's nothing to quiet -- skip the pause/resume then (otherwise
- * every IR press would needlessly drop and reconnect the mouse). */
-void zmk_ir_tx_active(bool active) {
-#if IS_ENABLED(CONFIG_IR_TX_HW_PWM)
-    ARG_UNUSED(active);
-#else
-    if (active) {
-        zmk_ble_mouse_host_pause();
-        k_msleep(30); /* let the scan/initiate/disconnect actually settle */
-    } else {
-        zmk_ble_mouse_host_resume();
-    }
-#endif
-}
-
 /* The status key can be used without a serial logging build. */
 void em06_status_text(char *out, size_t size) {
+    struct em06_bas_status bas = em06_battery_status();
     unsigned wheel_res = 1, pan_res = 1;
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
     struct zmk_pointing_resolution_multipliers res =
@@ -1421,8 +1047,7 @@ void em06_status_text(char *out, size_t size) {
         diag_last_len, diag_error_at, diag_error, diag_disconnect, diag_peer_auth, diag_peer_key_size,
         diag_security_level, diag_bond_complete, diag_map_retries, diag_mtu, diag_preflight_step, diag_sub_confirmed, wheel_res, pan_res,
         (unsigned)pnp_verified, (unsigned)known_map_active,
-        battery_stage, battery_error, (unsigned)battery_handle,
-        battery_notify_status, em06_battery_level());
+        bas.stage, bas.error, bas.handle, bas.notify_status, em06_battery_level());
 }
 
 void zmk_ble_mouse_host_dump(void) {
@@ -1450,7 +1075,7 @@ void zmk_ble_mouse_host_dump(void) {
     }
 
     LOG_INF("  EM06 report map: %s", report_map_valid ? "verified" : "not verified");
-    LOG_INF("  subscriptions: %d, protocol: %s", n_subs, use_boot ? "boot" : "report");
+    LOG_INF("  subscriptions: %d, protocol: report", n_subs);
 }
 
 static void on_security_changed(struct bt_conn *conn, bt_security_t level,

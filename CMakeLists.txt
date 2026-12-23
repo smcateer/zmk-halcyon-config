@@ -58,8 +58,13 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
   endif()
 endif()
 
+if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  target_sources(app PRIVATE src/kyria_text.c src/behavior_kyria_zoom.c)
+endif()
+
 # Encoder mode and rotation drivers live on the central dongle only.
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  target_include_directories(app PRIVATE "${APPLICATION_SOURCE_DIR}/src/behaviors")
   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_KYRIA_ENCODER app PRIVATE
     src/behavior_kyria_encoder_mode.c
     src/behavior_kyria_encoder_action.c)
@@ -69,7 +74,7 @@ endif()
 if(CONFIG_ZMK_BLE_MOUSE_HOST)
   target_include_directories(app PRIVATE include)
   target_sources(app PRIVATE src/em06_host.c
-    src/behavior_mouse_host_pair.c src/behavior_mouse_host_unpair.c src/behavior_mouse_host_dump.c)
+    src/behavior_mouse_host_pair.c src/em06_input.c src/em06_battery.c src/behavior_mouse_host_dump.c)
 endif()
 
 # Preserve standard Zephyr SC bond records in the experimental legacy-HID build.

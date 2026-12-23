@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Tadashi Kadowaki
-// Keymap behavior: forget the bonded BLE mouse (if any) and actively scan to
-// pair a new one.
+// EM06 pairing controls.
+#include "../config/kyria.h"
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -17,7 +17,9 @@ static int on_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
     ARG_UNUSED(binding);
     ARG_UNUSED(event);
-    zmk_ble_mouse_host_pair();
+    if (binding->param1 == EM06_PAIR) zmk_ble_mouse_host_pair();
+    else if (binding->param1 == EM06_UNPAIR) zmk_ble_mouse_host_unpair();
+    else return -EINVAL;
     return ZMK_BEHAVIOR_OPAQUE;
 }
 

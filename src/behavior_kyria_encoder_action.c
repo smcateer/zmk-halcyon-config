@@ -1,13 +1,7 @@
-/*
- * Dynamic encoder routing on the central dongle.
- *
- * Existing ZMK sensor-rotate-var converts physical ticks into rotation IDs;
- * this behavior routes those IDs according to held encoder modes and NAV.
- * Each output goes through the stock &kp or &msc behavior.
- */
-
+// Select the binding at detent time, before the behaviour queue can delay it.
 #define DT_DRV_COMPAT zmk_behavior_kyria_encoder_action
 
+#include <stdlib.h>
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <drivers/behavior.h>
@@ -18,9 +12,12 @@
 
 #include "kyria_encoder_state.h"
 
-/* Rotations: left CW/CCW = 0/1, right CW/CCW = 2/3. */
-#define ROTATIONS 4
-#define RIGHT_CW 2
+#include <zmk/behavior_queue.h>
+#include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/position_state_changed.h>
+#include <zmk/virtual_key_position.h>
+#include <zephyr/drivers/sensor.h>
+#include "behavior_sensor_rotate_common.h"
 
 struct encoder_config {
     const char *key_press_dev;
@@ -36,13 +33,6 @@ struct output {
     uint32_t code;
 };
 
-/* Save the selected behavior from press to release: a mode can be released
- * while an encoder's 40 ms queued tap is still in progress. */
-static struct {
-    bool pending;
-    struct zmk_behavior_binding binding;
-} active[ROTATIONS];
-
 static struct output key(uint32_t code) {
     return (struct output){.enabled = true, .mouse = false, .code = code};
 }
@@ -51,25 +41,24 @@ static struct output wheel(uint32_t code) {
     return (struct output){.enabled = true, .mouse = true, .code = code};
 }
 
-static struct output select_output(const struct encoder_config *cfg, uint32_t rotation) {
-    const bool right = rotation >= RIGHT_CW;
+static struct output select_output(const struct encoder_config *cfg, uint32_t rotation, unsigned mode) {
+    const bool right = rotation >= ENC_RIGHT_CW;
     const bool clockwise = (rotation % 2) == 0;
     const int16_t step = cfg->base_scroll;
     const int16_t fast = step * cfg->fast_multiplier;
 
-    const enum kyria_encoder_side side = right ? KYRIA_ENCODER_RIGHT : KYRIA_ENCODER_LEFT;
-    switch (kyria_encoder_active_mode(side)) {
-    case MODE_LEFT_TAB:
+    switch (mode) {
+    case ENC_MODE_LEFT_TAB:
         return key(clockwise ? TAB : LS(TAB));
-    case MODE_LEFT_CTRL_TAB:
+    case ENC_MODE_LEFT_CTRL_TAB:
         return key(clockwise ? LC(TAB) : LS(LC(TAB)));
-    case MODE_RIGHT_NAV_PAGE:
+    case ENC_MODE_RIGHT_NAV_PAGE:
         return key(clockwise ? PG_DN : PG_UP);
-    case MODE_RIGHT_NAV_VERTICAL:
+    case ENC_MODE_RIGHT_NAV_VERTICAL:
         return key(clockwise ? DOWN : UP);
-    case MODE_RIGHT_HORIZONTAL_SCROLL:
+    case ENC_MODE_RIGHT_HORIZONTAL_SCROLL:
         return wheel(clockwise ? MOVE_X(step) : MOVE_X(-step));
-    case MODE_RIGHT_FAST_SCROLL:
+    case ENC_MODE_RIGHT_FAST_SCROLL:
         return wheel(clockwise ? MOVE_Y(-fast) : MOVE_Y(fast));
     default:
         break;
@@ -89,44 +78,49 @@ static struct output select_output(const struct encoder_config *cfg, uint32_t ro
     return (struct output){0};
 }
 
-static int on_pressed(struct zmk_behavior_binding *binding,
-                      struct zmk_behavior_binding_event event) {
-    const uint32_t id = binding->param1;
-    if (id >= ROTATIONS) {
-        return -EINVAL;
-    }
+static struct behavior_sensor_rotate_data sensor_data;
+
+static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+                   enum behavior_sensor_binding_process_mode processing) {
+    int index = ZMK_SENSOR_POSITION_FROM_VIRTUAL_KEY_POSITION(event.position);
+    int ticks = sensor_data.triggers[index][event.layer];
+    sensor_data.triggers[index][event.layer] = 0;
+    if (processing != BEHAVIOR_SENSOR_BINDING_PROCESS_MODE_TRIGGER || !ticks)
+        return ZMK_BEHAVIOR_TRANSPARENT;
+
+    unsigned rotation = ticks > 0 ? binding->param1 : binding->param2;
+    bool start_alt;
+    unsigned mode = encoder_turn(&kyria_encoders, rotation >= ENC_RIGHT_CW, &start_alt);
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct encoder_config *cfg = dev->config;
-    const struct output selected = select_output(cfg, id);
+    struct output out = select_output(cfg, rotation, mode);
+    if (!out.enabled) return ZMK_BEHAVIOR_OPAQUE;
 
-    if (!selected.enabled) {
-        active[id].pending = false;
-        return ZMK_BEHAVIOR_OPAQUE;
-    }
-    active[id].binding = (struct zmk_behavior_binding){
-        .behavior_dev = selected.mouse ? cfg->mouse_scroll_dev : cfg->key_press_dev,
-        .param1 = selected.code,
+    if (start_alt) raise_zmk_keycode_state_changed_from_encoded(LALT, true, event.timestamp);
+    struct zmk_behavior_binding target = {
+        .behavior_dev = out.mouse ? cfg->mouse_scroll_dev : cfg->key_press_dev,
+        .param1 = out.code,
     };
-    active[id].pending = true;
-    return zmk_behavior_invoke_binding(&active[id].binding, event, true);
-}
-
-static int on_released(struct zmk_behavior_binding *binding,
-                       struct zmk_behavior_binding_event event) {
-    const uint32_t id = binding->param1;
-    if (id >= ROTATIONS) {
-        return -EINVAL;
+    event.source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL;
+    for (int i = 0; i < abs(ticks); i++) {
+        // Alt must still be down for every Tab, even during a fast turn and release.
+        if (mode == ENC_MODE_LEFT_TAB) {
+            zmk_behavior_invoke_binding(&target, event, true);
+            zmk_behavior_invoke_binding(&target, event, false);
+        } else {
+            if (zmk_behavior_queue_add(&event, target, true, DT_INST_PROP(0, tap_ms)) < 0) break;
+            if (zmk_behavior_queue_add(&event, target, false, 0) < 0) {
+                zmk_behavior_invoke_binding(&target, event, false);
+                break;
+            }
+        }
     }
-    if (!active[id].pending) {
-        return ZMK_BEHAVIOR_OPAQUE;
-    }
-    active[id].pending = false;
-    return zmk_behavior_invoke_binding(&active[id].binding, event, false);
+    return ZMK_BEHAVIOR_OPAQUE;
 }
 
 static const struct behavior_driver_api action_api = {
-    .binding_pressed = on_pressed,
-    .binding_released = on_released,
+    .sensor_binding_accept_data = zmk_behavior_sensor_rotate_common_accept_data,
+    .sensor_binding_process = process,
 };
 
 #define ACTION_INST(n)                                                                          \
@@ -137,7 +131,7 @@ static const struct behavior_driver_api action_api = {
         .base_scroll = DT_INST_PROP(n, base_scroll),                                            \
         .fast_multiplier = DT_INST_PROP(n, fast_multiplier),                                    \
     };                                                                                          \
-    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, &config_##n, POST_KERNEL,                      \
+    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, &sensor_data, &config_##n, POST_KERNEL,                      \
                             CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &action_api);
 
 DT_INST_FOREACH_STATUS_OKAY(ACTION_INST)

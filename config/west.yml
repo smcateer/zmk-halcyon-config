@@ -13,6 +13,6 @@ manifest:
       import: app/west.yml
     - name: zmk-halcyon-module
       remote: splitkb
-      revision: main
+      revision: 89de50cb69abbf8ddab84b72687e2aa4975d6076
   self:
     path: config

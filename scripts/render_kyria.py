@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 
-LAYERS = ("base_layer", "num_layer", "function_layer", "nav_layer", "sym_layer", "mirror_num_layer")
+LAYERS = ("base_layer", "mirror_num_layer", "num_layer", "function_layer", "nav_layer", "sym_layer")
 VISIBLE_POSITIONS = list(range(60))
 # Geometry uses QMK units (top-left coordinates); one unit per ordinary key.
 HALF_GAP = 0.8
@@ -35,7 +35,6 @@ KEY_NAMES = {
     "LALT": "⎇", "RALT": "⎇", "LEFT_ALT": "⎇", "RIGHT_ALT": "⎇",
     "LCTRL": "∧", "RCTRL": "∧", "LEFT_CTRL": "∧", "RIGHT_CTRL": "∧",
     "LSHIFT": "⇧", "RSHIFT": "⇧", "LEFT_SHIFT": "⇧", "RIGHT_SHIFT": "⇧",
-    "HYPER": "✦", "MEH": "♣",
     "SPACE": "Space", "BSPC": "Bksp", "BACKSPACE": "Bksp", "DEL": "Del",
     "ENTER": "Enter", "ESC": "Esc", "ESCAPE": "Esc", "TAB": "Tab",
     "SQT": "'", "MINUS": "-", "EQUAL": "=", "PLUS": "+", "STAR": "*",
@@ -55,11 +54,6 @@ KEY_NAMES = {
 
 def code_label(code):
     code = code.strip()
-    # Collapse the full modifier chords to their customary layer legends.
-    if code == "LG(LS(LA(LCTRL)))":
-        return "✦"  # Hyper = Win+Shift+Alt+Ctrl
-    if code == "LS(LA(LCTRL))":
-        return "♣"  # Meh = Shift+Alt+Ctrl
     match = re.fullmatch(r"([A-Z]+)\((.*)\)", code)
     if match and match.group(1) in MODIFIERS:
         return MODIFIERS[match.group(1)] + code_label(match.group(2))
@@ -76,17 +70,23 @@ def binding_label(binding):
         return {"tap": "–"}
     if behavior == "&trans":
         return {"tap": "▽", "type": "trans"}
-    if behavior in ("&hml", "&hmr", "&hml_click", "&hmr_click", "&phtl", "&phtr", "&phtl_scroll", "&enc_lt", "&enc_alt_lt"):
+    if behavior == "&zoom":
+        return {"tap": "Ctrl+↑" if args[0] == "ZOOM_IN" else "Ctrl+↓", "hold": "Wheel"}
+    if behavior == "&mouse_control":
+        return {"tap": "Pair" if args[0] == "EM06_PAIR" else "Unpair"}
+    if behavior in ("&hml", "&hmr", "&phtl", "&phtr", "&enc"):
         if len(args) != 2:
             raise ValueError("Expected 2 args for hold-tap: " + binding)
         modes = {
+            "ENC_MODE_LEFT_TAB": "Enc ⎇Tab",
+            "ENC_MODE_RIGHT_NAV_VERTICAL": "Enc ↑↓",
             "ENC_MODE_LEFT_CTRL_TAB": "Enc ∧Tab",
             "ENC_MODE_RIGHT_HORIZONTAL_SCROLL": "Enc ↔",
             "ENC_MODE_RIGHT_FAST_SCROLL": "Enc Fast",
             "ENC_MODE_RIGHT_NAV_PAGE": "Enc Pg",
         }
-        hold = "Enc ⎇Tab" if behavior == "&enc_alt_lt" else modes.get(args[0], code_label(args[0]))
-        return {"tap": code_label(args[1]), "hold": hold}
+        hold = modes.get(args[0], code_label(args[0]))
+        return {"tap": code_label(args[1]) if args[1] != "0" else "–", "hold": hold}
     if behavior == "&kp":
         return {"tap": code_label(" ".join(args))}
     if behavior == "&sk":
@@ -104,7 +104,7 @@ def binding_label(binding):
         return {"tap": ".", "shifted": "?"}
     if behavior == "&comma_excl":
         return {"tap": ",", "shifted": "!"}
-    special = {"&key_repeat": "Repeat", "&caps_word": "CapsWord",
+    special = {"&num_lock_bell": "Bell", "&caps_word": "CapsWord",
                "&m_amp_c_dot": "&c.", "&em06_copy": "Copy",
                "&em06_paste": "Paste", "&em06_screenshot": "Screenshot"}
     return {"tap": special.get(behavior, binding.replace("&", "", 1))}
@@ -154,10 +154,7 @@ def annotate_encoder(key, name, sensor, layer):
         if pair:
             key["shifted"], key["hold"] = "↻ " + pair[0], "↺ " + pair[1]
         return
-    if len(parts) != 3 or parts[0] not in ("&inc_dec_kp", "&scroll_encoder"):
-        raise ValueError("Unsupported encoder binding: " + sensor)
-    key["shifted"] = "↻ " + code_label(parts[1])
-    key["hold"] = "↺ " + code_label(parts[2])
+    raise ValueError("Unsupported encoder binding: " + sensor)
 
 
 def draw_geometry(physical):
@@ -185,26 +182,20 @@ def annotate_em06(key, pos, binding):
         key.update(tap={51: "DPI", 54: "Drag scroll"}[pos], type="onboard")
     elif pos == 56 and binding == "&mkp MB3":
         key["hold"] = "Zoom"
-    elif binding == "&sl MNUM":
-        key.update(tap="MNUM", hold="SL")
+    elif binding == "&tog MNUM":
+        key.update(tap="MNUM", hold="Toggle")
 
 
-def read_em06_combo(source):
-    # The chord is defined in the firmware keymap, not duplicated as a
-    # separate mouse layout. The current combo has no layer restriction.
-    match = re.search(r"(?ms)^\s*em06_screenshot_combo\s*\{(.*?)^\s*\};", source)
-    if not match:
-        return []
-    body = match.group(1)
-    positions = re.search(r"\bkey-positions\s*=\s*<([^>]+)>;", body)
-    binding = re.search(r"\bbindings\s*=\s*<([^>]+)>;", body)
-    if not positions or not binding:
-        raise ValueError("Invalid EM06 screenshot combo")
-    if re.search(r"\blayers\s*=", body):
-        raise ValueError("EM06 combo layer restrictions need diagram support")
-    return [{"p": [VISIBLE_POSITIONS.index(int(p)) for p in positions.group(1).split()],
-             "k": binding_label(binding.group(1).strip()), "a": "top", "o": 0.30,
-             "w": 90, "h": 19, "d": True}]
+def read_combos(source, header):
+    ids = dict(re.findall(r"^#define (KY_\w+) (\d+)$", header, re.M))
+    result = []
+    for body in re.findall(r"(?ms)^        \w+ \{\s*key-positions = <(.*?)^        \};", source):
+        positions = body.split(">")[0].split()
+        action = re.search(r"bindings = <([^>]+)>;", body).group(1)
+        result.append({"p": [VISIBLE_POSITIONS.index(int(ids.get(p, p))) for p in positions],
+                       "k": binding_label(action), "a": "top", "o": 0.30,
+                       "w": 90 if action == "&em06_screenshot" else 42, "h": 19, "d": True})
+    return result
 
 
 def run(root, output_dir):
@@ -218,7 +209,7 @@ def run(root, output_dir):
     geometry = draw_geometry(physical)
     assert len(geometry) == len(VISIBLE_POSITIONS) + 1 == 61
 
-    labels = {"base_layer": "Base", "num_layer": "Num / Mouse", "function_layer": "Function",
+    labels = {"base_layer": "Base", "num_layer": "Number", "function_layer": "Function",
               "nav_layer": "Navigation", "sym_layer": "Symbols", "mirror_num_layer": "Mirror Number"}
     layers = {}
     for name in LAYERS:
@@ -226,9 +217,6 @@ def run(root, output_dir):
         keys = []
         for pos in VISIBLE_POSITIONS:
             key = binding_label(positions[pos])
-            if name == "nav_layer" and pos == 6:
-                # The encoder controller recognises the physical hold.
-                key["hold"] = "Enc ↑↓"
             key["tl"] = f"{pos:02}"
             if pos in EM06_GEOMETRY:
                 annotate_em06(key, pos, positions[pos])
@@ -242,7 +230,7 @@ def run(root, output_dir):
     output_dir.mkdir(exist_ok=True, parents=True)
     (output_dir / "halcyon_kyria-layout.json").write_text(json.dumps(geometry, indent=2) + "\n", encoding="utf-8")
     # JSON is valid YAML; avoiding extra runtime dependencies for this conversion step.
-    (output_dir / "halcyon_kyria.yaml").write_text(json.dumps({"layers": layers, "combos": read_em06_combo(source)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (output_dir / "halcyon_kyria.yaml").write_text(json.dumps({"layers": layers, "combos": read_combos(source, (root / "config/kyria.h").read_text())}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Generated {len(layers)} layers of 60 positions plus decorative ball")
 
 
