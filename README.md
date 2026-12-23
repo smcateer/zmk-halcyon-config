@@ -29,13 +29,13 @@ The six observable buttons participate in the same ZMK layers, combos and macros
 | M5 | Right click | Right click |
 | M6 | Wheel click | Middle click; hold and roll vertically to zoom |
 | M7 | Left click | Left click |
-| M8 | Ctrl | One-shot Mirror Number (MNUM) layer |
+| M8 | Ctrl | Toggle Mirror Number (MNUM) |
 
 Press M2 and M3 together for a screenshot. Keep Forward, Backward and Ctrl assigned in Hub even though their ZMK actions are different.
 
-The interesting bit for me is MNUM. The Number layer normally has its digits on the right half; pressing the side button on the trackball mirrors that arrangement onto the left half. I can enter numbers with my left hand without taking my right hand off the ball. Tapping M8 gives me a one-shot layer, and holding it makes the layer momentary. The right half is disabled on that layer. It's just another ZMK layer, so the same idea could be applied to navigation, editing or application-specific controls.
+I tap M8 to put the Number layer’s digits under my left hand. They stay there until I tap M8 again or hit LU1 to reset. Both thumb rows and both outside columns keep their Base bindings. The remaining right-hand letter positions and both dials are disabled on MNUM. MNUM sits just above Base, so I can still use the other layers and come back to my numbers.
 
-Drag-scroll has half the original scrolling sensitivity, with HID Resolution Multiplier support for fractional wheel ticks on compatible hosts. Zoom is separate: M6 ball movement produces discrete Ctrl+= / Ctrl+- taps rather than holding Ctrl during the gesture.
+Drag-scroll runs at half sensitivity, with fractional ticks on compatible hosts. M6 and the Number layer share Ctrl+wheel zoom. Roll up or tap NUM LT4 to zoom in, roll down or tap NUM LT3 to zoom out. Each step releases its own Ctrl immediately.
 
 ### Function-layer controls
 
@@ -62,6 +62,8 @@ I use Vim and generally prefer sequences to chords. I tap the NAV thumb key, tap
 
 Symbols are roughly **mathsy on the left, typingish on the right**. The Number layer has digits on the right and arithmetic on the left. `/`, `*`, `-` and `+` are in the same places on both layers. I want to reach for `+` in the same place whether I’m typing code or entering a calculation.
 
+Press LU0 and LU1 together, or RU0 and RU1 together, within 50 ms on any layer to ring the bell. The macro toggles Num Lock twice. The sound depends on the computer’s lock-key accessibility settings. Individually those positions still give Delete, reset, @ and colon respectively. RB0 is GUI on Base, MNUM, Number, Function and NAV. Symbols retains Ctrl+Right.
+
 ## Encoders
 
 Each dial responds to the keys next to it. A hold on the other side leaves the dial's action alone. The tables show clockwise / anticlockwise, with `--` meaning no adjacent key held. The layer is where the hold starts.
@@ -80,7 +82,13 @@ Each dial responds to the keys next to it. A hold on the other side leaves the d
 | Base / right | Scroll down / up | Scroll right / left | Fast scroll down / up |
 | NAV / right | Right / Left | Down / Up | Page Down / Page Up |
 
-On Base, all four keys still type their usual letters when tapped. `LT5` holds Alt, so letting go selects the window. On NAV, `RT4` taps Home and `RT5` has no tap action. Once selected, an encoder mode lasts until the key is released, even if one-shot NAV expires. Number, Function and Symbols have no default rotation actions.
+On Base the four keys tap P, B, J and L (LT4, LT5, RT5 and RT4 respectively). On NAV, RT4 taps Home and RT5 has no tap action.
+
+* Release before 250 ms without a turn to send the tap.
+* Release at or after 250 ms without a turn to cancel.
+* Turn at any time while the key is down to use that dial’s mode and suppress the tap. LT5 presses Alt on the first left turn and releases it when I let go. A selected mode survives a one-shot NAV timeout.
+
+Change `ENCODER_HOLD_TERM_MS` in the [keymap](./config/halcyon_kyria.keymap) to tune the cutoff. Number, Function and Symbols have no default rotation actions.
 
 ## The build
 
