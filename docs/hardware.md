@@ -2,7 +2,7 @@
 
 A description of my HID/ergo setup - equipment and physical configuration.
 
-![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
+![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](../docs/images/kyria-em06.webp)
 
 ## Dongle
 
