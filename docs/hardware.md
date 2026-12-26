@@ -6,7 +6,7 @@ A description of my HID/ergo setup - equipment and physical configuration.
 
 ## Dongle
 
-This is the logical centre of the setup, so I'll start here. The dongle I use is a [Halcyon Wireless USB C Dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle) runnig ZMK. Both the keyboard and trackball connect to this by Bluetooth.
+This is the logical centre of the setup, so I'll start here. The dongle I use is a [Halcyon Wireless USB C Dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle) running ZMK. Both the keyboard and trackball connect to this by Bluetooth.
 
 ## Keyboard
 
@@ -14,6 +14,7 @@ My keyboard is a [Halcyon Kyria](https://splitkb.com/collections/keyboard-kits/p
 * low profile (choc v1, pro red switches)
 * column staggered 
 * 6x3+7 layout (two rows of thumb keys, 2 upper and 5 lower)
+* upper thumb keys [raised 4mm](https://3dkeycap.com/products/choc-risers-adapters-10-pack?variant=44198027460866) so they can be hit without the lower thumb keys getting in the way
 * MX spaced
 * LDSA caps (blank, black)
 * rotary encoder on both halves
@@ -24,11 +25,11 @@ My keyboard is a [Halcyon Kyria](https://splitkb.com/collections/keyboard-kits/p
 
 Compared to a lot of split ergo keyboards, the Kyria has a lot of thumb keys - 14. My reason for choosing this was driven by my layout and preferred way of accessing layers requires lots of thumbs. My first split ergo was a ZSA Voyager and I was continuously frustrated with the setup - even resorting to a ["cornager" configuration](https://www.printables.com/make/3198916).
 
-My typing [layout](layout.m) ([APTMAK](https://github.com/Apsu/aptmak)) has `E` on a thumb as well as `space` and `backspace`. Additionally, a *hate* chording to access layers through tap-hold dual action keys (especially on typing keys, i.e. `E` and `space`). My preferred method is to have dedicated one-shot layer keys (which also allow holding for typing multiple charachers). With 4 layers, that's already 7 keys which is more than most split ergo keyboards. Is 14 too many? Possibly. 🤣
+My typing [layout](layout.m) ([APTMAK](https://github.com/Apsu/aptmak)) has `E` on a thumb as well as `space` and `backspace`. Additionally, a *hate* chording to access layers through tap-hold dual action keys (especially on typing keys, i.e. `E` and `space`). My preferred method is to have dedicated one-shot layer keys (which also allow holding for typing multiple characters). With 4 layers, that's already 7 keys which is more than most split ergo keyboards. Is 14 too many? Possibly. 🤣
 
 ### Rotary encoders
 
-I didn't put much thought into the [encoders](encoders.md) when I bought the Kyria, but I wouldn't be without them now. They offer a mode of input very well suited to certain tybes of operation.
+I didn't put much thought into the [encoders](encoders.md) when I bought the Kyria, but I wouldn't be without them now. They offer a mode of input very well suited to certain types of operation.
 
 An example is virtual workspace selection, I use 5 virtual desktops and the encoders allow you to:
 * very rapidly flick 2 desktops left, or
