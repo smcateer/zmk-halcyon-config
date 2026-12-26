@@ -10,6 +10,7 @@
 #include <drivers/behavior.h>
 #include <zmk/behavior.h>
 #include <zmk/ble_mouse_host.h>
+#include "kyria_modes.h"
 
 LOG_MODULE_DECLARE(ble_mouse_host, CONFIG_ZMK_BLE_MOUSE_HOST_LOG_LEVEL);
 
@@ -17,6 +18,7 @@ static int on_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
     ARG_UNUSED(binding);
     ARG_UNUSED(event);
+    kyria_mode_action();
     if (binding->param1 == EM06_PAIR) zmk_ble_mouse_host_pair();
     else if (binding->param1 == EM06_UNPAIR) zmk_ble_mouse_host_unpair();
     else return -EINVAL;

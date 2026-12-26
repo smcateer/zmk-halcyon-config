@@ -11,6 +11,7 @@
 #include <dt-bindings/zmk/pointing.h>
 
 #include "kyria_encoder_state.h"
+#include "kyria_modes.h"
 
 #include <zmk/behavior_queue.h>
 #include <zmk/events/keycode_state_changed.h>
@@ -95,6 +96,7 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
     const struct encoder_config *cfg = dev->config;
     struct output out = select_output(cfg, rotation, mode);
     if (!out.enabled) return ZMK_BEHAVIOR_OPAQUE;
+    kyria_mode_action();
 
     if (start_alt) raise_zmk_keycode_state_changed_from_encoded(LALT, true, event.timestamp);
     struct zmk_behavior_binding target = {

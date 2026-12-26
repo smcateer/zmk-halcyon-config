@@ -1,0 +1,9 @@
+description: Temporary Kyria mode or persistent toggle
+compatible: "zmk,behavior-kyria-mode"
+include: one_param.yaml
+properties:
+  toggle:
+    type: boolean
+  timeout-ms:
+    type: int
+    default: 1000

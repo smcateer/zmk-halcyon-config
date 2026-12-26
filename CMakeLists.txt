@@ -59,7 +59,8 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 endif()
 
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  target_sources(app PRIVATE src/behavior_kyria_zoom.c)
+  target_sources(app PRIVATE src/behavior_kyria_zoom.c
+    src/kyria_modes.c src/behavior_kyria_mode.c)
 endif()
 
 # Encoder mode and rotation drivers live on the central dongle only.

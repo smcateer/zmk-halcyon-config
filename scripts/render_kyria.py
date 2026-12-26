@@ -93,10 +93,10 @@ def binding_label(binding):
         return {"tap": code_label(" ".join(args))}
     if behavior == "&sk":
         return {"tap": "Sticky " + code_label(" ".join(args))}
-    if behavior == "&sl":
-        return {"tap": "SL " + " ".join(args)}
-    if behavior == "&tog":
-        return {"tap": "Tog " + " ".join(args)}
+    if behavior == "&mode":
+        return {"tap": args[0], "hold": "Hold"}
+    if behavior == "&mode_toggle":
+        return {"tap": "Reset" if args[0] == "BASE" else "Tog " + args[0]}
     if behavior == "&to":
         return {"tap": "To " + " ".join(args)}
     if behavior == "&mkp":
@@ -184,7 +184,7 @@ def annotate_em06(key, pos, binding):
         key.update(tap={51: "DPI", 54: "Drag scroll"}[pos], type="onboard")
     elif pos == 56 and binding == "&mkp MB3":
         key["hold"] = "Zoom"
-    elif binding == "&tog MNUM":
+    elif binding == "&mode_toggle MNUM":
         key.update(tap="MNUM", hold="Toggle")
 
 

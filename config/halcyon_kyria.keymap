@@ -49,6 +49,19 @@
 
 / {
     behaviors {
+        mode: temporary_mode {
+            compatible = "zmk,behavior-kyria-mode";
+            #binding-cells = <1>;
+            display-name = "Select mode";
+            timeout-ms = <1000>;
+        };
+        mode_toggle: persistent_mode {
+            compatible = "zmk,behavior-kyria-mode";
+            #binding-cells = <1>;
+            display-name = "Toggle mode";
+            toggle;
+        };
+
         mouse_control: mouse_control {
             compatible = "zmk,behavior-mouse-host-pair";
             #binding-cells = <1>;
@@ -195,12 +208,6 @@
             tap-ms = <30>;
             bindings = <&kp PRINTSCREEN>;
         };
-        reset_to_base: reset_to_base {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings = <&kp K_CANCEL &to BASE>;
-        };
-
         // Windows Toggle Keys audible feedback; restore the original lock state.
         num_lock_bell: num_lock_bell {
             compatible = "zmk,behavior-macro";
@@ -293,7 +300,7 @@
 
                 // Upper thumbs, left - positions 30-31
                 &kp DEL           // 30
-                &reset_to_base    // 31
+                &mode_toggle BASE // 31
                 // Upper thumbs, right - positions 32-33
                 &kp COLON         // 32
                 &kp AT            // 33
@@ -306,13 +313,13 @@
                 &kp LGUI          // 39
                 // Thumbs, left - positions 40-44
                 &kp LC(ENTER)             // 40
-                &sl FUNC          // 41
-                &sl NUM           // 42
+                &mode FUNC          // 41
+                &mode NUM           // 42
                 &kp E             // 43
-                &sl NAV           // 44
+                &mode NAV           // 44
 
                 // Thumbs, right - positions 45-49
-                &sl SYM           // 45
+                &mode SYM           // 45
                 &kp SPACE         // 46
                 &kp BACKSPACE     // 47
                 &none             // 48
@@ -329,7 +336,7 @@
                 &mkp MB2             // 55
                 &mkp MB3             // 56
                 &mkp MB1             // 57
-                &tog MNUM                            // 58
+                &mode_toggle MNUM                            // 58
 
                 // Encoder, right push action - position 59
                 &none             // 59
@@ -346,7 +353,7 @@
                 <&noop_sensor>;
         };
 
-        // Persistent digits below the momentary thumb layers.
+        // Persistent mirrored digits. Temporary selections replace this map.
         mirror_num_layer {
             display-name = "Mirror Number";
             bindings = <
@@ -411,7 +418,10 @@
                 &trans                               // 58
                 &none                                // 59
             >;
-            sensor-bindings = <&noop_sensor>, <&noop_sensor>, <&noop_sensor>, <&noop_sensor>;
+            // No default rotation. Let a held NAV gesture finish on return to MNUM.
+            sensor-bindings = <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                              <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                              <&noop_sensor>, <&noop_sensor>;
         };
 
         /*
@@ -423,7 +433,7 @@
 
             bindings = <
                 // Row 0, left - positions 0-5
-                &tog NUM                    // 0
+                &mode_toggle NUM                    // 0
                 &none                       // 1
                 &none             // 02
                 &zoom ZOOM_OUT                       // 3
@@ -530,7 +540,7 @@
 
             bindings = <
                 // Row 0, left - positions 0-5
-                &tog FUNC                   // 0
+                &mode_toggle FUNC                   // 0
                 &kyria_status STATUS_FIRMWARE // 01
                 &kyria_status STATUS_EM06 // 2
                 &none                                // 3
@@ -634,7 +644,7 @@
 
             bindings = <
                 // Row 0, left - positions 0-5
-                &tog NAV               // 0
+                &mode_toggle NAV               // 0
                 &kp PRINTSCREEN        // 1
                 &kp LC(A)              // 2
                 &kp LC(Z)              // 3
@@ -739,7 +749,7 @@
 
             bindings = <
                 // Row 0, left - positions 0-5
-                &tog SYM           // 0
+                &mode_toggle SYM           // 0
                 &kp GRAVE                     // 1
                 &kp CARET                     // 2
                 &kp PIPE                      // 3

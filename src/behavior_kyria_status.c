@@ -4,6 +4,7 @@
 #include <drivers/behavior.h>
 #include <zmk/behavior.h>
 #include "kyria_status.h"
+#include "kyria_modes.h"
 #include "kyria_text.h"
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
 #include <zmk/ble_mouse_host.h>
@@ -14,6 +15,7 @@ static char message[KYRIA_TEXT_CAPACITY];
 static K_MUTEX_DEFINE(report_lock);
 
 static int press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
+    kyria_mode_action();
     if (k_mutex_lock(&report_lock, K_NO_WAIT)) return ZMK_BEHAVIOR_OPAQUE;
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
     if (binding->param1 == STATUS_EM06) zmk_ble_mouse_host_dump();
