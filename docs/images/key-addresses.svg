@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1184" height="316" viewBox="0 0 1184 316" role="img" aria-labelledby="title desc">
+<title id="title">Kyria and EM06 key addresses</title>
+<desc id="desc">Left and right halves labelled L and R. Top, middle and bottom rows have columns zero to five, numbered inwards. Upper thumbs zero and one, lower thumbs zero to four. Trackball buttons M1 to M7 clockwise from the top left and M8 on the left side.</desc>
+<style>
+  text { font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace; fill: #d1d6db; font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+  .key { fill: #3f4750; stroke: #60666c; stroke-width: 1; }
+  .bracket { fill: none; stroke: #60666c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .encoder { fill: #3f4750; stroke: #60666c; stroke-width: 1; }
+  .onboard { stroke-dasharray: 3 3; }
+  .ball { fill: #59636e; fill-opacity: .65; }
+</style>
+<rect width="1184" height="316" fill="#0e1117"/>
+
+<path class="bracket" d="M41,43 V32 H226 M252,32 H437 V43"/>
+<text x="239" y="32" class="">L</text>
+<path class="bracket" d="M465,43 V32 H650 M676,32 H861 V43"/>
+<text x="663" y="32" class="">R</text>
+<text x="64" y="71" class="">0</text>
+<text x="838" y="71" class="">0</text>
+<rect class="key" x="41" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="815" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="41" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="815" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="41" y="189" width="46" height="46" rx="5.5"/>
+<rect class="key" x="815" y="189" width="46" height="46" rx="5.5"/>
+<text x="114" y="71" class="">1</text>
+<text x="788" y="71" class="">1</text>
+<rect class="key" x="91" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="765" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="91" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="765" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="91" y="189" width="46" height="46" rx="5.5"/>
+<rect class="key" x="765" y="189" width="46" height="46" rx="5.5"/>
+<text x="164" y="71" class="">2</text>
+<text x="738" y="71" class="">2</text>
+<rect class="key" x="141" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="715" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="141" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="715" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="141" y="189" width="46" height="46" rx="5.5"/>
+<rect class="key" x="715" y="189" width="46" height="46" rx="5.5"/>
+<text x="214" y="71" class="">3</text>
+<text x="688" y="71" class="">3</text>
+<rect class="key" x="191" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="665" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="191" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="665" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="191" y="189" width="46" height="46" rx="5.5"/>
+<rect class="key" x="665" y="189" width="46" height="46" rx="5.5"/>
+<text x="264" y="71" class="">4</text>
+<text x="638" y="71" class="">4</text>
+<rect class="key" x="241" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="615" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="241" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="615" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="241" y="189" width="46" height="46" rx="5.5"/>
+<rect class="key" x="615" y="189" width="46" height="46" rx="5.5"/>
+<text x="314" y="71" class="">5</text>
+<text x="588" y="71" class="">5</text>
+<rect class="key" x="291" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="565" y="89" width="46" height="46" rx="5.5"/>
+<rect class="key" x="291" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="565" y="139" width="46" height="46" rx="5.5"/>
+<rect class="key" x="291" y="189" width="46" height="46" rx="5.5"/>
+<rect class="key" x="565" y="189" width="46" height="46" rx="5.5"/>
+<text x="24" y="112" class="">T</text>
+<text x="878" y="112" class="">T</text>
+<text x="24" y="162" class="">M</text>
+<text x="878" y="162" class="">M</text>
+<text x="24" y="212" class="">B</text>
+<text x="878" y="212" class="">B</text>
+<circle class="encoder" cx="389" cy="112" r="22.5"/>
+<circle cx="389" cy="112" r="15.5" fill="none" stroke="#60666c" stroke-width="1"/>
+<path d="M389,94 v6" stroke="#d1d6db" stroke-width="1.5" stroke-linecap="round"/>
+<circle class="encoder" cx="513" cy="112" r="22.5"/>
+<circle cx="513" cy="112" r="15.5" fill="none" stroke="#60666c" stroke-width="1"/>
+<path d="M513,94 v6" stroke="#d1d6db" stroke-width="1.5" stroke-linecap="round"/>
+<rect class="key" x="341" y="189" width="46" height="46" rx="5.5"/>
+<text x="364" y="212" class="">0</text>
+<rect class="key" x="515" y="189" width="46" height="46" rx="5.5"/>
+<text x="538" y="212" class="">0</text>
+<rect class="key" x="391" y="189" width="46" height="46" rx="5.5"/>
+<text x="414" y="212" class="">1</text>
+<rect class="key" x="465" y="189" width="46" height="46" rx="5.5"/>
+<text x="488" y="212" class="">1</text>
+<rect class="key" x="191" y="239" width="46" height="46" rx="5.5"/>
+<text x="214" y="262" class="">0</text>
+<rect class="key" x="665" y="239" width="46" height="46" rx="5.5"/>
+<text x="688" y="262" class="">0</text>
+<rect class="key" x="241" y="239" width="46" height="46" rx="5.5"/>
+<text x="264" y="262" class="">1</text>
+<rect class="key" x="615" y="239" width="46" height="46" rx="5.5"/>
+<text x="638" y="262" class="">1</text>
+<rect class="key" x="291" y="239" width="46" height="46" rx="5.5"/>
+<text x="314" y="262" class="">2</text>
+<rect class="key" x="565" y="239" width="46" height="46" rx="5.5"/>
+<text x="588" y="262" class="">2</text>
+<rect class="key" x="341" y="239" width="46" height="46" rx="5.5"/>
+<text x="364" y="262" class="">3</text>
+<rect class="key" x="515" y="239" width="46" height="46" rx="5.5"/>
+<text x="538" y="262" class="">3</text>
+<rect class="key" x="391" y="239" width="46" height="46" rx="5.5"/>
+<text x="414" y="262" class="">4</text>
+<rect class="key" x="465" y="239" width="46" height="46" rx="5.5"/>
+<text x="488" y="262" class="">4</text>
+<text x="451" y="212" class="">U</text>
+<text x="451" y="262" class="">L</text>
+<g transform="translate(938,65)">
+<rect x="0" y="0" width="220" height="220" rx="28" fill="none" stroke="#60666c" stroke-width="1.2"/>
+<path class="key onboard" d="M8 34 Q8 9 32 9 H46 L76 60 Q58 76 54 101 H8Z" stroke-linejoin="round"/>
+<path class="key " d="M52 9 H107 V48 Q92 49 81 57Z" stroke-linejoin="round"/>
+<path class="key " d="M113 9 H168 L139 57 Q128 49 113 48Z" stroke-linejoin="round"/>
+<path class="key onboard" d="M174 9 H188 Q212 9 212 34 V101 H166 Q162 76 144 60Z" stroke-linejoin="round"/>
+<path class="key " d="M212 107 V174 Q212 201 190 201 H146 L134 153 Q160 140 166 107Z" stroke-linejoin="round"/>
+<path class="key " d="M92 155 Q110 162 128 155 L140 201 H80Z" stroke-linejoin="round"/>
+<path class="key " d="M8 107 H54 Q60 140 86 153 L74 201 H30 Q8 201 8 174Z" stroke-linejoin="round"/>
+<circle class="ball" cx="110" cy="104" r="48"/>
+<text x="38" y="52" class="">M1</text>
+<text x="83" y="29" class="">M2</text>
+<text x="137" y="29" class="">M3</text>
+<text x="182" y="52" class="">M4</text>
+<text x="180" y="161" class="">M5</text>
+<text x="110" y="181" class="">M6</text>
+<text x="40" y="161" class="">M7</text>
+<rect class="key" x="-12" y="119" width="11" height="36" rx="4"/>
+<text x="-29" y="137" class="">M8</text>
+</g>
+</svg>
