@@ -6,7 +6,7 @@ My ZMK config and general HID documentation for my setup. It consists of a [Halc
 
 ## Design philosophy
 
-* Ergonomics is the central consideration - I spent a fair bit of time at the computer and this is all about making that lifestyle as healthy as possible.
+* Ergonomics is the central consideration - I spend a fair bit of time staring at a screen for work and this is all about making that lifestyle as healthy as possible.
 * As a VIM boi, I prefer sequences of keys to chords. I’d much rather tap a key twice than hold three down at once.
 * Treat the keyboard and trackball as a single input device each controlling and subject to layers.
 * Designed for the way I work (sometimes with both hands on the keyboard, often with left on the keyboard and the right on the trackball).
