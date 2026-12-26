@@ -1,17 +1,66 @@
 # Hardware
 
-Both halves run on coin cells, with the holders inside the plate stack. I used encoder modules in place of the displays. I had custom plates made by JLCPCB, with black anodised aluminium top plates without the puck holes, and stainless-steel bottom plates. The switches are low-profile Kailh Choc v1 Pro Reds, with blank black LDSA caps. The upper thumb keys have convex caps on risers so I can distinguish the thumb rows by feel.
+A description of my HID/ergo setup - equipment and physical configuration.
 
-The [EM06](trackball.md) pairs with the dongle. I can move the dongle between machines and take my keyboard and trackball bindings with me. The empty module positions in this particular build also give me somewhere to put the mouse buttons in the [keymap](../README.md#keymap).
+![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
 
-## Why two rows of thumbs?
+## Dongle
 
-I use the thumbs for letters, Space and [excursions](modes.md). With blank caps I want to know which row I’m on before I press anything. The height difference and the convex tops do that for me. The [thumb assignments](https://github.com/smcateer/zmk-halcyon-config/commit/5c9fc14e297e82a9002f7bfd31047fe066733b48) have moved around as I’ve worked out which keys deserve the easiest reaches.
+This is the logical centre of the setup, so I'll start here. The dongle I use is a [Halcyon Wireless USB C Dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle) runnig ZMK. Both the keyboard and trackball connect to this by Bluetooth.
+
+## Keyboard
+
+My keyboard is a [Halcyon Kyria](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819):
+* low profile (choc v1, pro red switches)
+* column staggered 
+* 6x3+7 layout (two rows of thumb keys, 2 upper and 5 lower)
+* MX spaced
+* LDSA caps (blank, black)
+* rotary encoder on both halves
+* custom plates: powder coated steel bottom plates, and anodized aluminium top plates (from JLC)
+* coin cell batteries
+
+### All thumbs
+
+Compared to a lot of split ergo keyboards, the Kyria has a lot of thumb keys - 14. My reason for choosing this was driven by my layout and preferred way of accessing layers requires lots of thumbs. My first split ergo was a ZSA Voyager and I was continuously frustrated with the setup - even resorting to a ["cornager" configuration](https://www.printables.com/make/3198916).
+
+My typing [layout](layout.m) ([APTMAK](https://github.com/Apsu/aptmak)) has `E` on a thumb as well as `space` and `backspace`. Additionally, a *hate* chording to access layers through tap-hold dual action keys (especially on typing keys, i.e. `E` and `space`). My preferred method is to have dedicated one-shot layer keys (which also allow holding for typing multiple charachers). With 4 layers, that's already 7 keys which is more than most split ergo keyboards. Is 14 too many? Possibly. 🤣
+
+### Rotary encoders
+
+I didn't put much thought into the [encoders](encoders.md) when I bought the Kyria, but I wouldn't be without them now. They offer a mode of input very well suited to certain tybes of operation.
+
+An example is virtual workspace selection, I use 5 virtual desktops and the encoders allow you to:
+* very rapidly flick 2 desktops left, or
+* move 3 right and then reverse one left because you overshot, or 
+* go all the way to the right
+
+Other examples that just feel *right* with an encoder:
+* Alt-Tabbing to an app
+* Ctrl-Tabbing to open tabs
+* Scrolling
+* Moving the caret along text
+
+## Trackball
+
+The [EM06](trackball.md) also pairs with the dongle. This allows me to have the mouse participate in the keymap just like any other part of the keyboard:
+* layers activated on the keyboard can change mouse button or trackball outputs
+* buttons on the mouse can activate layers on the keyboard
+* combos of mousekeys (or anything else you can do with a key) are possible
+
+The other thing I really enjoy about a trackball is that it's always where you left it - as opposed to a mouse that you need to go looking for each time you want to use it.
+
+## Other stuff
+
+These bits aren't really part of this configuration, but I'll mention them in passing here. At home my setup is:
+* a Laz-e-boy with the keyboard halves mounted to the armrests
+* the trackball just off the side of the right half or the keyboard
+* a 75" TV mounted on a wall about 2m away from my head
+
+It's an amazing setup, and I don't think I could ever go back to a desk setup. When I do need to go to the office, the Kyria and the EM06 come with me and the Kyria is attached to [these stands](https://www.amazon.com.au/UGREEN-Magnetic-Adjustable-Aluminum-Compatible/dp/B0C22V8WSF/ref=asc_df_B0C22V8WSF).
 
 ## Switch stems
 
-I’m experimenting with custom Choc switch stems. The Pro Reds above are my reference point. I’ll add a link here once the stem designs are in a repository.
+I’m experimenting with custom Choc switch stems. The idea is to create reduced travel and possibly also enable keycap angling at the stem. I'll post a link here when/if it works out.
 
-The next test is to put a few prototypes alongside the stock switches and compare the feel, return and consistency across several copies of each design before committing to a whole board.
-
-[How I got here](evolution.md) · [Power and wake behaviour](power.md)
+Related: [How I got here](evolution.md) 
