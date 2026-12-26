@@ -1,8 +1,7 @@
 #pragma once
 #include <stdbool.h>
 
-// A single diagnostic at a time. Caller fills a private copy before starting.
-bool kyria_text_begin(void);
-void kyria_text_write(const char *s);
-void kyria_text_char(char ch);
-void kyria_text_start(void);
+#define KYRIA_TEXT_CAPACITY 640
+int kyria_type(const char *text);
+void kyria_type_cancel(void);
+bool kyria_type_busy(void);

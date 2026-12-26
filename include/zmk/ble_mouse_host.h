@@ -7,9 +7,6 @@
 #include <stddef.h>
 #include <stdint.h>
 uint32_t em06_scroll_epoch(void);
-void em06_status_text(char *out, size_t size);
-/* Current connected EM06 battery percentage (0–100), or -1 if unavailable. */
-int em06_battery_level(void);
 
 /* Forget the bonded mouse (if any), disconnect it (if connected), and
  * actively scan to pair a new one. Intended for a keymap trigger. */

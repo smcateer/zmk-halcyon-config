@@ -11,6 +11,9 @@
 #include "../config/kyria.h"
 #include "em06_motion.h"
 #include "kyria_zoom.h"
+#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS)
+#include "kyria_text.h"
+#endif
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
 #include <string.h>
@@ -96,6 +99,10 @@ static void parse_and_inject(const struct raw_rep *r) {
     struct em06_report decoded;
     if (!em06_decode(r->buf, r->len, &decoded)) return;
     if (decoded.kind == EM06_MOUSE) {
+#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS)
+        // M6 only produces a position event on tap release. Interrupt at press.
+        if ((decoded.buttons & BIT(2)) && !motion.middle_down) kyria_type_cancel();
+#endif
         // M6 is a gesture: tap produces the normal middle position event;
         // held motion becomes discrete zoom chords, without a middle drag.
         apply_buttons(decoded.buttons & ~BIT(2), r->timestamp);

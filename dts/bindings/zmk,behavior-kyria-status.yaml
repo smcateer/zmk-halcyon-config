@@ -1,0 +1,3 @@
+description: Type a Kyria firmware or EM06 status report
+compatible: "zmk,behavior-kyria-status"
+include: one_param.yaml

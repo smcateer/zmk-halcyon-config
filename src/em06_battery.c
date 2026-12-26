@@ -8,7 +8,7 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/kernel.h>
-#include <zephyr/sys/atomic.h>
+#include "em06_battery_policy.h"
 #include <string.h>
 #include <zmk/ble_mouse_host.h>
 #include "em06_report.h"
@@ -18,29 +18,39 @@ LOG_MODULE_DECLARE(ble_mouse_host, CONFIG_ZMK_BLE_MOUSE_HOST_LOG_LEVEL);
 
 /* ---- Optional Battery Service client ---------------------------------- */
 
-/* -1 means unavailable, while 0 is a real empty-battery measurement.
- * These requests are independent of the three HID subscriptions and run
- * only after the mouse input path is ready. No polling or extra bonding. */
-static atomic_t em06_battery_pct = ATOMIC_INIT(-1);
+#define EMPTY_CACHE {.status = {.percentage = -1, .stage = "idle", .source = "none"}}
+static struct battery_cache cache = EMPTY_CACHE;
+static K_MUTEX_DEFINE(bas_lock);
+static struct bt_conn *active;
+static bool subscribing;
+static bool reading;
+static void refresh(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(poll_work, refresh);
 static uint16_t battery_end, battery_handle;
 static bool battery_can_notify;
 static struct bt_gatt_discover_params battery_disc, battery_char_disc;
 static struct bt_gatt_read_params battery_uuid_read;
-static const char *battery_stage = "idle";
-static int battery_error, battery_notify_status;
 static struct bt_gatt_discover_params battery_ccc_disc;
 static struct bt_gatt_read_params battery_read;
 static struct bt_gatt_subscribe_params battery_sub;
 
-int em06_battery_level(void) {
-    return (int)atomic_get(&em06_battery_pct);
+struct em06_battery_status em06_get_battery(void) {
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    struct em06_battery_status copy = cache.status;
+    k_mutex_unlock(&bas_lock);
+    return copy;
 }
 
-static bool battery_update(const void *data, uint16_t len) {
-    int pct = em06_decode_battery(data, len);
-    if (pct < 0) return false;
-    atomic_set(&em06_battery_pct, pct);
-    return true;
+static void complete(struct bt_conn *conn, const char *stage, const char *source,
+                     int pct, int error, bool notification) {
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    if (active == conn) {
+        if (!notification) reading = false;
+        cache.status.stage = stage;
+        unsigned delay = battery_sample(&cache, pct, source, k_uptime_get(), error, notification);
+        if (delay) k_work_reschedule(&poll_work, K_SECONDS(delay));
+    }
+    k_mutex_unlock(&bas_lock);
 }
 
 static uint8_t battery_notify_cb(struct bt_conn *conn,
@@ -48,10 +58,8 @@ static uint8_t battery_notify_cb(struct bt_conn *conn,
                                 const void *data, uint16_t len) {
     ARG_UNUSED(params);
     if (!data || !em06_battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (battery_update(data, len)) {
-        battery_stage = "notify ok";
-        battery_error = 0;
-    }
+    int pct = em06_decode_battery(data, len);
+    if (pct >= 0) complete(conn, "notify ok", "notify", pct, 0, true);
     return BT_GATT_ITER_CONTINUE;
 }
 
@@ -59,7 +67,9 @@ static void battery_sub_done(struct bt_conn *conn, uint8_t err,
                              struct bt_gatt_subscribe_params *params) {
     ARG_UNUSED(params);
     if (!em06_battery_link_ready(conn)) return;
-    battery_notify_status = err ? -(int)err : 1;
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    if (active == conn) cache.status.notify_status = err ? -(int)err : 1;
+    k_mutex_unlock(&bas_lock);
     if (err) LOG_WRN("EM06 battery notification subscription failed: %u", err);
 }
 
@@ -67,6 +77,8 @@ static void battery_subscribe(struct bt_conn *conn) {
     if (!em06_battery_link_ready(conn) || !battery_can_notify ||
         battery_handle >= battery_end) return;
 
+    if (subscribing) return;
+    subscribing = true;
     memset(&battery_sub, 0, sizeof(battery_sub));
     memset(&battery_ccc_disc, 0, sizeof(battery_ccc_disc));
     battery_sub.notify = battery_notify_cb;
@@ -80,7 +92,10 @@ static void battery_subscribe(struct bt_conn *conn) {
     atomic_set_bit(battery_sub.flags, BT_GATT_SUBSCRIBE_FLAG_VOLATILE);
     int err = bt_gatt_subscribe(conn, &battery_sub);
     if (err) {
-        battery_notify_status = err;
+        subscribing = false;
+        k_mutex_lock(&bas_lock, K_FOREVER);
+        if (active == conn) cache.status.notify_status = err;
+        k_mutex_unlock(&bas_lock);
         LOG_WRN("EM06 battery subscribe start failed: %d", err);
     }
 }
@@ -91,20 +106,16 @@ static uint8_t battery_uuid_cb(struct bt_conn *conn, uint8_t err,
                                const void *data, uint16_t len) {
     ARG_UNUSED(params);
     if (!em06_battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (!err && battery_update(data, len)) {
-        battery_stage = "uuid ok";
-        battery_error = 0;
-    } else {
-        battery_stage = "uuid fail";
-        battery_error = err ? err : -EINVAL;
-    }
+    int pct = err ? -1 : em06_decode_battery(data, len);
+    complete(conn, pct >= 0 ? "uuid ok" : "uuid fail", "uuid", pct,
+             pct >= 0 ? 0 : (err ? err : -EINVAL), false);
     battery_subscribe(conn);
     return BT_GATT_ITER_STOP;
 }
 
 static void battery_read_by_uuid(struct bt_conn *conn) {
     if (!em06_battery_link_ready(conn)) return;
-    battery_stage = "uuid read";
+
     memset(&battery_uuid_read, 0, sizeof(battery_uuid_read));
     battery_uuid_read.func = battery_uuid_cb;
     battery_uuid_read.handle_count = 0;
@@ -113,8 +124,7 @@ static void battery_read_by_uuid(struct bt_conn *conn) {
     battery_uuid_read.by_uuid.end_handle = 0xffff;
     int err = bt_gatt_read(conn, &battery_uuid_read);
     if (err) {
-        battery_stage = "uuid start";
-        battery_error = err;
+        complete(conn, "uuid start", "uuid", -1, err, false);
         battery_subscribe(conn);
     }
 }
@@ -124,16 +134,34 @@ static uint8_t battery_read_cb(struct bt_conn *conn, uint8_t err,
                               const void *data, uint16_t len) {
     ARG_UNUSED(params);
     if (!em06_battery_link_ready(conn)) return BT_GATT_ITER_STOP;
-    if (!err && battery_update(data, len)) {
-        battery_stage = "read ok";
-        battery_error = 0;
+    int pct = err ? -1 : em06_decode_battery(data, len);
+    if (pct >= 0) {
+        complete(conn, "read ok", "handle", pct, 0, false);
         battery_subscribe(conn);
     } else {
-        battery_error = err ? err : -EINVAL;
-        LOG_WRN("EM06 battery read failed: %d", battery_error);
         battery_read_by_uuid(conn);
     }
     return BT_GATT_ITER_STOP;
+}
+
+static void read_level(struct bt_conn *conn) {
+    if (battery_handle && battery_read.func) {
+        int err = bt_gatt_read(conn, &battery_read);
+        if (!err) return;
+    }
+    battery_read_by_uuid(conn);
+}
+
+static void refresh(struct k_work *work) {
+    ARG_UNUSED(work);
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    struct bt_conn *conn = active && !reading ? bt_conn_ref(active) : NULL;
+    if (conn) reading = true;
+    k_mutex_unlock(&bas_lock);
+    if (!conn) return;
+    if (em06_battery_link_ready(conn)) read_level(conn);
+    else complete(conn, "link unavailable", "none", -1, -ENOTCONN, false);
+    bt_conn_unref(conn);
 }
 
 static uint8_t battery_char_cb(struct bt_conn *conn,
@@ -142,25 +170,22 @@ static uint8_t battery_char_cb(struct bt_conn *conn,
     ARG_UNUSED(params);
     if (!em06_battery_link_ready(conn)) return BT_GATT_ITER_STOP;
     if (!attr) {
-        battery_error = -ENOENT;
         battery_read_by_uuid(conn);
         return BT_GATT_ITER_STOP;
     }
     const struct bt_gatt_chrc *chrc = attr->user_data;
     battery_handle = chrc->value_handle;
     battery_can_notify = (chrc->properties & BT_GATT_CHRC_NOTIFY) != 0;
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    if (active == conn) cache.status.handle = battery_handle;
+    k_mutex_unlock(&bas_lock);
+    memset(&battery_read, 0, sizeof(battery_read));
     if (chrc->properties & BT_GATT_CHRC_READ) {
-        memset(&battery_read, 0, sizeof(battery_read));
         battery_read.func = battery_read_cb;
         battery_read.handle_count = 1;
         battery_read.single.handle = battery_handle;
-        battery_stage = "handle read";
-        int err = bt_gatt_read(conn, &battery_read);
-        if (!err) return BT_GATT_ITER_STOP;
-        battery_error = err;
-        LOG_WRN("EM06 battery read start failed: %d", err);
     }
-    battery_read_by_uuid(conn);
+    read_level(conn);
     return BT_GATT_ITER_STOP;
 }
 
@@ -170,7 +195,6 @@ static uint8_t battery_service_cb(struct bt_conn *conn,
     ARG_UNUSED(params);
     if (!em06_battery_link_ready(conn)) return BT_GATT_ITER_STOP;
     if (!attr) {
-        battery_error = -ENOENT;
         battery_read_by_uuid(conn);
         return BT_GATT_ITER_STOP;
     }
@@ -182,10 +206,8 @@ static uint8_t battery_service_cb(struct bt_conn *conn,
     battery_char_disc.start_handle = attr->handle + 1;
     battery_char_disc.end_handle = battery_end;
     battery_char_disc.type = BT_GATT_DISCOVER_CHARACTERISTIC;
-    battery_stage = "char disc";
     int err = bt_gatt_discover(conn, &battery_char_disc);
     if (err) {
-        battery_error = err;
         LOG_WRN("EM06 battery characteristic discovery failed: %d", err);
         battery_read_by_uuid(conn);
     }
@@ -194,8 +216,16 @@ static uint8_t battery_service_cb(struct bt_conn *conn,
 
 void em06_battery_start(struct bt_conn *conn) {
     if (!em06_battery_link_ready(conn)) return;
-    battery_stage = "service disc";
-    battery_error = battery_notify_status = 0;
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    if (active || !em06_battery_link_ready(conn)) {
+        k_mutex_unlock(&bas_lock);
+        return;
+    }
+    active = bt_conn_ref(conn);
+    reading = true;
+    subscribing = false;
+    cache.status.stage = "service disc";
+    k_mutex_unlock(&bas_lock);
     battery_handle = battery_end = 0;
     battery_can_notify = false;
     memset(&battery_disc, 0, sizeof(battery_disc));
@@ -206,16 +236,18 @@ void em06_battery_start(struct bt_conn *conn) {
     battery_disc.type = BT_GATT_DISCOVER_PRIMARY;
     int err = bt_gatt_discover(conn, &battery_disc);
     if (err) {
-        battery_error = err;
         LOG_WRN("EM06 battery service discovery failed: %d", err);
         battery_read_by_uuid(conn);
     }
 }
 
 void em06_battery_reset(void) {
-    atomic_set(&em06_battery_pct, -1);
-}
-
-struct em06_bas_status em06_battery_status(void) {
-    return (struct em06_bas_status){battery_stage, battery_error, battery_handle, battery_notify_status};
+    k_mutex_lock(&bas_lock, K_FOREVER);
+    struct bt_conn *old = active;
+    active = NULL;
+    reading = false;
+    k_work_cancel_delayable(&poll_work);
+    cache = (struct battery_cache)EMPTY_CACHE;
+    k_mutex_unlock(&bas_lock);
+    if (old) bt_conn_unref(old);
 }

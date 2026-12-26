@@ -59,11 +59,6 @@
             #binding-cells = <1>;
             display-name = "Ctrl wheel";
         };
-        mouse_dump: mouse_dump {
-            compatible = "zmk,behavior-mouse-host-dump";
-            #binding-cells = <0>;
-            display-name = "EM06 status";
-        };
         // These behaviors are implemented on the central dongle.
         enc: encoder_key {
             compatible = "zmk,behavior-kyria-encoder-mode";
@@ -82,10 +77,10 @@
             tap-ms = <40>;
         };
 
-        kyria_battery: kyria_battery {
-            compatible = "zmk,behavior-kyria-battery";
-            #binding-cells = <0>;
-            display-name = "Kyria Batteries";
+        kyria_status: kyria_status {
+            compatible = "zmk,behavior-kyria-status";
+            #binding-cells = <1>;
+            display-name = "Kyria status";
         };
 
         // Home-row mods.
@@ -536,8 +531,8 @@
             bindings = <
                 // Row 0, left - positions 0-5
                 &tog FUNC                   // 0
-                &kyria_battery    // 01
-                &mouse_dump                       // 2
+                &kyria_status STATUS_FIRMWARE // 01
+                &kyria_status STATUS_EM06 // 2
                 &none                                // 3
                 &none                                // 4
                 &none                                // 5

@@ -24,3 +24,5 @@
 #define KY_M6 56
 #define KY_M7 57
 #define KY_M8 58
+#define STATUS_FIRMWARE 0
+#define STATUS_EM06 1

@@ -1,6 +1,6 @@
-# Add the Kyria battery-typing behaviour to the dongle build only.
+# Add the Kyria status behaviour to the dongle build only.
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  if(CONFIG_ZMK_BEHAVIOR_KYRIA_BATTERY)
+  if(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS)
     # The reusable ZMK workflow checks out this repository as an extra module.
     # Use its CI ref and SHA, not the separately checked-out ZMK repository.
     set(KYRIA_BRANCH "$ENV{GITHUB_REF_NAME}")
@@ -54,12 +54,12 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #define KYRIA_BUILD_TIME "@KYRIA_BUILT@"
 ]=] @ONLY)
     target_include_directories(app PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-    target_sources(app PRIVATE src/behavior_kyria_battery.c)
+    target_sources(app PRIVATE src/behavior_kyria_status.c src/kyria_status.c src/kyria_text.c)
   endif()
 endif()
 
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  target_sources(app PRIVATE src/kyria_text.c src/behavior_kyria_zoom.c)
+  target_sources(app PRIVATE src/behavior_kyria_zoom.c)
 endif()
 
 # Encoder mode and rotation drivers live on the central dongle only.
@@ -74,7 +74,7 @@ endif()
 if(CONFIG_ZMK_BLE_MOUSE_HOST)
   target_include_directories(app PRIVATE include)
   target_sources(app PRIVATE src/em06_host.c
-    src/behavior_mouse_host_pair.c src/em06_input.c src/em06_battery.c src/behavior_mouse_host_dump.c)
+    src/behavior_mouse_host_pair.c src/em06_input.c src/em06_battery.c)
 endif()
 
 # Preserve standard Zephyr SC bond records in the experimental legacy-HID build.
