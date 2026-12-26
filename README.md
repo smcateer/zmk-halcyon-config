@@ -33,7 +33,7 @@ The six observable buttons participate in the same ZMK layers, combos and macros
 
 Press M2 and M3 together for a screenshot. Keep Forward, Backward and Ctrl assigned in Hub even though their ZMK actions are different.
 
-I tap M8 to put the Number layer’s digits under my left hand. They stay there until I tap M8 again, lock a different mode or hit LU1 to reset. Both thumb rows and both outside columns keep their Base bindings. The remaining right-hand letter positions and default dial actions are disabled on MNUM. I can still use another mode temporarily and come back to my numbers.
+I tap M8 to put the Number layer’s digits under my left hand. They stay there until I tap M8 again, lock a different mode or hit LU1 to reset. Both thumb rows and both outside columns keep their Base bindings. The remaining right-hand letter positions and default dial actions are disabled on MNUM. I can make an excursion to NAV and come straight back to my numbers.
 
 Drag-scroll runs at half sensitivity, with fractional ticks on compatible hosts. M6 and the Number layer share Ctrl+wheel zoom. Roll up or tap NUM LT4 to zoom in, roll down or tap NUM LT3 to zoom out. Each step releases its own Ctrl immediately.
 
@@ -60,22 +60,30 @@ The integration is in daily use on my setup and is now on `main`. It remains exp
 
 I spend a fair bit of time with my left hand on the keyboard and my right on the trackball. Cut, copy, paste, undo and redo are all on the left side of NAV. I can select something with the trackball and do something with it without shifting either hand.
 
-### Experimental modes ([#25](https://github.com/smcateer/zmk-halcyon-config/issues/25))
+### Modes and excursions
 
-I can change my mind. If I tap SYM and then NUM, the next key comes from NUM. If I reverse the taps it comes from SYM. The last thumb key wins, whatever the order in the keymap.
+My **mode** is where I come back to. Almost always, that’s **Base**.
 
-I have one persistent mode, initially Base, and at most one temporary selection. Only the effective mode and Base participate in key lookup. Transparent bindings always use Base. I still use the same gestures.
+Most of the time I only want something from another layer for a key or two. I call that an **excursion**. If I want to move the cursor one place to the left, I tap NAV and then RM4. If I want to move around for a bit, I hold NAV and use the arrow keys. Either way, once I’m done I can just carry on typing.
+
+I think using Vim makes this feel particularly natural to me. The closest analogy is `Ctrl+O` in Insert mode. I can run one Normal mode command and Vim puts me straight back into Insert mode. That’s pretty much how I use a one-shot.
+
+Occasionally I want to change where I come back to. If I’m entering a column of figures, I tap M8 to make MNUM my mode. Now I can type a number, tap NAV then Down, and type the next number. The excursion is exactly the same. This time I come back to MNUM.
+
+**The last excursion wins.** If I tap SYM, change my mind and tap NUM, I get NUM. The order of the layers in the keymap makes no difference.
 
 | Gesture | Result |
 | --- | --- |
-| Tap FUNC (LL1), NUM (LL2), NAV (LL4) or SYM (RL4) | Select it for the next keyboard action or one second, whichever comes first |
-| Hold a selector while working | Use the mode for multiple actions, then return to the persistent mode on release |
-| Select another mode while one is pending or held | Replace the earlier selection. Releasing the older thumb has no further effect |
-| LT0 on FUNC, NUM, NAV or SYM | Lock the displayed mode, replacing any previous lock. LT0 again unlocks to Base |
-| M8 | Toggle persistent MNUM and discard a temporary selection |
-| LU1 | Reset to Base and cancel Caps Word |
+| Tap FUNC (LL1), NUM (LL2), NAV (LL4) or SYM (RL4) | One-shot excursion for the next keyboard action. Expires one second after release |
+| Hold the same thumb key while working | Held excursion for as many actions as I like. Release to return to my mode |
+| Start another excursion | Replace the previous one, even if I’m still holding its thumb key |
+| Press LT0 on FUNC, NUM, NAV or SYM | Make that layer my mode. Press LT0 there again to return to Base |
+| Tap M8 | Switch to MNUM or back to Base, ending any excursion |
+| Press LU1 | Return to Base, end any excursion and cancel Caps Word |
 
-A tap without an intervening action arms the one-shot on release. Repeated taps refresh it. There's no double-tap lock. Turning the NAV dial consumes a one-shot, but a held RT4 or RT5 keeps its dial action until released. Key-up still goes to the binding chosen at key-down.
+There’s one [corner case in the experiment](https://github.com/smcateer/zmk-halcyon-config/issues/25#issuecomment-8083605148). If I hold NAV, tap NUM and press RM4 four times, I get `4nnn` in Base. The NUM excursion has replaced NAV. I’d expected the arrows to come back while my thumb was still down.
+
+#### Trying it out
 
 Try the same physical key, RT4, in both orders. Start on Base and keep each tap under the one-second timeout.
 
@@ -88,7 +96,13 @@ Try the same physical key, RT4, in both orders. Start on Base and keep each tap 
 | NAV → LT0 → NUM → RT4 | 7 | NAV |
 | M8 → NAV → RM3 → LT4 (from Base) | Down, then 7 | MNUM |
 
-The [transition logic](src/kyria_modes.c) is independent of ZMK. The [behaviour](src/behavior_kyria_mode.c) handles the timer and layer activation. The tests cover all 96 combinations of persistent mode and two successive selectors, plus the [actual keymap bindings](tests/mode_keymap_test.py).
+#### Implementation
+
+Only one layer above Base is active at a time. During an excursion, transparent keys use their Base bindings even if my mode is MNUM. Key-up uses the binding selected at key-down. Repeated taps refresh a one-shot. Turning the NAV dial consumes the one-shot, but a held RT4 or RT5 keeps its dial action until released.
+
+The [transition logic](src/kyria_modes.c) is independent of ZMK. The [behaviour](src/behavior_kyria_mode.c) handles the timer and layer activation. The tests cover all 96 combinations of a mode and two successive excursions, plus the [actual keymap bindings](tests/mode_keymap_test.py).
+
+### Symbols and shortcuts
 
 Symbols are roughly **mathsy on the left, typingish on the right**. The Number layer has digits on the right and arithmetic on the left. `/`, `*`, `-` and `+` are in the same places on both layers. I want to reach for `+` in the same place whether I’m typing code or entering a calculation.
 
