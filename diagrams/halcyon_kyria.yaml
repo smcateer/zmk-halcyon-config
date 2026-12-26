@@ -139,7 +139,7 @@
         "tl": "30"
       },
       {
-        "tap": "reset_to_base",
+        "tap": "Reset",
         "tl": "31"
       },
       {
@@ -181,11 +181,13 @@
         "tl": "40"
       },
       {
-        "tap": "SL FUNC",
+        "tap": "FUNC",
+        "hold": "Hold",
         "tl": "41"
       },
       {
-        "tap": "SL NUM",
+        "tap": "NUM",
+        "hold": "Hold",
         "tl": "42"
       },
       {
@@ -193,11 +195,13 @@
         "tl": "43"
       },
       {
-        "tap": "SL NAV",
+        "tap": "NAV",
+        "hold": "Hold",
         "tl": "44"
       },
       {
-        "tap": "SL SYM",
+        "tap": "SYM",
+        "hold": "Hold",
         "tl": "45"
       },
       {
