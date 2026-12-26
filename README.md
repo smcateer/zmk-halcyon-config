@@ -8,7 +8,7 @@ My ZMK config and general HID documentation for my setup. It consists of a [Halc
 
 * Ergonomics is the central consideration - I spend a fair bit of time staring at a screen for work and this is all about making that lifestyle as healthy as possible.
 * As a VIM boi, I prefer sequences of keys to chords. I’d much rather tap a key twice than hold three down at once.
-* Treat the keyboard and trackball as a single input device each controlling and subject to layers.
+* Treat the keyboard and trackball as a single input device each controlling I/O logic.
 * Designed for the way I work (sometimes with both hands on the keyboard, often with left on the keyboard and the right on the trackball).
 * Replace standard layer model with a mode based one inspired by VIM.
 * Keep the intelligence in the firmware so I can take it with me from one computer to another (changing shortcuts on the computers if necessary).
