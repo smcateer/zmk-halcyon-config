@@ -33,7 +33,7 @@ The six observable buttons participate in the same ZMK layers, combos and macros
 
 Press M2 and M3 together for a screenshot. Keep Forward, Backward and Ctrl assigned in Hub even though their ZMK actions are different.
 
-I tap M8 to put the Number layer’s digits under my left hand. They stay there until I tap M8 again or hit LU1 to reset. Both thumb rows and both outside columns keep their Base bindings. The remaining right-hand letter positions and both dials are disabled on MNUM. MNUM sits just above Base, so I can still use the other layers and come back to my numbers.
+I tap M8 to put the Number layer’s digits under my left hand. They stay there until I tap M8 again, lock a different mode or hit LU1 to reset. Both thumb rows and both outside columns keep their Base bindings. The remaining right-hand letter positions and default dial actions are disabled on MNUM. I can still use another mode temporarily and come back to my numbers.
 
 Drag-scroll runs at half sensitivity, with fractional ticks on compatible hosts. M6 and the Number layer share Ctrl+wheel zoom. Roll up or tap NUM LT4 to zoom in, roll down or tap NUM LT3 to zoom out. Each step releases its own Ctrl immediately.
 
@@ -56,11 +56,39 @@ The integration is in daily use on my setup and is now on `main`. It remains exp
 
 ## Layout
 
-[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of `main`](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fmain%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
+[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fexperimental-kyria-modes%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
 
 I spend a fair bit of time with my left hand on the keyboard and my right on the trackball. Cut, copy, paste, undo and redo are all on the left side of NAV. I can select something with the trackball and do something with it without shifting either hand.
 
-I use Vim and generally prefer sequences to chords. I tap the NAV thumb key, tap Copy, and I’m back on base. If I want to do several things on NAV, I hold the same thumb key. Symbols and Number work the same way. The thumb bindings are transparent on the other layers, so things like Space and Backspace stay where I expect them.
+### Experimental modes ([#25](https://github.com/smcateer/zmk-halcyon-config/issues/25))
+
+I can change my mind. If I tap SYM and then NUM, the next key comes from NUM. If I reverse the taps it comes from SYM. The last thumb key wins, whatever the order in the keymap.
+
+I have one persistent mode, initially Base, and at most one temporary selection. Only the effective mode and Base participate in key lookup. Transparent bindings always use Base. I still use the same gestures.
+
+| Gesture | Result |
+| --- | --- |
+| Tap FUNC (LL1), NUM (LL2), NAV (LL4) or SYM (RL4) | Select it for the next keyboard action or one second, whichever comes first |
+| Hold a selector while working | Use the mode for multiple actions, then return to the persistent mode on release |
+| Select another mode while one is pending or held | Replace the earlier selection. Releasing the older thumb has no further effect |
+| LT0 on FUNC, NUM, NAV or SYM | Lock the displayed mode, replacing any previous lock. LT0 again unlocks to Base |
+| M8 | Toggle persistent MNUM and discard a temporary selection |
+| LU1 | Reset to Base and cancel Caps Word |
+
+A tap without an intervening action arms the one-shot on release. Repeated taps refresh it. There's no double-tap lock. Turning the NAV dial consumes a one-shot, but a held RT4 or RT5 keeps its dial action until released. Key-up still goes to the binding chosen at key-down.
+
+Try the same physical key, RT4, in both orders. Start on Base and keep each tap under the one-second timeout.
+
+| Sequence | Result | Return to |
+| --- | --- | --- |
+| SYM → NUM → RT4 | 7 | Base |
+| NUM → SYM → RT4 | `<` | Base |
+| NAV → FUNC → RT4 | F7 | Base |
+| FUNC → NAV → RT4 | Home | Base |
+| NAV → LT0 → NUM → RT4 | 7 | NAV |
+| M8 → NAV → RM3 → LT4 (from Base) | Down, then 7 | MNUM |
+
+The [transition logic](src/kyria_modes.c) is independent of ZMK. The [behaviour](src/behavior_kyria_mode.c) handles the timer and layer activation. The tests cover all 96 combinations of persistent mode and two successive selectors, plus the [actual keymap bindings](tests/mode_keymap_test.py).
 
 Symbols are roughly **mathsy on the left, typingish on the right**. The Number layer has digits on the right and arithmetic on the left. `/`, `*`, `-` and `+` are in the same places on both layers. I want to reach for `+` in the same place whether I’m typing code or entering a calculation.
 
