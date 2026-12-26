@@ -1,30 +1,28 @@
 # Halcyon Kyria + ProtoArc EM06
 
-My ZMK config for a wireless [Halcyon Kyria from splitkb](https://splitkb.com/) with two encoders and a central dongle, which now also acts as a Bluetooth HID host for a ProtoArc EM06 trackball. The layout started as a copy of [my Voyager layout](https://configure.zsa.io/voyager/layouts/OwgPr/latest/0), with APTMAK on base. The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config).
+My ZMK config and general HID documentation for my setup. It consists of a [Halcyon central dongle from splitkb](https://splitkb.com/), which connects to two Kyria halves and a ProtoArc EM06 trackball. The layout is based around [APTMAK by Apsu](https://github.com/Apsu/aptmak). The firmware is based on [splitkb’s Halcyon config](https://github.com/splitkb/zmk-halcyon-config) and is heavily vibe-coded from that starting-point.
 
 ![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
 
 ## Design philosophy
 
-* Minimise finger travel, particularly sideways stretches to the inner columns.
-* Prefer sequences to chords. I’d much rather tap a key twice than hold three down at once.
-* Treat the keyboard and trackball as a single input device.
-* Let me do as much as possible with my left hand while my right stays on the ball.
+* Ergonomics is the central consideration - I spent a fair bit of time at the computer and this is all about making that lifestyle as healthy as possible.
+* As a VIM boi, I prefer sequences of keys to chords. I’d much rather tap a key twice than hold three down at once.
+* Treat the keyboard and trackball as a single input device each controlling and subject to layers.
+* Designed for the way I work (sometimes with both hands on the keyboard, often with left on the keyboard and the right on the trackball).
 * Replace standard layer model with a mode based one inspired by VIM.
-* Keep the intelligence in the firmware so I can take it with me from one computer to another.
-* Change OS shortcuts for a smooth transition between platforms (that usually means changing the Ubuntu shortcut to match Windows).
-* Keep experimenting. Occasionally this means putting things back exactly where they were.
+* Keep the intelligence in the firmware so I can take it with me from one computer to another (changing shortcuts on the computers if necessary).
+* Keep experimenting, breaking things, going again. Occasionally this means putting things back exactly where they were.
 
 ## Hardware
 
-A wrist injury led me through a succession of off-the-shelf ergonomic keyboards to [this insanity](docs/evolution.md).
+A wrist injury [set me on a path](docs/evolution.md) through a succession of off-the-shelf ergonomic keyboards to the current insanity (not just the HIDs, BTW).
 
 | Part | What I use |
 | --- | --- |
-| Keyboard | Two coin-cell halves, two rotary encoders and a USB dongle |
-| Plates | Custom black anodised aluminium tops and powder-coated steel bottoms |
-| Switches and caps | Choc Pro Reds, blank LDSAs and raised convex upper thumbs |
-| Trackball | ProtoArc EM06 paired to the dongle |
+| Dongle | [Split KB Halcyon Dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle) |
+| Keyboard | [Split KB Halcyon Kyria](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819) |
+| Trackball | [ProtoArc EM06](https://www.protoarc.com/products/em06-customizable-finger-trackball-mouse) |
 
 I’m also experimenting with [custom switch stems](docs/hardware.md#switch-stems). I’ll link the designs when they have a repo.
 
@@ -36,9 +34,9 @@ So `RT0` is the outermost key on the right top row and `RT5` is the innermost. `
 
 I number the trackball buttons `M1`–`M7` clockwise from the top-left button, with `M8` the side button.
 
-## Feature guides
+## Feature docs
 
-| Guide | What’s in it |
+| Doc | What’s in it |
 | --- | --- |
 | [Hardware](docs/hardware.md) and [evolution](docs/evolution.md) | The build and how I got here |
 | [Layout](docs/layout.md) | APTMAK, thumb keys, home-row modifiers, one-shot Shift, Caps Word, punctuation, shortcuts and the bell |
