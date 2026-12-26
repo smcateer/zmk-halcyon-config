@@ -836,11 +836,11 @@
         "tl": "00"
       },
       {
-        "tap": "kyria_battery",
+        "tap": "Status",
         "tl": "01"
       },
       {
-        "tap": "mouse_dump",
+        "tap": "EM06",
         "tl": "02"
       },
       {
