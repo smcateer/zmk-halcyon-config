@@ -62,6 +62,7 @@ struct battery_line {
 
 static struct battery_line battery_line(int pct) {
     struct battery_line line = {.pct = "--%"};
+    if (pct > 100) pct = -1;
     int filled = pct < 0 ? 0 : (pct * BAR_WIDTH + 50) / 100;
     for (int i = 0; i < BAR_WIDTH; i++) line.bar[i] = i < filled ? '#' : '-';
     if (pct >= 0) snprintk(line.pct, sizeof(line.pct), "%d%%", pct);

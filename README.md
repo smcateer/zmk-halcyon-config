@@ -46,7 +46,9 @@ Drag-scroll runs at half sensitivity, with fractional ticks on compatible hosts.
 | LB1 | Unpair EM06 |
 | LB2 | Pair EM06 |
 
-A known bonded trackball normally reconnects automatically. LB2 initiates fresh pairing, rather than simply reconnecting. Both status actions type their output into the active application.
+A known bonded trackball normally reconnects automatically. LB2 initiates fresh pairing, rather than simply reconnecting. Both status actions type into the active application. Press a key or a programmable mouse button to stop the printout. The interrupting press still works normally. Moving the ball, scrolling or turning a dial leaves the printout running.
+
+The [two templates](./src/kyria_status.c) share a [typing engine](./src/kyria_text.c) set to 5 ms down and 5 ms up. LT2 shows the source and age of the last confirmed EM06 battery sample. Neither status key requests a fresh Bluetooth reading.
 
 The integration is in daily use on my setup and is now on `main`. It remains experimental and specific to this hardware: the EM06 requires legacy encrypted pairing and a device-specific HID report profile fallback. The firmware uses a pinned ZMK fork and compatibility patches. Independent half sleep still needs testing; mouse-aware home-row modifier resolution is a future experiment. See the setup and technical notes before trying it. The [pre-EM06 release](https://github.com/smcateer/zmk-halcyon-config/releases/tag/pre-em06) preserves the original firmware for rollback.
 
@@ -107,7 +109,7 @@ RIGHT  [#########---]  79%
 EM06   [####--------]  30%
 ```
 
-The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is Melbourne local time (CMake configuration time), automatically accounting for AEST and AEDT. The battery readings come from the two wireless halves and the connected EM06. The trackball currently reports a battery reading taken at connection time. The halves’ firmware versions are not reported.
+The branch and seven-character commit identify the config repository checkout used to build the dongle. The build timestamp is Melbourne local time (CMake configuration time), automatically accounting for AEST and AEDT. The battery readings come from the two wireless halves and the connected EM06. The trackball reading is cached and refreshed every 15 minutes while connected. A zero needs two more readings to confirm it. The halves’ firmware versions are not reported.
 
 ## Drawing the layout
 
