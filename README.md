@@ -8,7 +8,7 @@ My ZMK config and general HID documentation for my setup. It consists of a [cent
 
 * Ergonomics is the central consideration - I spend a fair chunk of my life staring at a screen for work and this is all about making that poor lifestyle choice as healthy as possible.
 * Pragmatism over idealism - at the end of the day, I need to use this thing to get my work done.
-* As a VIM boi, I prefer sequences of keys (change mode, hit key) to chords (Twister for fingres).
+* As a VIM boi, I prefer sequences of keys (change mode, hit key) to chords (Twister for fingers).
 * Treat the keyboard and trackball as a single input device both participating equally in the I/O logic.
 * Designed for the way I work (either with both hands on the keyboard, or with my left on the keyboard and my right on the trackball).
 * Keep the intelligence in the firmware so I can take it with me from one computer to another (changing shortcuts on the computers if necessary).
@@ -17,7 +17,7 @@ My ZMK config and general HID documentation for my setup. It consists of a [cent
 
 ## Hardware
 
-A wrist injury [set me on a path](docs/evolution.md) through a succession of off-the-shelf ergonomic keyboards to my current [insane setup](hardware.md) (not just the HIDs, BTW).
+A wrist injury [set me on a path](docs/hardware.md#how-i-got-here) through a succession of off-the-shelf ergonomic keyboards to my current [insane setup](docs/hardware.md#other-stuff) (not just the HIDs, BTW).
 
 | Part | What I use |
 | --- | --- |
@@ -35,21 +35,17 @@ So `RT0` is the outermost key on the right top row and `RT5` is the innermost. `
 
 I number the trackball buttons `M1`–`M7` clockwise from the top-left button, with `M8` the side button.
 
-![Imag of key addresses](./docs/images/key-addresses.svg)
+![Key addresses](./docs/images/key-addresses.svg)
 
 ## Feature docs
 
 | Doc | What’s in it |
 | --- | --- |
-| [Hardware](docs/hardware.md) and [evolution](docs/evolution.md) | The physical setup and how I got there |
-| [Layout](docs/layout.md) | Based on APTMAK, use of thumbkeys &c. |
-| [Modes and excursions](docs/modes.md) | A bit of a rethink of the "layers" mental model: a base layer, one-shots, holds, locking a mode and getting back out |
-| [Encoders](docs/encoders.md) | How they are used on the keyboard |
-| [Trackball](docs/trackball.md) | ProtoArc Hub assignments, clipboard, screenshot, mirrored numbers, drag-scroll, high-resolution scrolling and zoom |
-| [Bluetooth HID host](docs/trackball.md#bluetooth-hid-host) | Pairing, report validation, compatibility and reconnects |
-| [Status](docs/status.md) | Live firmware, battery and Bluetooth diagnostics for testing and troubleshooting |
-| [Power](docs/power.md) | Idle, sleep, wake and battery readings |
-| [Architecture](docs/architecture.md) | How the pieces fit together, local patches, tests and drawing the keymap |
+| [Hardware](docs/hardware.md) | How I got here, the gear and where I put it all |
+| [Layout](docs/layout.md) | How I use the whole thing. APTMAK, modifiers, modes and excursions, encoders, trackball buttons and gestures, &c. |
+| [Plumbing](docs/plumbing.md) | Getting three Bluetooth devices to play nicely together, power, sleep and a map of the code |
+| [Status](docs/status.md) | Getting the keyboard to tell me what’s going on when they don’t |
+| [Build](docs/build.md) | Building, flashing, pairing, testing and rolling back |
 
 ## Building and installing
 

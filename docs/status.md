@@ -1,10 +1,16 @@
 # Status
 
-These printouts are the only way I have to see the devices’ live state on this setup. They’re particularly useful for testing and troubleshooting. When I’ve just flashed something, my first question is usually whether I’m actually running the thing I think I am.
+I decided to put rotary encoders where the displays would otherwise go. I'm very happy with that decision. It does, however, present a minor difficulty when you want to know what's going on inside the keyboard.
 
-Open a blank text editor, release any modifiers, tap FUNC (LL1) and then LT1 or LT2. The dongle types into whatever has focus. **Press any keyboard key to interrupt it.** A button press seen by the dongle also interrupts it. Moving the ball doesn’t.
+As it happens, the keyboard has a perfectly good way of communicating with the computer. It can type.
 
-## LT1 — firmware and batteries
+These two printouts are the only way I have of looking at the live state of the devices in normal use. They've been extraordinarily useful for testing and troubleshooting, particularly when trying to get the EM06 to talk to the dongle.
+
+1. Put the cursor somewhere you don't mind having a small essay typed (I suggest a blank text editor).
+2. Release any modifiers. Tap FUNC (LL1) then LT1 for the build and batteries, or FUNC then LT2 for the trackball.
+3. If you've seen enough, start typing. A keypress interrupts either report. A button press the dongle sees will do the same. Moving the ball won't.
+
+## What did I just flash?
 
 ```text
 KYRIA
@@ -19,7 +25,13 @@ EM06   [###########-]  90%
 
 That’s a real sample from the status branch. The build details identify the **dongle** firmware. They tell me nothing about which build I last flashed on either half. The build time is [Melbourne time](https://github.com/smcateer/zmk-halcyon-config/commit/9390d42a278bedaa8b1802c3345e4a7149996b30).
 
-## LT2 — EM06
+This started life as two bars showing the state of the coin cells. It turns out that when you're flashing several versions of the firmware in an afternoon it's also quite useful to be able to establish which one you're testing.
+
+The branch name is the one it was built on. Merging it into main doesn't retrospectively change the text in my keyboard.
+
+## What's the trackball doing?
+
+Here's FUNC then LT2 from the same build.
 
 ```text
 EM06 STATUS
@@ -41,32 +53,70 @@ Source: uuid Age: 21s
 
 ## Reading the diagnostics
 
-Start with `Stage` and `Link`. Move the ball, print again and compare `RX` and `Mouse`. If those counts are climbing, the dongle is receiving reports. In this sample the whole 166-byte live map matched. `Known map: 0` means the [fallback](trackball.md#bluetooth-hid-host) wasn’t needed.
+I generally read the first couple of lines, skip down to `RX` and see whether the numbers change when I roll the ball and print it again.
 
-`Bond` records whether there’s a stored bond. `Bonded` counts completed pairing events, so a reconnect can show `Bond: 1` and `Bonded: 0` together. Peer pairing fields can also be zero on a reconnect.
+| What I'm trying to establish | Where I look |
+| --- | --- |
+| Do we know one another? | `Bond` is a saved pairing. `Link` is a current connection. `Stage` tells me how far we've got. |
+| Did we find it? | `Scan`, `Match` and `Conn` give me clues about scanning, matching and connection attempts. An existing bond can save us having to find it afresh. |
+| Did we get through pairing? | `Sec` is the security level. `Bonded` counts pairing completions. On a reconnect I can quite happily have `Bond: 1`, `Bonded: 0` and zeroes for the fresh pairing fields. |
+| Do we understand the reports? | `HID`, `Map`, `Diff`, `Valid`, `PnP` and `Known map`. See the two examples below. |
+| Is anything coming in? | `Sub queued` counts subscription requests. `Sub OK` counts confirmations. I want three. `RX` counts reports, broken down by type. `Len` is the last report length. |
+| How fine are the scroll steps? | `Res` is vertical/horizontal resolution. `1/1` is conventional scrolling and `16/16` gives me sixteenths in both directions. |
+| How old is the battery reading? | `BAS`, `Source` and `Age`. Pressing LT2 doesn't make the mouse take another reading. |
 
-- `ready known map`, `Valid: 0` and ATT 5 together are expected when the captured report profile fallback is active. They do not mean the live descriptor was verified.
-- `Sub OK: 3` means the three HID subscriptions were confirmed. `Sub queued` counts successful subscription requests rather than CCC acknowledgements.
-- `Res` gives the effective vertical/horizontal resolution multipliers. `16/16` was observed on the test host. `1/1` is conventional scrolling.
-- `BAS: uuid ok` means the Read By UUID fallback succeeded. `H: 0 Sub: 0` means no characteristic handle was discovered and notifications were not subscribed. `Pct: -1` means unavailable, and a valid zero means empty. The build/battery status prints unavailable as `--%`.
-- Error and disconnect fields can retain earlier failures after recovery. Pairing requests reset the connection counters.
+## What does broken look like?
 
-## Battery readings
+### Connected but no movement
 
-The Battery Service (0x180f) and Battery Level characteristic (0x2a19) are optional. The host attempts discovery and a handle read, then Read By UUID if necessary. It subscribes when the characteristic is discovered and supports notifications. The test device returned 30% via UUID read without a discovered handle. The dongle rereads the battery 15 minutes after a confirmed sample, using the handle when available and falling back to a UUID read. A fresh notification also updates the cache. Disconnecting cancels scheduled reads and clears the cache.
+`Link: 1` on its own doesn't get me a working mouse. I'd look at `Stage`, check whether all three subscriptions have been acknowledged and then compare two reports with a good roll of the ball in between.
 
-After a zero or failed read, the dongle retries after 5 seconds and again 30 seconds later. During confirmation LT1 keeps the previous value, or shows `--%` if none exists. Three zero samples confirm an empty battery. Repeated notifications alone cannot confirm zero. If the attempts end without a confirmed sample, the reading becomes unavailable until the next refresh. LT2 shows the source and age in seconds of the last confirmed sample, or `none` and `--` when unavailable. Battery errors do not prevent HID readiness or delete bonds.
+On the build above I went from `RX: 219 Mouse: 219` to `RX: 3708 Mouse: 3708`. If those numbers are going up, I can stop wondering whether the ball is sending anything. I still need to know whether the dongle is accepting the reports and passing the movement on.
 
-## From two bars to two reports
+### This one looks broken
+
+```text
+Stage: ready known map
+Bond: 1 Link: 1
+HID: 3 Map: 0/166 Diff: -1 Valid: 0
+Error: map read att 5 Disc: 62
+Sec: 2 Bonded: 1 Retry: 3
+MTU: 247 Preflight: 8 Sub OK: 3
+Res: 16/16
+PnP: 1 Known map: 1
+BAS: uuid ok 0 H: 0 Sub: 0 Pct: 30
+```
+
+This was a working mouse. The EM06 had refused to cough up a single byte of the map, but it had passed the other checks and we were using a copy I'd obtained via Linux. Hence `Valid: 0`, `Known map: 1` and that rather important word `ready`. There are [fairly specific conditions](plumbing.md#the-bluetooth-rabbit-hole) under which the firmware will do this.
+
+Compare that with the full report above. `166/166`, `Diff: -1` and `Valid: 1` mean we read the lot and it matched. `Known map: 0` is good news in this case.
+
+An error or disconnect code can hang around after recovery. Both examples have `Disc: 62`. I'd be quite reluctant to start unpairing things on the strength of that.
+
+### Flat or missing battery readings
+
+`BAS: uuid ok` means the fallback read worked. `H: 0 Sub: 0` means we didn't find a handle and aren't getting battery notifications. I still have a perfectly respectable 90% reading.
+
+* `Pct: -1` or `--%` means I haven't got a usable reading.
+* A confirmed 0% on the EM06 is an actual zero. The [retry logic](plumbing.md#battery-monitoring) gives the mouse a couple of opportunities to reconsider.
+* `Source: uuid Age: 424s` means the last confirmed value was read by UUID just over seven minutes ago. It doesn't tell me the level was measured again when I pressed the key.
+
+## How the keyboard types
 
 I started with [two battery bars](https://github.com/smcateer/zmk-halcyon-config/commit/e641a3cebdf5042b514080fc59d8912f44c8c3c2), then [added build details](https://github.com/smcateer/zmk-halcyon-config/commit/d1f4f3fa60dde450f3ed8a456a69454898f94abd). Trying to work out how far the trackball got through pairing led to [a second report](https://github.com/smcateer/zmk-halcyon-config/commit/65a2798c81055ca9f1982a94c830bd6aad9f644d). The [status refactor](https://github.com/smcateer/zmk-halcyon-config/commit/151bc1b3e564e316117bfe39fe7b844b10088097) separated taking a snapshot, formatting it and typing it.
 
 The [two templates](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. LT2 shows the source and age of the last confirmed EM06 battery sample. Neither status key requests a fresh Bluetooth reading.
 
-## Testing
+The formatter takes a snapshot and fills in the blanks. The typing code then has the fairly tedious job of turning that text into key presses and releases, including putting Shift down and getting it back up. This also means the character I get depends on the keyboard layout on the computer.
+
+## A few things I've tried
 
 On `9159ebf` I repeatedly pressed FUNC then LT1, switched between the two reports mid-print and interrupted with ordinary typing. Each new report started immediately. The text already typed stayed in the editor. A one-shot H interrupted the report and moving the mouse didn’t.
+
+Spamming FUNC+LT1 produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
 
 Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify both reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck Shift. Repeat with a mouse click. Reconnect the EM06 and compare LT2 source and age before and after the 15-minute refresh.
 
 I’d particularly like to see the age drop after the scheduled refresh without a reconnect. The 21-second and 424-second samples show the age increasing. Neither demonstrates a 15-minute refresh.
+
+[Plumbing](plumbing.md) · [Flashing and pairing](build.md)

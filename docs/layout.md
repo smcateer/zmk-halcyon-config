@@ -1,12 +1,37 @@
 # Layout
 
-I brought [my APTMAK layout](https://github.com/smcateer/zmk-halcyon-config/commit/d1ffc2f9879c7b0fda2c8acfa3c82042ad1d39f6) over from the Voyager. I type E with my left thumb (LL3) and Space with my right (RL3). Q and Z are on LB5 and RB5. I’d rather stretch inwards for Q than for something I type all the time.
+I have a fairly sophisticated method for working out where to put things on my keyboard. I have a look at where my hands are.
 
-[How to read the addresses](../README.md#key-addresses) · [All layers](../README.md#keymap) · [Bindings](../config/halcyon_kyria.keymap)
+For the vast majority of the time I'm working, they're in one of two positions.
 
-My thumbs also give me [FUNC, NUM, NAV and SYM](modes.md). LL0 sends Ctrl+Enter. The four keys next to the [encoders](encoders.md) double as dial controls.
+* Both hands on the keyboard.
+* Left hand on the keyboard, right hand on the trackball.
+
+So, for example, I have three ways of copying something. Ctrl+C, a dedicated copy key on NAV and a button on the trackball. Excessive? Possibly. But if I've just selected some text with the ball, why on earth would I want to take my hand off it to copy the text?
+
+[Typing](#typing) · [Modifiers](#modifiers) · [Modes and excursions](#modes-and-excursions) · [Symbols and numbers](#symbols-and-numbers) · [Navigation and editing](#navigation-and-editing) · [Encoders](#turning-things) · [Trackball](#rolling-things) · [Odds and ends](#odds-and-ends)
+
+![Physical key addresses](images/key-addresses.svg)
+
+[How to read the addresses](../README.md#key-addresses) · [The whole keymap](../README.md#keymap) · [ZMK source](../config/halcyon_kyria.keymap)
+
+## Typing
+
+Having spent years getting reasonably proficient at typing QWERTY, I decided to do something about that and learnt [APTMAK](https://github.com/Apsu/aptmak). 🤣
+
+I started on the [Voyager](hardware.md#all-thumbs). The thing that particularly appeals to me about putting a letter on a thumb is that I've got two of the most useful digits on my hands doing essentially the same job on a conventional keyboard. And it's a pretty easy job.
+
+On my variant, E is on LL3 and Space is on RL3. Backspace is next door on RL2. That leaves me with a very comfortable way of typing `e e e` and an equally comfortable way of getting rid of it.
+
+I try to minimise lateral movement, particularly stretching in to the inner columns. Q and Z are on LB5 and RB5. I can live with the occasional stretch for a Q.
+
+Shift-comma gives me `!` and Shift-full stop gives me `?`. The angle brackets displaced by this arrangement are together on SYM. I've also got `@` and `:` on the right upper thumbs.
+
+I experimented with "magic" and "repeat" keys. There's something very appealing about saving a keystroke here and there when you're looking at a layout. When I was actually typing, both broke my rhythm and I ended up getting rid of them.
 
 ## Modifiers
+
+Take away the bottom row of a conventional keyboard and you've got to find somewhere to put Ctrl, Shift, Alt, &c. I have them on the home row, in the same order on both hands counting in from the outside.
 
 | Hold | Left | Right |
 | --- | --- | --- |
@@ -15,28 +40,178 @@ My thumbs also give me [FUNC, NUM, NAV and SYM](modes.md). LL0 sends Ctrl+Enter.
 | Ctrl | LM3 T | RM3 A |
 | Shift | LM4 H | RM4 N |
 
-On Base I use a 280 ms tapping term and opposite-hand triggers. The important bit for me is the [500 ms pause](https://github.com/smcateer/zmk-halcyon-config/commit/37f9f28fb79f93eedd9d9b7dcee419c334071ab1). During a run of typing I want letters. I’ll generally have stopped typing for a bit before I reach for a shortcut. The modifier bindings on NUM and SYM don’t require that pause.
+Tap for the letter, hold for the modifier. What could possibly go wrong?
 
-LB1 and RB1 are one-shot Shift. Tap either, release it, then type the letter. Hold it for several capitals, or use RT0 for Caps Word. Shift turns comma into `!` and full stop into `?`.
+Well, for a start, typing `oy` and getting Win+Y is quite irritating. I tend to roll one key into the next when I'm typing. On the other hand, if I'm about to use a shortcut I've generally stopped typing for a bit. So [after a bit of mucking around](https://github.com/smcateer/zmk-halcyon-config/commit/37f9f28fb79f93eedd9d9b7dcee419c334071ab1) I settled on requiring a **500 ms gap before** a home-row modifier on Base. I don't have to hold the key for half a second. The tapping term is 280 ms and the hold triggers are on the opposite hand. The equivalent bindings on SYM, NUM and MNUM don't have the prior-idle requirement.
 
-I used to let Ctrl and Shift take effect while the firmware was still deciding between a tap and a hold. If the typing rule forced a tap, the firmware could release a Shift it had never pressed. That cancelled the Shift I was holding with my little finger. [Removing that path](https://github.com/smcateer/zmk-halcyon-config/commit/ac3f264372be0016a25026eb60d0ee19c0151970) fixed the reported H/N lowercase regression. Mouse-aware hold resolution is not implemented, so quick mouse chords can still require waiting for the normal hold decision.
+LB1 and RB1 are one-shot Shift. Tap either, release it, then type the letter. Hold it for several capitals, or use RT0 for Caps Word.
 
-## Symbols and shortcuts
-
-Symbols are roughly **mathsy on the left, typingish on the right**. The Number layer has digits on the right and arithmetic on the left. `/`, `*`, `-` and `+` are in the same places on both layers. I want to reach for `+` in the same place whether I’m typing code or entering a calculation.
-
-I spend a fair bit of time with my left hand on the keyboard and my right on the trackball. Cut, copy, paste, undo and redo are all on the left side of NAV. I can select something with the trackball and do something with it without shifting either hand.
-
-## Bell
-
-Press LU0 and LU1 together, or RU0 and RU1 together, within 50 ms on any layer to ring the bell. The macro toggles Num Lock twice. The sound depends on the computer’s lock-key accessibility settings. Individually those positions still give Delete, reset, @ and colon respectively.
+At one stage I could hold Shift and type a series of capitals right up until I hit H or N. Then I'd get lower case. As it happens, H and N are also my two home-row Shifts. We'd tried getting the modifiers down early while the firmware was still deciding what to do. In some circumstances it would release a Shift it hadn't pressed, helpfully releasing the one I *had* pressed. [We pulled that out](https://github.com/smcateer/zmk-halcyon-config/commit/ac3f264372be0016a25026eb60d0ee19c0151970).
 
 RB0 is GUI on Base, MNUM, Number, Function and NAV. Symbols retains Ctrl+Right.
 
-The [original bell](https://github.com/smcateer/zmk-halcyon-config/commit/206a72bc5bcee6cdc964ecc845f18654e0282969) took a key on each of two layers. [Moving it to the upper thumbs](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4) means I can ring it with either hand from anywhere.
+## Modes and excursions
 
-## Things I’ve tried
+One of the reasons I wanted [all those thumb keys](hardware.md#all-thumbs) was to avoid having to hold down a typing key to get at another layer. I can type E and then immediately go looking for a symbol without anybody having to make a judgement about how long I meant to hold the E.
 
-I experimented with “magic” and “repeat” keys. Both broke my typing rhythm. I abandoned the idea.
+My **mode** is where I come back to. Almost always, that’s **Base**.
 
-One thing I’d still like to test is whether a trackball click should settle a pending home-row modifier. I’d try quick Ctrl+clicks alongside ordinary typing and selection before deciding whether that helps.
+Most of the time I only want something from another layer for a key or two. I call that an **excursion**. If I want to move the cursor one place to the left, I tap NAV and then RM4. If I want to move around for a bit, I hold NAV and use the arrow keys. Either way, once I’m done I can just carry on typing.
+
+As a VIM boi I find this fairly natural. Think of `Ctrl+O` in Insert mode. I can duck out, issue one Normal mode command and go straight back to typing.
+
+Occasionally I want to change where I come back to. If I’m entering a column of figures, I tap M8 to make MNUM my mode. Now I can type a number, tap NAV then Down, and type the next number. The excursion is exactly the same. This time I come back to MNUM.
+
+```mermaid
+stateDiagram-v2
+    state "My mode (usually Base)" as Mode
+    state "One-shot excursion" as Once
+    state "Held excursion" as Held
+    Mode --> Once : Tap NAV
+    Once --> Mode : Use an arrow or time out
+    Mode --> Held : Hold NAV
+    Held --> Mode : Release NAV
+    Once --> Held : Hold another layer key
+    Held --> Once : Tap another layer key
+```
+
+| Gesture | Result |
+| --- | --- |
+| Tap FUNC (LL1), NUM (LL2), NAV (LL4) or SYM (RL4) | One-shot excursion for the next keyboard action. Expires one second after release |
+| Hold the same thumb key while working | Held excursion for as many actions as I like. Release to return to my mode |
+| Start another excursion | Replace the previous one, even if I’m still holding its thumb key |
+| Press LT0 on FUNC, NUM, NAV or SYM | Make that layer my mode. Press LT0 there again to return to Base |
+| Tap M8 | Switch to MNUM or back to Base, ending any excursion |
+| Press LU1 | Return to Base, end any excursion and cancel Caps Word |
+
+### What if I change my mind?
+
+When I [made MNUM persistent](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4), where it sat in the layer list mattered. With several layers active, their numerical order could decide which key I got. I hadn’t even realised some of that was happening.
+
+**The last excursion wins.** If I tap SYM, change my mind and tap NUM, I get NUM. The order of the layers in the keymap makes no difference.
+
+Try the same physical key, RT4, in both orders. Start on Base and keep each tap under the one-second timeout.
+
+| Sequence | Result | Return to |
+| --- | --- | --- |
+| SYM → NUM → RT4 | 7 | Base |
+| NUM → SYM → RT4 | `<` | Base |
+| NAV → FUNC → RT4 | F7 | Base |
+| FUNC → NAV → RT4 | Home | Base |
+| NAV → LT0 → NUM → RT4 | 7 | NAV |
+| M8 → NAV → RM3 → LT4 (from Base) | Down, then 7 | MNUM |
+
+There’s one [corner case in the experiment](https://github.com/smcateer/zmk-halcyon-config/issues/25#issuecomment-8083605148). If I hold NAV, tap NUM and press RM4 four times, I get `4nnn` in Base. The NUM excursion has replaced NAV. I’d expected the arrows to come back while my thumb was still down. I'm not overly bothered by it, but it does make for a slightly odd experience sitting there holding NAV and typing nnn.
+
+Only one layer above Base is active at a time. During an excursion, transparent keys use their Base bindings even if my mode is MNUM. Key-up uses the binding selected at key-down. Repeated taps refresh a one-shot. Turning the NAV dial consumes the one-shot, but a held RT4 or RT5 keeps its dial action until released.
+
+## Symbols and numbers
+
+Symbols are roughly **mathsy on the left, typingish on the right**. The Number layer has digits on the right and arithmetic on the left. `/`, `*`, `-` and `+` are in the same places on both layers. I want to reach for `+` in the same place whether I’m typing code or entering a calculation.
+
+My right-hand number pad has 7, 8, 9 across the top, 4, 5, 6 in the middle and 1, 2, 3 down the bottom. Zero is under the little finger on the home row. Tap RT5 for the calculator, hold it for Alt+F4.
+
+### Now put your right hand on the trackball
+
+I've just put all the digits under the hand I'm using to select a cell in a spreadsheet.
+
+Hence MNUM (Mirror Number). Tap the side button on the trackball (M8) and the digits are reflected onto the left hand. Same fingers, other hand. I've kept the thumb keys and outside columns, so I still have Tab, Enter, Esc, Delete, &c. It's quite deliberately a mixture of Base and NUM.
+
+I started with a one-shot. It turns out quite a lot of the numbers I type have more than one digit. I now use M8 to change **mode**.
+
+1. Click in a cell and tap M8.
+2. Type a number with the left hand.
+3. Tap NAV then Down (RM3) to move down a row, or just click in another cell.
+4. Carry on entering numbers. I'm still in MNUM.
+5. Tap M8 again or hit LU1 when I'm done.
+
+This was a particularly good test of the [new mode model](https://github.com/smcateer/zmk-halcyon-config/commit/c96e61f). I want exactly the same NAV excursion I make from Base, including the bit where I end up back where I started.
+
+## Navigation and editing
+
+On NAV I have Left, Down, Up, Right across the right home row (surprise, surprise). Home, Page Down, Page Up and End are immediately above them. If I'm moving a fair way through a document I can use the right encoder as well.
+
+On the left I've got Select All, Undo, Redo, Cut, Copy, Paste, clipboard history and Print Screen. Hold Copy or Paste to add Shift to the shortcut (handy in a terminal).
+
+With the right hand on the trackball I can select some text, copy it with M2, select something else and paste over it with M3. Press M2 and M3 together (within 100 ms) for a screenshot. If I'm already holding a mouse button down with the right hand I can do the editing with the left instead.
+
+## Turning things
+
+I have five virtual desktops. If I want to go two desktops to the right I give the left encoder a flick. If I've gone three, I wind it back one. I hadn't given the encoders a great deal of thought when I ordered the Kyria and I'd now be very reluctant to give them up.
+
+Each dial responds to the keys next to it. A hold on the other side leaves the dial's action alone. The tables show clockwise / anticlockwise, with `--` meaning no adjacent key held. The layer is where the hold starts.
+
+### Left encoder
+
+Press the left dial on Base for GUI+Tab. Rotation has its own bindings.
+
+| Layer / encoder | `--` | Hold `LT5` | Hold `LT4` |
+| --- | --- | --- | --- |
+| Base / left | Next / previous workspace | Alt+Tab / Alt+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab |
+| NAV / left | No action | No action | No action |
+
+### Right encoder
+
+| Layer / encoder | `--` | Hold `RT5` | Hold `RT4` |
+| --- | --- | --- | --- |
+| Base / right | Scroll down / up | Scroll right / left | Fast scroll down / up |
+| NAV / right | Right / Left | Down / Up | Page Down / Page Up |
+
+### Tap, turn or abandon
+
+The four top-row keys closest to the split are P, B, J and L. On NAV, RT4 taps Home and RT5 has no tap action.
+
+Say I put my finger on B (LT5). At this point I might want to type a B. I might want to Alt-Tab. I might be sitting here thinking about what I want for lunch.
+
+* Let go before 250 ms without turning the dial and I get a B.
+* Turn the left dial and down goes Alt on the first click. Each click tabs through the applications. I can reverse direction as often as I like. Let go of B and up comes Alt.
+* Let go at or after 250 ms without having turned the dial and absolutely nothing happens.
+
+I can sit there for as long as I like before turning the dial. The [250 ms](../config/halcyon_kyria.keymap) only determines whether I get a letter if I *don't* turn it. There's no default rotation on NUM, MNUM, SYM or FUNC.
+
+The idea for this came from trying to work out what to do with the middle button on the trackball.
+
+## Rolling things
+
+| Button | What I get |
+| --- | --- |
+| M1 | Cycle DPI |
+| M2 / M3 | Copy / paste, together for a screenshot |
+| M4 | Drag-scroll |
+| M5 | Right click |
+| M6 | Middle click or zoom |
+| M7 | Left click |
+| M8 | Toggle MNUM |
+
+If you're setting one up, see the [rather different assignments in ProtoArc Hub](plumbing.md#button-assignments).
+
+I use M4 to turn the ball into a two-dimensional scroll wheel. I've halved the scroll sensitivity. This led to the mildly interesting question of how to send the computer half a click of a scroll wheel ([plumbing](plumbing.md#half-a-click)).
+
+### Zoom
+
+I quite like middle-clicking a tab to close it. I also quite like holding the middle button and rolling the ball to zoom. What I *don't* particularly want to do at the end of zooming a web page is close it.
+
+So the click happens on release, provided I've held M6 for less than 280 ms and moved the ball less than 12 counts in total. While I'm holding it the pointer stays put. Roll vertically and I get Ctrl+wheel. NUM LT3 and LT4 give me the same zoom out and in respectively.
+
+The [first version](https://github.com/smcateer/zmk-halcyon-config/commit/fa62b03878a77aff03640aa0b2053ef69f1ff8ee) held Ctrl for the gesture. Switching off the mouse and typing T could open a new tab while the dongle waited to notice the disconnect. I tried [discrete plus and minus shortcuts](https://github.com/smcateer/zmk-halcyon-config/commit/e855b2e8ac227a9b51f499d61a98072f8a6a9084), then [went back to wheel events](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4), this time releasing Ctrl after each step.
+
+## Odds and ends
+
+FUNC has F1–F12 on the right, with F1–F9 laid out like the numbers on NUM. On the left are the [status printouts](status.md) (LT1 and LT2) and [EM06 unpair and pair](build.md#pairing-the-trackball) (LB1 and LB2). LL0 gives me Ctrl+Enter on Base and the thumb binding carries through.
+
+Where practical I change OS shortcuts so I can use the same layout on both machines. This usually means changing Ubuntu to match Windows. I have rather more say in how my home computer is configured than my work one.
+
+### The bell
+
+Press LU0 and LU1 together, or RU0 and RU1 together, within 50 ms on any layer to ring the bell. The macro toggles Num Lock twice. The sound depends on the computer’s lock-key accessibility settings. Individually those positions still give Delete, reset, @ and colon respectively.
+
+The [original bell](https://github.com/smcateer/zmk-halcyon-config/commit/206a72bc5bcee6cdc964ecc845f18654e0282969) took a key on each of two layers. [Moving it to the upper thumbs](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4) means I can ring it with either hand from anywhere. And what use is Num Lock to a split keyboard user anyway?
+
+## Things I might try
+
+* Hold NAV and flick the ball to issue a command. How often am I going to do this accidentally?
+* Have a mouse click resolve a pending home-row modifier so I can Ctrl+click a bit faster.
+* Change what the trackball buttons do on different layers. At present the six buttons the dongle sees have the same bindings throughout.
+* Revisit whether a one-shot should return to a still-held layer. See `4nnn` above.
+
+[Hardware](hardware.md) · [Plumbing](plumbing.md) · [Status](status.md)

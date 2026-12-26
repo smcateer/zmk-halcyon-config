@@ -1,8 +1,10 @@
 # Building, installing and rolling back
 
+## Getting the firmware
+
 I build with [GitHub Actions](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml). Choose a successful run for the branch and commit you want and download its firmware artifact. The [build matrix](../build.yaml) names the three targets. Save a known working build before changing anything.
 
-The mode experiment lives on `experimental-kyria-modes`. A build of `main` at `9159ebf` has the new status reports but predates that experiment.
+For the mode behaviour described in [Layout](layout.md#modes-and-excursions), choose a build containing the [mode changes](https://github.com/smcateer/zmk-halcyon-config/commit/c96e61f). For example, `9159ebf` in the [status examples](status.md) predates them. A documentation-only change doesn't require a reflash.
 
 ## Which device needs flashing?
 
@@ -12,17 +14,17 @@ The mode experiment lives on `experimental-kyria-modes`. A build of `main` at `9
 | `kyria-left.uf2` | Left half | Left peripheral firmware, including sleep settings |
 | `kyria-right.uf2` | Right half | Right peripheral firmware, including sleep settings |
 
-Put the target device into its UF2 bootloader and copy the matching file to the mounted drive. Let it reboot before testing. With compatible halves already installed, a keymap change only needs the dongle. I learnt the hard way that this doesn’t change when the halves [go to sleep](power.md).
+Put the target device into its UF2 bootloader and copy the matching file to the mounted drive. Let it reboot before testing. With compatible halves already installed, a keymap change only needs the dongle. I learnt the hard way that this doesn’t change when the halves [go to sleep](plumbing.md#power-and-sleep).
 
 ## Pairing the trackball
 
-Read the [pairing limitations](trackball.md#bluetooth-hid-host) first. Pair in a trusted environment. Keep a copy of the [pre-EM06 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/releases/download/pre-em06/firmware.zip) handy.
+If you're already paired, skip to [checking the build](#checking-the-build). **FUNC then LB2 deletes the existing EM06 bond.**
+
+Read the [pairing limitations](plumbing.md#the-bluetooth-rabbit-hole) first. Pair in a trusted environment. Keep a copy of the [pre-EM06 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/releases/download/pre-em06/firmware.zip) handy.
 
 1. Wake both halves and check ordinary typing.
-2. Set the [ProtoArc Hub assignments](trackball.md#button-assignments). Choose a spare Bluetooth channel on the EM06 so the computer’s existing pairing stays available.
+2. Set the [ProtoArc Hub assignments](plumbing.md#button-assignments). Choose a spare Bluetooth channel on the EM06 so the computer’s existing pairing stays available.
 3. Put the EM06 in pairing mode on that channel. It must advertise as `ProtoArc EM06`. Tap FUNC (LL1), then LB2.
-4. In a blank editor with modifiers released, use FUNC then LT2. Look for `ready` or `ready known map`. Check movement, clicks, copy, paste, screenshot, scrolling, zoom and M8.
-5. Use FUNC then LT1 to [check the running build and batteries](status.md).
 
 | Function key | Action |
 |---|---|
@@ -31,7 +33,15 @@ Read the [pairing limitations](trackball.md#bluetooth-hid-host) first. Pair in a
 | LB1 (25) | Unpair EM06 |
 | LB2 (26) | Fresh EM06 pairing |
 
-**LB2 forgets the existing EM06 bond.** For an ordinary reconnect, wake both halves and give the bonded trackball time to reconnect automatically. Check LT2 before deciding to pair again.
+For an ordinary reconnect, wake both halves and give the bonded trackball time to reconnect automatically. Check LT2 before deciding to pair again.
+
+## Checking the build
+
+* In a blank editor with modifiers released, tap FUNC then LT1. Check the dongle commit and both half batteries.
+* Tap FUNC then LT2. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).
+* Check ordinary clicks, M2 and M3 separately and together, M4 scrolling and M6 click versus zoom.
+* From Base tap M8, type a number with the left hand, tap NAV then Down and enter another number. Tap M8 to get back to Base.
+* Try typing B, then holding it and turning the left encoder. Check that Alt comes back up when you let go.
 
 ## Rollback
 
