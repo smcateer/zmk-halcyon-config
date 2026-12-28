@@ -4,8 +4,6 @@
 
 I build with [GitHub Actions](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml). Choose a successful run for the branch and commit you want and download its firmware artifact. The [build matrix](../build.yaml) names the three targets. Save a known working build before changing anything.
 
-For the mode behaviour described in [Layout](layout.md#modes-and-excursions), choose a build containing the [mode changes](https://github.com/smcateer/zmk-halcyon-config/commit/c96e61f). For example, `9159ebf` in the [status examples](status.md) predates them. A documentation-only change doesn't require a reflash.
-
 ## Which device needs flashing?
 
 | Image | Device | When I use it |
@@ -14,7 +12,7 @@ For the mode behaviour described in [Layout](layout.md#modes-and-excursions), ch
 | `kyria-left.uf2` | Left half | Left peripheral firmware, including sleep settings |
 | `kyria-right.uf2` | Right half | Right peripheral firmware, including sleep settings |
 
-Put the target device into its UF2 bootloader and copy the matching file to the mounted drive. Let it reboot before testing. With compatible halves already installed, a keymap change only needs the dongle. I learnt the hard way that this doesn’t change when the halves [go to sleep](plumbing.md#power-and-sleep).
+Put the target device into its UF2 bootloader by double-tapping the reset button and copy the matching file to the mounted drive. It will copy, then disconnect often throwing an error which is normal (depends on OS). With compatible halves already installed, most changes only need the dongle flashed. An example of something that does require reflashing the halves themselves as the [sleep settings](plumbing.md#power-and-sleep).
 
 ## Combined input layout upgrade
 
@@ -53,8 +51,6 @@ For an ordinary reconnect, wake both halves and give the bonded trackball time t
 
 ## Rollback
 
-To roll back, flash the dongle UF2 from the [pre-EM06 release](https://github.com/smcateer/zmk-halcyon-config/releases/tag/pre-em06). Unpairing the EM06 first is optional. Doing so requires fresh pairing on returning to EM06 firmware. Do not use a settings reset as part of routine rollback. Rollback and restoration with existing half bonds were tested successfully on this setup.
+The EM06 integration seems pretty stable now, but to roll back, flash the dongle UF2 from the [pre-EM06 release](https://github.com/smcateer/zmk-halcyon-config/releases/tag/pre-em06). Unpairing the EM06 first is optional. Doing so requires fresh pairing on returning to EM06 firmware. Do not use a settings reset as part of routine rollback. Rollback and restoration with existing half bonds were tested successfully on this setup.
 
-## Next check
-
-The [bond compatibility tests](https://github.com/smcateer/zmk-halcyon-config/commit/f0cd613026af23020987b3fce69a4080f0012b44) grew out of a real loss of keyboard bonds. After a change to storage or pairing I’d repeat the physical rollback and restoration test and check that both halves still type without pairing again.
+Next check the [bond compatibility tests](https://github.com/smcateer/zmk-halcyon-config/commit/f0cd613026af23020987b3fce69a4080f0012b44) grew out of a real loss of keyboard bonds. After a change to storage or pairing I’d repeat the physical rollback and restoration test and check that both halves still type without pairing again.
