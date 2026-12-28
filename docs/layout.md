@@ -1,44 +1,34 @@
 # Layout
 
-I have a fairly sophisticated method for working out where to put things on my keyboard. I have a look at where my hands are.
+This has been a fun part of the whole journey, and a great opportunity to torture myself and destroy a hard-won skill.
 
-For the vast majority of the time I'm working, they're in one of two positions.
+For the vast majority of the time I'm working, they're in one of two positions
 
-* Both hands on the keyboard.
-* Left hand on the keyboard, right hand on the trackball.
+* both hands on the keyboard halves, or
+* left hand on the left keyboard half and right hand on the trackball
 
-So, for example, I have three ways of copying something. Ctrl+C, a dedicated copy key on NAV and a button on the trackball. Excessive? Possibly. But if I've just selected some text with the ball, why on earth would I want to take my hand off it to copy the text?
+All the decisions below are centred on enabling my workflow in those two modes - e.g. if there's anything I might want to do on the keyboard while using the mouse, it had better be accessible on the left hand.
 
-[Typing](#typing) · [Modifiers](#modifiers) · [Modes and excursions](#modes-and-excursions) · [Symbols and numbers](#symbols-and-numbers) · [Navigation and editing](#navigation-and-editing) · [Encoders](#turning-things) · [Trackball](#rolling-things) · [Odds and ends](#odds-and-ends)
+This is the setup with the key naming conventions spelt-out:
 
 ![Physical key addresses](images/key-addresses.svg)
 
-[How to read the addresses](../README.md#key-addresses) · [The whole keymap](../README.md#keymap) · [ZMK source](../config/halcyon_kyria.keymap)
-
 ## Typing
 
-Having spent years getting reasonably proficient at typing QWERTY, I decided to do something about that and learnt [APTMAK](https://github.com/Apsu/aptmak). 🤣
+Having spent years getting reasonably proficient at typing QWERTY, I decided destory that hard-won skill by switching to [APTMAK](https://github.com/Apsu/aptmak). 🤣😬 In seriousness though, I was never comfortable with the accident of history that is QWERTY and always wanted to try something a bit closer to optimal. After a bit of playing around, I landed on APTMAK because it has good scores across a range of metrics (a rank-sum score across the metrics on [Cyanophage](https://cyanophage.github.io/#aptmak) may have been involved).
 
-I started on the [Voyager](hardware.md#all-thumbs). The thing that particularly appeals to me about putting a letter on a thumb is that I've got two of the most useful digits on my hands doing essentially the same job on a conventional keyboard. And it's a pretty easy job.
+The only thing still I find frustrating about APTMAK is that there are quite a few SFBs (`AU`, `SC`, `SW`, ...), but that's a price you pay for having low stretches via low frequency keys on the inner cols (column 5 keys). To address this I did experiment with a `DUBS` layer that had all the common double-letter keys and SFBs like those above.
 
-On my variant, E is on LL3 and Space is on RL3. Backspace is next door on RL2. That leaves me with a very comfortable way of typing `e e e` and an equally comfortable way of getting rid of it.
-
-I try to minimise lateral movement, particularly stretching in to the inner columns. Q and Z are on LB5 and RB5. I can live with the occasional stretch for a Q.
-
-Shift-comma gives me `!` and Shift-full stop gives me `?`. The angle brackets displaced by this arrangement are together on SYM. I've also got `@` and `:` on the right upper thumbs.
-
-I experimented with "magic" and "repeat" keys. There's something very appealing about saving a keystroke here and there when you're looking at a layout. When I was actually typing, both broke my rhythm and I ended up getting rid of them.
-
-## Modifiers
+## Home row modifiers
 
 Take away the bottom row of a conventional keyboard and you've got to find somewhere to put Ctrl, Shift, Alt, &c. I have them on the home row, in the same order on both hands counting in from the outside.
 
 | Hold | Left | Right |
 | --- | --- | --- |
-| GUI | LM1 R | RM1 O |
-| Alt | LM2 S | RM2 I |
-| Ctrl | LM3 T | RM3 A |
-| Shift | LM4 H | RM4 N |
+| GUI | LM1 <kbd>R</kbd> | RM1 (O) |
+| Alt | LM2 (S) | RM2 (I) |
+| Ctrl | LM3 (T) | RM3 (A) |
+| Shift | LM4 (H) | RM4 (N) |
 
 Tap for the letter, hold for the modifier. What could possibly go wrong?
 
