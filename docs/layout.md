@@ -52,46 +52,44 @@ As a VIM boi I find this fairly natural. Think of <kbd>Ctrl</kbd>+<kbd>O</kbd> i
 
 Occasionally I want to change where I come back to. If I’m entering a column of figures, I tap `M7` to make MNUM my mode. Now I can type a number, tap <kbd>NAV</kbd> then <kbd>Down</kbd>, and type the next number. The excursion is exactly the same. This time I come back to MNUM.
 
+I think of this as two registers: the **mode register** remembers where I'm coming back to and the **excursion register** holds the temporary layer and whether I've tapped or am holding its key.
+
 ```mermaid
-stateDiagram-v2
-    direction TB
-    [*] --> Base
-    state "Base (mode)" as Base
-    state "NUM one-shot hold (mode Base)" as BaseNumHold
-    state "NUM one-shot tap (mode Base)" as BaseNumTap
-    state "NUM (mode)" as Num
-    state "NAV one-shot hold (mode NUM)" as NumNavHold
-    state "NAV one-shot tap (mode NUM)" as NumNavTap
-    state "NAV (mode)" as Nav
-
-    Base --> BaseNumHold : Press NUM
-    BaseNumHold --> BaseNumTap : Release unused (tap)
-    BaseNumHold --> Base : Release after use
-    BaseNumTap --> Base : Action or 1 s timeout
-    BaseNumHold --> Num : Lock (LT0)
-    BaseNumTap --> Num : Lock (LT0)
-
-    Num --> NumNavHold : Press NAV
-    NumNavHold --> NumNavTap : Release unused (tap)
-    NumNavHold --> Num : Release after use
-    NumNavTap --> Num : Action or 1 s timeout
-    NumNavHold --> Nav : Lock (LT0)
-    NumNavTap --> Nav : Lock (LT0)
-
-    Num --> Base : Escape (LU1) or unlock (LT0)
-    Nav --> Base : Escape (LU1) or unlock (LT0)
+flowchart TD
+    M["Mode register<br/>Base, NUM, NAV, ..."]
+    E["Excursion register<br/>Empty, (layer, tap) or (layer, hold)"]
+    A["Effective layer"]
+    M -->|Excursion empty| A
+    E -->|Excursion populated| A
 ```
 
-I've shown Base, NUM and NAV as example modes. While held I can use as many keys as I like. An unused release leaves the excursion active for one more action (or one second). Lock works during either kind of excursion. Escape (`LU1`) works from **any** state, including in the middle of an excursion. Selecting another excursion replaces the current one without changing the mode.
+An excursion takes precedence over the mode, and clearing it reveals the mode again. There is no stack of layers to unwind.
 
-| Gesture | Result |
-| --- | --- |
-| Tap <kbd>FUNC</kbd> (`LL1`), <kbd>NUM</kbd> (`LL2`), <kbd>NAV</kbd> (`LL4`) or <kbd>SYM</kbd> (`RL4`) | One-shot excursion for the next keyboard action. Expires one second after release |
-| Hold the same thumb key while working | Held excursion for as many actions as I like. Release to return to my mode |
-| Start another excursion | Replace the previous one, even if I’m still holding its thumb key |
-| Press `LT0` on FUNC, NUM, NAV or SYM | Make that layer my mode. Press `LT0` there again to return to Base |
-| Tap `M7` | Switch to MNUM or back to Base, ending any excursion |
-| Press `LU1` | Return to Base, end any excursion and cancel Caps Word |
+The transitions, with `L` being the layer selected by its thumb key (<kbd>FUNC</kbd> at `LL1`, <kbd>NUM</kbd> at `LL2`, <kbd>NAV</kbd> at `LL4` or <kbd>SYM</kbd> at `RL4`), are:
+
+| Event | Mode register | Excursion register |
+| --- | --- | --- |
+| Press layer key | — | `(L, hold)` (replace any previous excursion) |
+| Release without using it (tap) | — | `(L, tap)`, start 1 s timeout |
+| Key action while holding | — | Remain held |
+| Release after use | — | Empty |
+| Key action or timeout after a tap | — | Empty |
+| Lock (`LT0`) on FUNC, NUM, NAV or SYM | Effective layer, or Base if already my mode | Empty |
+| Tap `M7` | MNUM, or Base if already in MNUM mode | Empty |
+| Escape (`LU1`) | Base | Empty |
+
+A dash indicates no change. The held excursion also remembers whether it's been used; only the unused release leaves a tapped one-shot behind. Releases from an excursion that's already been replaced are ignored. Escape also cancels Caps Word.
+
+For example, I could start in Base, tap <kbd>NUM</kbd> and lock it, then tap <kbd>NAV</kbd>. The registers would look like this:
+
+| Action | Mode | Excursion | Effective layer afterwards |
+| --- | --- | --- | --- |
+| Start | Base | Empty | Base |
+| Tap <kbd>NUM</kbd> | Base | `(NUM, tap)` | NUM |
+| Lock (`LT0`) | NUM | Empty | NUM |
+| Tap <kbd>NAV</kbd> | NUM | `(NAV, tap)` | NAV |
+| Press <kbd>Down</kbd> | NUM | Empty | NUM |
+| Escape (`LU1`) | Base | Empty | Base |
 
 ### What if I change my mind?
 
