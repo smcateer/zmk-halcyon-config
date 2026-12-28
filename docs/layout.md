@@ -54,16 +54,35 @@ Occasionally I want to change where I come back to. If I’m entering a column o
 
 ```mermaid
 stateDiagram-v2
-    state "My mode (usually Base)" as Mode
-    state "One-shot excursion" as Once
-    state "Held excursion" as Held
-    Mode --> Once : Tap NAV
-    Once --> Mode : Use an arrow or time out
-    Mode --> Held : Hold NAV
-    Held --> Mode : Release NAV
-    Once --> Held : Hold another layer key
-    Held --> Once : Tap another layer key
+    direction TB
+    [*] --> Base
+    state "Base (mode)" as Base
+    state "NUM one-shot hold (mode Base)" as BaseNumHold
+    state "NUM one-shot tap (mode Base)" as BaseNumTap
+    state "NUM (mode)" as Num
+    state "NAV one-shot hold (mode NUM)" as NumNavHold
+    state "NAV one-shot tap (mode NUM)" as NumNavTap
+    state "NAV (mode)" as Nav
+
+    Base --> BaseNumHold : Press NUM
+    BaseNumHold --> BaseNumTap : Release unused (tap)
+    BaseNumHold --> Base : Release after use
+    BaseNumTap --> Base : Action or 1 s timeout
+    BaseNumHold --> Num : Lock (LT0)
+    BaseNumTap --> Num : Lock (LT0)
+
+    Num --> NumNavHold : Press NAV
+    NumNavHold --> NumNavTap : Release unused (tap)
+    NumNavHold --> Num : Release after use
+    NumNavTap --> Num : Action or 1 s timeout
+    NumNavHold --> Nav : Lock (LT0)
+    NumNavTap --> Nav : Lock (LT0)
+
+    Num --> Base : Escape (LU1) or unlock (LT0)
+    Nav --> Base : Escape (LU1) or unlock (LT0)
 ```
+
+I've shown Base, NUM and NAV as example modes. While held I can use as many keys as I like. An unused release leaves the excursion active for one more action (or one second). Lock works during either kind of excursion. Escape (`LU1`) works from **any** state, including in the middle of an excursion. Selecting another excursion replaces the current one without changing the mode.
 
 | Gesture | Result |
 | --- | --- |
