@@ -1,106 +1,162 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 674" width="940" height="674" role="img" aria-labelledby="title desc">
-  <title id="title">Mode and excursion register transitions</title>
-  <desc id="desc">Example states showing Base, NUM and NAV modes. Each box shows the mode (M) and excursion (E); an asterisk denotes a held excursion. Pressing a layer key starts a held excursion, releasing unused changes it to a tapped excursion, and action or timeout clears a tapped excursion. Lock moves the effective layer to the mode register; reset returns to Base from any state. The bottom right shows one excursion replacing another without changing the mode.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1108 666" width="1108" height="666" role="img" aria-labelledby="title desc">
+  <title id="title">Mode and excursion register paths</title>
+  <desc id="desc">Six representative paths through the mode and excursion registers: tapped one-shot and consumption or timeout; held excursion and repeated actions; replacing an excursion including ignoring the old release; locking a layer; unlocking a locked mode; resetting to Base from any state. Blue states have a tapped excursion and red states have a held excursion.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 0 L8 4 L0 8 Z" fill="#a1a8af"/>
     </marker>
-    <marker id="return-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L8 4 L0 8 Z" fill="#d1d6db"/>
-    </marker>
     <style>
-      text {font-family: SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace; fill:#d1d6db;}
-      .state {stroke:#60666c; stroke-width:1; rx:6;}
+      text {font-family:SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace; fill:#d1d6db;}
+      .state {stroke:#60666c; stroke-width:1;}
       .mode {fill:#3f4750;} .held {fill:#854747;} .tap {fill:#1f3d7a;}
-      .register {font-size:18px; text-anchor:start; font-weight:500;}
-      .edge {fill:none; stroke:#a1a8af; stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round;}
-      .reset {stroke:#d1d6db; stroke-dasharray:5 4;}
-      .label {font-size:14px; text-anchor:middle;}
-      .muted {fill:#a1a8af;}
-      .inset {fill:none; stroke:#60666c; stroke-width:1; stroke-dasharray:4 4;}
+      .register {font-size:18px; font-weight:500;}
+      .edge {fill:none; stroke:#a1a8af; stroke-width:1.6; stroke-linecap:round; marker-end:url(#arrow);}
+      .event {font-size:14px; text-anchor:middle;}
+      .row {font-size:16px; font-weight:600;}
+      .legend {font-size:14px;}
+      .muted {fill:#a1a8af; font-size:13px;}
+      .rule {stroke:#3f4750; stroke-width:1;}
     </style>
   </defs>
-  <rect width="940" height="674" fill="#0e1117"/>
+  <rect width="1108" height="666" fill="#0e1117"/>
 
-  <path class="edge reset" d="M 28 643 V 148 H 110" marker-end="url(#return-arrow)"/>
-  <path class="edge reset" d="M 136 404 V 420 H 28"/>
-  <path class="edge reset" d="M 136 627 V 643 H 28"/>
-  <circle cx="28" cy="420" r="2.5" fill="#d1d6db"/>
-  <circle cx="28" cy="643" r="2.5" fill="#d1d6db"/>
-  <text class="label " x="17" y="398" text-anchor="middle" transform="rotate(-90 17 398)">Reset LU1 / unlock LT0</text>
-  <path class="edge" d="M 276 148 H 414" marker-end="url(#arrow)"/>
-  <text class="label " x="345" y="137" text-anchor="middle" >Press NUM</text>
-  <path class="edge" d="M 580 148 H 718" marker-end="url(#arrow)"/>
-  <text class="label " x="649" y="137" text-anchor="middle" >Release unused</text>
-  <path class="edge" d="M 465 115 V 71 H 225 V 115" marker-end="url(#arrow)"/>
-  <text class="label " x="345" y="63" text-anchor="middle" >Release after use</text>
-  <path class="edge" d="M 801 115 V 29 H 148 V 115" marker-end="url(#arrow)"/>
-  <text class="label " x="475" y="21" text-anchor="middle" >Action / 1 s timeout</text>
-  <path class="edge" d="M 497 181 V 210"/>
-  <path class="edge" d="M 801 181 V 210 H 74 V 371 H 110" marker-end="url(#arrow)"/>
-  <circle cx="497" cy="210" r="2.5" fill="#a1a8af"/>
-  <text class="label " x="649" y="202" text-anchor="middle" >Lock LT0</text>
-  <path class="edge" d="M 439 181 V 196 H 392 V 166 H 414" marker-end="url(#arrow)"/>
-  <text class="label " x="343" y="187" text-anchor="middle" >Key action</text>
-  <path class="edge" d="M 276 371 H 414" marker-end="url(#arrow)"/>
-  <text class="label " x="345" y="360" text-anchor="middle" >Press NAV</text>
-  <path class="edge" d="M 580 371 H 718" marker-end="url(#arrow)"/>
-  <text class="label " x="649" y="360" text-anchor="middle" >Release unused</text>
-  <path class="edge" d="M 465 338 V 294 H 225 V 338" marker-end="url(#arrow)"/>
-  <text class="label " x="345" y="286" text-anchor="middle" >Release after use</text>
-  <path class="edge" d="M 801 338 V 252 H 148 V 338" marker-end="url(#arrow)"/>
-  <text class="label " x="475" y="244" text-anchor="middle" >Action / 1 s timeout</text>
-  <path class="edge" d="M 497 404 V 433"/>
-  <path class="edge" d="M 801 404 V 433 H 74 V 594 H 110" marker-end="url(#arrow)"/>
-  <circle cx="497" cy="433" r="2.5" fill="#a1a8af"/>
-  <text class="label " x="649" y="425" text-anchor="middle" >Lock LT0</text>
-  <rect class="inset" x="386" y="525" width="526" height="122" rx="6"/>
-  <text class="label muted" x="649" y="546" text-anchor="middle" >Replacing an excursion</text>
-  <path class="edge" d="M 580 594 H 718" marker-end="url(#arrow)"/>
-  <text class="label " x="649" y="583" text-anchor="middle" >Press NAV</text>
   <g>
-    <rect class="state mode" x="110" y="115" width="166" height="66" rx="6"/>
-    <text class="register" x="130" y="142">M: BASE</text>
-    <text class="register" x="130" y="164">E: NONE</text>
+    <rect class="state mode" x="112" y="14" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="39">M: X</text>
+    <text class="register" x="128" y="61">E: Y</text>
+  </g>
+  <text class="legend" x="267" y="33" text-anchor="start">M = persistent mode</text>
+  <text class="legend" x="267" y="55" text-anchor="start">E = temporary excursion</text>
+  <text class="legend" x="535" y="33" text-anchor="start">X = any mode</text>
+  <text class="legend" x="535" y="55" text-anchor="start">Y = any excursion or NONE</text>
+  <rect class="state mode" x="819" y="15" width="22" height="16" rx="3"/>
+  <text class="legend" x="851" y="27" text-anchor="start">None / unspecified</text>
+  <rect class="state tap" x="819" y="37" width="22" height="16" rx="3"/>
+  <text class="legend" x="851" y="49" text-anchor="start">Tapped</text>
+  <rect class="state held" x="819" y="59" width="22" height="16" rx="3"/>
+  <text class="legend" x="851" y="71" text-anchor="start">Held</text>
+  <path class="rule" d="M 16 87 H 1092"/>
+  <text class="row" x="16" y="142" text-anchor="start">Tap</text>
+  <path class="edge" d="M 248 136 H 390"/>
+  <text class="event" x="319.0" y="111.0" text-anchor="middle">Press &amp; release</text>
+  <text class="event" x="319.0" y="127.0" text-anchor="middle">NUM</text>
+  <path class="edge" d="M 526 136 H 668"/>
+  <text class="event" x="597.0" y="111.0" text-anchor="middle">Type 5 or</text>
+  <text class="event" x="597.0" y="127.0" text-anchor="middle">1 s timeout</text>
+  <g>
+    <rect class="state mode" x="112" y="105" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="130">M: X</text>
+    <text class="register" x="128" y="152">E: Y</text>
   </g>
   <g>
-    <rect class="state held" x="414" y="115" width="166" height="66" rx="6"/>
-    <text class="register" x="434" y="142">M: BASE</text>
-    <text class="register" x="434" y="164">E: NUM*</text>
+    <rect class="state tap" x="390" y="105" width="136" height="62" rx="6"/>
+    <text class="register" x="406" y="130">M: X</text>
+    <text class="register" x="406" y="152">E: NUM</text>
   </g>
   <g>
-    <rect class="state tap" x="718" y="115" width="166" height="66" rx="6"/>
-    <text class="register" x="738" y="142">M: BASE</text>
-    <text class="register" x="738" y="164">E: NUM</text>
+    <rect class="state mode" x="668" y="105" width="136" height="62" rx="6"/>
+    <text class="register" x="684" y="130">M: X</text>
+    <text class="register" x="684" y="152">E: NONE</text>
+  </g>
+  <text class="row" x="16" y="236" text-anchor="start">Hold</text>
+  <path class="edge" d="M 248 230 H 390"/>
+  <text class="event" x="319.0" y="221.0" text-anchor="middle">Press NAV</text>
+  <path class="edge" d="M 526 230 H 668"/>
+  <text class="event" x="597.0" y="221.0" text-anchor="middle">Use arrow keys</text>
+  <path class="edge" d="M 804 230 H 946"/>
+  <text class="event" x="875.0" y="221.0" text-anchor="middle">Release NAV</text>
+  <g>
+    <rect class="state mode" x="112" y="199" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="224">M: X</text>
+    <text class="register" x="128" y="246">E: Y</text>
   </g>
   <g>
-    <rect class="state mode" x="110" y="338" width="166" height="66" rx="6"/>
-    <text class="register" x="130" y="365">M: NUM</text>
-    <text class="register" x="130" y="387">E: NONE</text>
+    <rect class="state held" x="390" y="199" width="136" height="62" rx="6"/>
+    <text class="register" x="406" y="224">M: X</text>
+    <text class="register" x="406" y="246">E: NAV</text>
   </g>
   <g>
-    <rect class="state held" x="414" y="338" width="166" height="66" rx="6"/>
-    <text class="register" x="434" y="365">M: NUM</text>
-    <text class="register" x="434" y="387">E: NAV*</text>
+    <rect class="state held" x="668" y="199" width="136" height="62" rx="6"/>
+    <text class="register" x="684" y="224">M: X</text>
+    <text class="register" x="684" y="246">E: NAV</text>
   </g>
   <g>
-    <rect class="state tap" x="718" y="338" width="166" height="66" rx="6"/>
-    <text class="register" x="738" y="365">M: NUM</text>
-    <text class="register" x="738" y="387">E: NAV</text>
+    <rect class="state mode" x="946" y="199" width="136" height="62" rx="6"/>
+    <text class="register" x="962" y="224">M: X</text>
+    <text class="register" x="962" y="246">E: NONE</text>
+  </g>
+  <text class="row" x="16" y="330" text-anchor="start">Replace</text>
+  <path class="edge" d="M 248 324 H 390"/>
+  <text class="event" x="319.0" y="315.0" text-anchor="middle">Tap NAV</text>
+  <path class="edge" d="M 526 324 H 668"/>
+  <text class="event" x="597.0" y="315.0" text-anchor="middle">Use arrow key</text>
+  <path class="edge" d="M 804 324 H 946"/>
+  <text class="event" x="875.0" y="315.0" text-anchor="middle">Release NUM</text>
+  <g>
+    <rect class="state held" x="112" y="293" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="318">M: X</text>
+    <text class="register" x="128" y="340">E: NUM</text>
   </g>
   <g>
-    <rect class="state mode" x="110" y="561" width="166" height="66" rx="6"/>
-    <text class="register" x="130" y="588">M: NAV</text>
-    <text class="register" x="130" y="610">E: NONE</text>
+    <rect class="state tap" x="390" y="293" width="136" height="62" rx="6"/>
+    <text class="register" x="406" y="318">M: X</text>
+    <text class="register" x="406" y="340">E: NAV</text>
   </g>
   <g>
-    <rect class="state tap" x="414" y="561" width="166" height="66" rx="6"/>
-    <text class="register" x="434" y="588">M: BASE</text>
-    <text class="register" x="434" y="610">E: NUM</text>
+    <rect class="state mode" x="668" y="293" width="136" height="62" rx="6"/>
+    <text class="register" x="684" y="318">M: X</text>
+    <text class="register" x="684" y="340">E: NONE</text>
   </g>
   <g>
-    <rect class="state held" x="718" y="561" width="166" height="66" rx="6"/>
-    <text class="register" x="738" y="588">M: BASE</text>
-    <text class="register" x="738" y="610">E: NAV*</text>
+    <rect class="state mode" x="946" y="293" width="136" height="62" rx="6"/>
+    <text class="register" x="962" y="318">M: X</text>
+    <text class="register" x="962" y="340">E: NONE</text>
+  </g>
+  <text class="row" x="16" y="413" text-anchor="start">Lock</text>
+  <text class="muted" x="16" y="431" text-anchor="start">X ≠ NAV</text>
+  <path class="edge" d="M 248 418 H 390"/>
+  <text class="event" x="319.0" y="409.0" text-anchor="middle">Press NAV</text>
+  <path class="edge" d="M 526 418 H 668"/>
+  <text class="event" x="597.0" y="409.0" text-anchor="middle">LOCK (LT0)</text>
+  <g>
+    <rect class="state mode" x="112" y="387" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="412">M: X</text>
+    <text class="register" x="128" y="434">E: Y</text>
+  </g>
+  <g>
+    <rect class="state held" x="390" y="387" width="136" height="62" rx="6"/>
+    <text class="register" x="406" y="412">M: X</text>
+    <text class="register" x="406" y="434">E: NAV</text>
+  </g>
+  <g>
+    <rect class="state mode" x="668" y="387" width="136" height="62" rx="6"/>
+    <text class="register" x="684" y="412">M: NAV</text>
+    <text class="register" x="684" y="434">E: NONE</text>
+  </g>
+  <text class="row" x="16" y="518" text-anchor="start">Unlock</text>
+  <path class="edge" d="M 248 512 H 390"/>
+  <text class="event" x="319.0" y="503.0" text-anchor="middle">LOCK (LT0)</text>
+  <g>
+    <rect class="state mode" x="112" y="481" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="506">M: NAV</text>
+    <text class="register" x="128" y="528">E: NONE</text>
+  </g>
+  <g>
+    <rect class="state mode" x="390" y="481" width="136" height="62" rx="6"/>
+    <text class="register" x="406" y="506">M: BASE</text>
+    <text class="register" x="406" y="528">E: NONE</text>
+  </g>
+  <text class="row" x="16" y="612" text-anchor="start">Reset</text>
+  <path class="edge" d="M 248 606 H 390"/>
+  <text class="event" x="319.0" y="597.0" text-anchor="middle">RESET (LU1)</text>
+  <g>
+    <rect class="state mode" x="112" y="575" width="136" height="62" rx="6"/>
+    <text class="register" x="128" y="600">M: X</text>
+    <text class="register" x="128" y="622">E: Y</text>
+  </g>
+  <g>
+    <rect class="state mode" x="390" y="575" width="136" height="62" rx="6"/>
+    <text class="register" x="406" y="600">M: BASE</text>
+    <text class="register" x="406" y="622">E: NONE</text>
   </g>
 </svg>

@@ -54,11 +54,11 @@ Occasionally I want to change where I come back to. If I’m entering a column o
 
 I think of this as two registers: the **mode register** remembers where I'm coming back to and the **excursion register** holds the temporary layer and whether I've tapped or am holding its key.
 
-Here are some example states and the events that move me between them. The boxes show the two register values after each event; `M` is the mode and `E` is the excursion.
+These paths show the register values after each event. `X` and `Y` are arbitrary starting values for the mode and excursion.
 
 ![Mode and excursion register transitions](images/mode-transitions.svg)
 
-An asterisk on `E` (e.g. `E: NUM*`) indicates a held excursion. These are representative transitions, and reset (`LU1`) works from every state.
+Blue indicates a tapped excursion and red a held excursion. Lock works in either case, and reset (`LU1`) works from every state.
 
 An excursion takes precedence over the mode, and clearing it reveals the mode again. There is no stack of layers to unwind.
 
