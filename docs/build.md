@@ -16,7 +16,7 @@ Put the target device into its UF2 bootloader by double-tapping the reset button
 
 ## Combined input layout upgrade
 
-The unified layout has 68 positions. The first 60 matrix entries are unchanged, including the ten Halcyon module inputs. M0–M7 now occupy positions 60–67. The full layout is selected by default; the original keys-only Studio layout remains selectable and uses an explicit position map.
+The unified layout has 68 positions. The first 60 matrix entries are unchanged, including the ten Halcyon module inputs. `M0`–`M7` now occupy positions 60–67. The full layout is selected by default; the original keys-only Studio layout remains selectable and uses an explicit position map.
 
 For the first upgrade from the old 60-position firmware, save a working set of all three UF2s and flash both halves, then the dongle, from the same build. Do not use a settings-reset image. Bluetooth bonds and ProtoArc Hub assignments are unchanged.
 
@@ -24,30 +24,30 @@ The dongle moves any saved ZMK Studio bindings at the old mouse positions (51–
 
 ## Pairing the trackball
 
-If you're already paired, skip to [checking the build](#checking-the-build). **FUNC then LB2 deletes the existing EM06 bond.**
+If you're already paired, skip to [checking the build](#checking-the-build). **<kbd>FUNC</kbd> then `LB2` deletes the existing EM06 bond.**
 
 Read the [pairing limitations](plumbing.md#the-bluetooth-rabbit-hole) first. Pair in a trusted environment. Keep a copy of the [pre-EM06 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/releases/download/pre-em06/firmware.zip) handy.
 
 1. Wake both halves and check ordinary typing.
 2. Set the [ProtoArc Hub assignments](plumbing.md#button-assignments). Choose a spare Bluetooth channel on the EM06 so the computer’s existing pairing stays available.
-3. Put the EM06 in pairing mode on that channel. It must advertise as `ProtoArc EM06`. Tap FUNC (LL1), then LB2.
+3. Put the EM06 in pairing mode on that channel. It must advertise as `ProtoArc EM06`. Tap <kbd>FUNC</kbd> (`LL1`), then `LB2`.
 
 | Function key | Action |
 |---|---|
-| LT1 (01) | Build and battery status |
-| LT2 (02) | EM06 status |
-| LB1 (25) | Unpair EM06 |
-| LB2 (26) | Fresh EM06 pairing |
+| `LT1` (01) | Build and battery status |
+| `LT2` (02) | EM06 status |
+| `LB1` (25) | Unpair EM06 |
+| `LB2` (26) | Fresh EM06 pairing |
 
-For an ordinary reconnect, wake both halves and give the bonded trackball time to reconnect automatically. Check LT2 before deciding to pair again.
+For an ordinary reconnect, wake both halves and give the bonded trackball time to reconnect automatically. Check `LT2` before deciding to pair again.
 
 ## Checking the build
 
-* In a blank editor with modifiers released, tap FUNC then LT1. Check the dongle commit and both half batteries.
-* Tap FUNC then LT2. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).
-* Check ordinary clicks, M1 and M2 separately and together, M3 scrolling and M5 click versus zoom.
-* From Base tap M7, type a number with the left hand, tap NAV then Down and enter another number. Tap M7 to get back to Base.
-* Try typing B, then holding it and turning the left encoder. Check that Alt comes back up when you let go.
+* In a blank editor with modifiers released, tap <kbd>FUNC</kbd> then `LT1`. Check the dongle commit and both half batteries.
+* Tap <kbd>FUNC</kbd> then `LT2`. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).
+* Check ordinary clicks, `M1` and `M2` separately and together, `M3` scrolling and `M5` click versus zoom.
+* From Base tap `M7`, type a number with the left hand, tap <kbd>NAV</kbd> then <kbd>Down</kbd> and enter another number. Tap `M7` to get back to Base.
+* Try typing <kbd>B</kbd>, then holding it and turning the left encoder. Check that <kbd>Alt</kbd> comes back up when you let go.
 
 ## Rollback
 

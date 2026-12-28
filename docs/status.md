@@ -7,7 +7,7 @@ As it happens, the keyboard has a perfectly good way of communicating with the c
 These two printouts are the only way I have of looking at the live state of the devices in normal use. They've been extraordinarily useful for testing and troubleshooting, particularly when trying to get the EM06 to talk to the dongle.
 
 1. Put the cursor somewhere you don't mind having a small essay typed (I suggest a blank text editor).
-2. Release any modifiers. Tap FUNC (LL1) then LT1 for the build and batteries, or FUNC then LT2 for the trackball.
+2. Release any modifiers. Tap <kbd>FUNC</kbd> (`LL1`) then `LT1` for the build and batteries, or <kbd>FUNC</kbd> then `LT2` for the trackball.
 3. If you've seen enough, start typing. A keypress interrupts either report. A button press the dongle sees will do the same. Moving the ball won't.
 
 ## What did I just flash?
@@ -31,7 +31,7 @@ The branch name is the one it was built on. Merging it into main doesn't retrosp
 
 ## What's the trackball doing?
 
-Here's FUNC then LT2 from the same build.
+Here's <kbd>FUNC</kbd> then `LT2` from the same build.
 
 ```text
 EM06 STATUS
@@ -63,7 +63,7 @@ I generally read the first couple of lines, skip down to `RX` and see whether th
 | Do we understand the reports? | `HID`, `Map`, `Diff`, `Valid`, `PnP` and `Known map`. See the two examples below. |
 | Is anything coming in? | `Sub queued` counts subscription requests. `Sub OK` counts confirmations. I want three. `RX` counts reports, broken down by type. `Len` is the last report length. |
 | How fine are the scroll steps? | `Res` is vertical/horizontal resolution. `1/1` is conventional scrolling and `16/16` gives me sixteenths in both directions. |
-| How old is the battery reading? | `BAS`, `Source` and `Age`. Pressing LT2 doesn't make the mouse take another reading. |
+| How old is the battery reading? | `BAS`, `Source` and `Age`. Pressing `LT2` doesn't make the mouse take another reading. |
 
 ## What does broken look like?
 
@@ -105,17 +105,17 @@ An error or disconnect code can hang around after recovery. Both examples have `
 
 I started with [two battery bars](https://github.com/smcateer/zmk-halcyon-config/commit/e641a3cebdf5042b514080fc59d8912f44c8c3c2), then [added build details](https://github.com/smcateer/zmk-halcyon-config/commit/d1f4f3fa60dde450f3ed8a456a69454898f94abd). Trying to work out how far the trackball got through pairing led to [a second report](https://github.com/smcateer/zmk-halcyon-config/commit/65a2798c81055ca9f1982a94c830bd6aad9f644d). The [status refactor](https://github.com/smcateer/zmk-halcyon-config/commit/151bc1b3e564e316117bfe39fe7b844b10088097) separated taking a snapshot, formatting it and typing it.
 
-The [two templates](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. LT2 shows the source and age of the last confirmed EM06 battery sample. Neither status key requests a fresh Bluetooth reading.
+The [two templates](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. `LT2` shows the source and age of the last confirmed EM06 battery sample. Neither status key requests a fresh Bluetooth reading.
 
-The formatter takes a snapshot and fills in the blanks. The typing code then has the fairly tedious job of turning that text into key presses and releases, including putting Shift down and getting it back up. This also means the character I get depends on the keyboard layout on the computer.
+The formatter takes a snapshot and fills in the blanks. The typing code then has the fairly tedious job of turning that text into key presses and releases, including putting <kbd>Shift</kbd> down and getting it back up. This also means the character I get depends on the keyboard layout on the computer.
 
 ## A few things I've tried
 
-On `9159ebf` I repeatedly pressed FUNC then LT1, switched between the two reports mid-print and interrupted with ordinary typing. Each new report started immediately. The text already typed stayed in the editor. A one-shot H interrupted the report and moving the mouse didn’t.
+On `9159ebf` I repeatedly pressed <kbd>FUNC</kbd> then `LT1`, switched between the two reports mid-print and interrupted with ordinary typing. Each new report started immediately. The text already typed stayed in the editor. A one-shot <kbd>H</kbd> interrupted the report and moving the mouse didn’t.
 
-Spamming FUNC+LT1 produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
+Spamming <kbd>FUNC</kbd>+`LT1` produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
 
-Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify both reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck Shift. Repeat with a mouse click. Reconnect the EM06 and compare LT2 source and age before and after the 15-minute refresh.
+Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify both reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the 15-minute refresh.
 
 I’d particularly like to see the age drop after the scheduled refresh without a reconnect. The 21-second and 424-second samples show the age increasing. Neither demonstrates a 15-minute refresh.
 

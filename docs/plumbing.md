@@ -31,30 +31,30 @@ I'm largely not across the details of how all this hangs together. I've got a ra
 
 ## Follow a keypress
 
-* I press V. The left half tells the dongle I've pressed LT1. Assuming I'm on Base, the dongle looks this up in the keymap and sends the computer a V. On FUNC the very same press starts typing a [status report](status.md).
-* I press B. Now it has to hang on a bit. If I turn the left encoder, the first click gets Alt down before sending Tab. Letting go of B releases Alt. A quick tap without turning gets me a B.
-* I press M1 and M2 together. As far as the keymap is concerned I've hit positions 61 and 62 within the combo timeout. The result is Print Screen. The interesting bit is how it came to be aware of positions 61 and 62 in the first place.
+* I press <kbd>V</kbd>. The left half tells the dongle I've pressed `LT1`. Assuming I'm on Base, the dongle looks this up in the keymap and sends the computer a <kbd>V</kbd>. On FUNC the very same press starts typing a [status report](status.md).
+* I press <kbd>B</kbd>. Now it has to hang on a bit. If I turn the left encoder, the first click gets <kbd>Alt</kbd> down before sending <kbd>Tab</kbd>. Letting go of <kbd>B</kbd> releases <kbd>Alt</kbd>. A quick tap without turning gets me a <kbd>B</kbd>.
+* I press `M1` and `M2` together. As far as the keymap is concerned I've hit positions 61 and 62 within the combo timeout. The result is <kbd>Print Screen</kbd>. The interesting bit is how it came to be aware of positions 61 and 62 in the first place.
 
 ## Button assignments
 
-I've added eight dedicated positions for M0–M7 after the 60 Halcyon positions. Count clockwise from the top left for M0–M6. M7 is the side button. The eight unused Halcyon module inputs (LD1–LD4 and RD1–RD4) are now free.
+I've added eight dedicated positions for `M0`–`M7` after the 60 Halcyon positions. Count clockwise from the top left for `M0`–`M6`. `M7` is the side button. The eight unused Halcyon module inputs (`LD1`–`LD4` and `RD1`–`RD4`) are now free.
 
 Configure these required button assignments in **ProtoArc Hub** before pairing the trackball with the dongle. The ZMK decoder depends on these HID signals.
 
 | Physical | EM06 Hub assignment | Position | Current Base action |
 |---|---|---|---|
-| M0 top left outer | DPI cycle | 60 | Onboard DPI |
-| M1 top left inner | Forward | 61 | `&em06_copy` (Ctrl+C) |
-| M2 top right inner | Backward | 62 | `&em06_paste` (Ctrl+V) |
-| M3 top right outer | Drag scroll | 63 | Onboard drag-scroll mode |
-| M4 bottom right | Right click | 64 | Right click |
-| M5 bottom centre | Wheel click | 65 | Middle tap / host-side zoom gesture |
-| M6 bottom left | Left click | 66 | Left click |
-| M7 side | Ctrl | 67 | Toggle mirrored numbers |
+| `M0` top left outer | DPI cycle | 60 | Onboard DPI |
+| `M1` top left inner | Forward | 61 | `&em06_copy` (<kbd>Ctrl</kbd>+<kbd>C</kbd>) |
+| `M2` top right inner | Backward | 62 | `&em06_paste` (<kbd>Ctrl</kbd>+<kbd>V</kbd>) |
+| `M3` top right outer | Drag scroll | 63 | Onboard drag-scroll mode |
+| `M4` bottom right | Right click | 64 | Right click |
+| `M5` bottom centre | Wheel click | 65 | Middle tap / host-side zoom gesture |
+| `M6` bottom left | Left click | 66 | Left click |
+| `M7` side | <kbd>Ctrl</kbd> | 67 | Toggle mirrored numbers |
 
-So, somewhat perversely, if you want the side button to put numbers under your left hand, assign it Ctrl in ProtoArc Hub. That gives the dongle a signal it can recognise and translate into a press of M7. The [keymap](../config/halcyon_kyria.keymap) gets to decide what M7 actually does.
+So, somewhat perversely, if you want the side button to put numbers under your left hand, assign it <kbd>Ctrl</kbd> in ProtoArc Hub. That gives the dongle a signal it can recognise and translate into a press of `M7`. The [keymap](../config/halcyon_kyria.keymap) gets to decide what `M7` actually does.
 
-M0 and M3 are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
+`M0` and `M3` are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
 
 [Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#rolling-things)
 
@@ -91,7 +91,7 @@ I tried delaying discovery and [following the order of operations in a Linux cap
 <details>
 <summary>Exactly what has to match before the dongle accepts input?</summary>
 
-Only the captured EM06 report profile is supported. Report-protocol payload lengths distinguish mouse (7 bytes), keyboard (8 bytes) and consumer (2 bytes), without report ID prefixes. Boot reports and consumer controls are ignored. The keyboard report supplies the side-button Ctrl signal. This is not a generic HID decoder.
+Only the captured EM06 report profile is supported. Report-protocol payload lengths distinguish mouse (7 bytes), keyboard (8 bytes) and consumer (2 bytes), without report ID prefixes. Boot reports and consumer controls are ignored. The keyboard report supplies the side-button <kbd>Ctrl</kbd> signal. This is not a generic HID decoder.
 
 HID initialization waits for encryption and bonding, requests MTU 247, validates PnP ID, HID information, report references and lengths, confirms three CCC subscriptions and attempts to read the live report map. The live map has to match the embedded 166 bytes exactly. The captured-profile fallback is allowed only after four ATT 0x05 failures with zero bytes, the exact PnP/HID information match and successful preflight, subscriptions and bonded encryption. Partial or different descriptors are rejected. PnP/report checks are compatibility checks, not cryptographic authentication.
 
@@ -114,7 +114,7 @@ The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) correc
 
 </details>
 
-Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While M5 is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a Ctrl+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). Ctrl comes straight back up after each step. There's still a brief opportunity for a simultaneous keystroke to coincide with it.
+Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While `M5` is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a <kbd>Ctrl</kbd>+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). <kbd>Ctrl</kbd> comes straight back up after each step. There's still a brief opportunity for a simultaneous keystroke to coincide with it.
 
 ## Power and sleep
 
@@ -137,13 +137,13 @@ Flash both halves with the same configuration. Keep using just the left for long
 
 ## Battery monitoring
 
-ZMK already keeps track of the battery levels reported by the two halves. LT1 is on the left, so the firmware uses the source of that keypress to identify which of the two readings belongs to the left half. A zero from this interface means there's no reading available. I wouldn't extrapolate from a couple of percentages to a date for changing the coin cells. The discharge curve isn't that obliging.
+ZMK already keeps track of the battery levels reported by the two halves. `LT1` is on the left, so the firmware uses the source of that keypress to identify which of the two readings belongs to the left half. A zero from this interface means there's no reading available. I wouldn't extrapolate from a couple of percentages to a date for changing the coin cells. The discharge curve isn't that obliging.
 
 The EM06 is a different proposition. For a while I was getting the occasional 0% from a trackball which, a few moments later, was quite confident it was 90% charged.
 
 The Battery Service (0x180f) and Battery Level characteristic (0x2a19) are optional. The host attempts discovery and a handle read, then Read By UUID if necessary. It subscribes when the characteristic is discovered and supports notifications. The test device returned 30% via UUID read without a discovered handle. The dongle rereads the battery 15 minutes after a confirmed sample, using the handle when available and falling back to a UUID read. A fresh notification also updates the cache. Disconnecting cancels scheduled reads and clears the cache.
 
-After a zero or failed read, the dongle retries after 5 seconds and again 30 seconds later. During confirmation LT1 keeps the previous value, or shows `--%` if none exists. Three zero samples confirm an empty battery. Repeated notifications alone cannot confirm zero. If the attempts end without a confirmed sample, the reading becomes unavailable until the next refresh. LT2 shows the source and age in seconds of the last confirmed sample, or `none` and `--` when unavailable. Battery errors do not prevent HID readiness or delete bonds.
+After a zero or failed read, the dongle retries after 5 seconds and again 30 seconds later. During confirmation `LT1` keeps the previous value, or shows `--%` if none exists. Three zero samples confirm an empty battery. Repeated notifications alone cannot confirm zero. If the attempts end without a confirmed sample, the reading becomes unavailable until the next refresh. `LT2` shows the source and age in seconds of the last confirmed sample, or `none` and `--` when unavailable. Battery errors do not prevent HID readiness or delete bonds.
 
 [How to read the battery diagnostics](status.md#flat-or-missing-battery-readings)
 
@@ -151,11 +151,11 @@ After a zero or failed read, the dongle retries after 5 seconds and again 30 sec
 
 | Example | Where to look |
 | --- | --- |
-| Tap NAV and then NUM | [Mode transitions](../src/kyria_modes.c) decide which excursion survives. The [ZMK behaviour](../src/behavior_kyria_mode.c) applies the result and runs the timer. |
-| Hold LT5 and turn the dial | [Press and release](../src/behavior_kyria_encoder_mode.c) and [rotation](../src/behavior_kyria_encoder_action.c) share [gesture state](../src/kyria_encoder_state.h). |
-| Press M1 and M2 together | The EM06 input code supplies two positions. The keymap’s combo turns them into Print Screen. |
-| Hold M5 and roll the ball | Movement becomes discrete [zoom steps](../src/behavior_kyria_zoom.c). NUM uses the same code. |
-| Tap FUNC then LT2 | [Status keys](../src/behavior_kyria_status.c) select a [report](../src/kyria_status.c). The [typing engine](../src/kyria_text.c) handles timing and cancellation. |
+| Tap <kbd>NAV</kbd> and then <kbd>NUM</kbd> | [Mode transitions](../src/kyria_modes.c) decide which excursion survives. The [ZMK behaviour](../src/behavior_kyria_mode.c) applies the result and runs the timer. |
+| Hold `LT5` and turn the dial | [Press and release](../src/behavior_kyria_encoder_mode.c) and [rotation](../src/behavior_kyria_encoder_action.c) share [gesture state](../src/kyria_encoder_state.h). |
+| Press `M1` and `M2` together | The EM06 input code supplies two positions. The keymap’s combo turns them into <kbd>Print Screen</kbd>. |
+| Hold `M5` and roll the ball | Movement becomes discrete [zoom steps](../src/behavior_kyria_zoom.c). NUM uses the same code. |
+| Tap <kbd>FUNC</kbd> then `LT2` | [Status keys](../src/behavior_kyria_status.c) select a [report](../src/kyria_status.c). The [typing engine](../src/kyria_text.c) handles timing and cancellation. |
 
 The [transition logic](../src/kyria_modes.c) is independent of ZMK. The [behaviour](../src/behavior_kyria_mode.c) handles the timer and layer activation. The tests cover all 96 combinations of a mode and two successive excursions, plus the [actual keymap bindings](../tests/mode_keymap_test.py).
 

@@ -47,7 +47,7 @@ Switches:
 
 Compared to a lot of split ergo keyboards, the Kyria has *a lot* of thumb keys - 7 on each side arranged as 2 upper and 5 lower keys.
 
-My typing [layout](layout.md#typing) ([APTMAK](https://github.com/Apsu/aptmak)) has `E` on a thumb as well as `space` and `backspace`. Additionally, I *hate* chording to access layers through tap-hold dual action keys (especially on typing keys, i.e. `E` and `space`). My preferred method is to have dedicated one-shot layer keys (which also allow holding for typing multiple characters). With 4 layers accessible from the thumbs, that's already 7 keys which is more than most split ergo keyboards. 
+My typing [layout](layout.md#typing) ([APTMAK](https://github.com/Apsu/aptmak)) has <kbd>E</kbd> on a thumb as well as <kbd>Space</kbd> and <kbd>Backspace</kbd>. Additionally, I *hate* chording to access layers through tap-hold dual action keys (especially on typing keys, i.e. <kbd>E</kbd> and <kbd>Space</kbd>). My preferred method is to have dedicated one-shot layer keys (which also allow holding for typing multiple characters). With 4 layers accessible from the thumbs, that's already 7 keys which is more than most split ergo keyboards. 
 
 10 of the thumb keys on the Kyria are easily reachable (adjacent to home), while the other 4 are a stretch and I don't have them assigned to anything that I use in fluid typing.
 
@@ -63,8 +63,8 @@ An example is virtual workspace selection. I use 5 virtual desktops arrayed hori
 
 A few other things just feel *right* with an encoder.
 
-* Alt-Tabbing to an app
-* Ctrl-Tabbing to open tabs
+* Switching to an app with <kbd>Alt</kbd>+<kbd>Tab</kbd>
+* Switching between open tabs with <kbd>Ctrl</kbd>+<kbd>Tab</kbd>
 * Scrolling
 * Moving the caret along text
 
