@@ -16,6 +16,14 @@ For the mode behaviour described in [Layout](layout.md#modes-and-excursions), ch
 
 Put the target device into its UF2 bootloader and copy the matching file to the mounted drive. Let it reboot before testing. With compatible halves already installed, a keymap change only needs the dongle. I learnt the hard way that this doesn’t change when the halves [go to sleep](plumbing.md#power-and-sleep).
 
+## Combined input layout upgrade
+
+The unified layout has 68 positions. The first 60 matrix entries are unchanged, including the ten Halcyon module inputs. M0–M7 now occupy positions 60–67. The full layout is selected by default; the original keys-only Studio layout remains selectable and uses an explicit position map.
+
+For the first upgrade from the old 60-position firmware, save a working set of all three UF2s and flash both halves, then the dongle, from the same build. Do not use a settings-reset image. Bluetooth bonds and ProtoArc Hub assignments are unchanged.
+
+The dongle moves any saved ZMK Studio bindings at the old mouse positions (51–58) to their new positions (60–67) once, before loading ordinary keymap settings. It leaves all unrelated settings alone. If the storage migration fails, the firmware deliberately stops rather than starting with potentially misplaced bindings; boot the previous firmware to recover and inspect the storage. Studio binding migration has mock tests but has not yet been verified on hardware. If you used Studio to override mouse bindings, record those overrides before upgrading or rolling back. Avoid using the old firmware to make new Studio mouse overrides after the migration (the one-time marker remains saved). For rollback across this change use the corresponding three older firmware images, and restore any custom mouse bindings by address.
+
 ## Pairing the trackball
 
 If you're already paired, skip to [checking the build](#checking-the-build). **FUNC then LB2 deletes the existing EM06 bond.**

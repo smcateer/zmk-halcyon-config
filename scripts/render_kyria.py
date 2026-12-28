@@ -1,32 +1,17 @@
 #!/usr/bin/env python3
 """Convert the ZMK Halcyon Kyria keymap into keymap-drawer input.
 
-The Kyria's firmware has 60 positions: 0-49 are physical keys, 50 and 59
-are encoder push buttons, and 51-58 are EM06 virtual/reserved positions.
-The drawing includes all 60 positions plus a decorative trackball (not a key).
-This converter expects one key binding and its numeric // position on each line.
+Geometry and position order come from config/layout.json.
+This converter expects one binding and its physical // address on each line.
 """
 import argparse
 import json
 from pathlib import Path
 import re
 
+from generate_layout import load_layout, positions as address_positions
+
 LAYERS = ("base_layer", "mirror_num_layer", "num_layer", "function_layer", "nav_layer", "sym_layer")
-VISIBLE_POSITIONS = list(range(60))
-# Geometry uses QMK units (top-left coordinates); one unit per ordinary key.
-HALF_GAP = 0.8
-MOUSE_X = 18.5
-EM06_GEOMETRY = {
-    51: (MOUSE_X, 0),       # M0: DPI
-    52: (MOUSE_X + 1, 0),   # M1: Copy
-    53: (MOUSE_X + 2, 0),   # M2: Paste
-    54: (MOUSE_X + 3, 0),   # M3: Drag scroll
-    55: (MOUSE_X + 3, 3),   # M4: Right
-    56: (MOUSE_X + 1.5, 3), # M5: Middle
-    57: (MOUSE_X, 3),       # M6: Left
-    58: (MOUSE_X - 1.25, 1.5), # M7: left-side button
-}
-UNUSED_POSITIONS = {51, 54}  # M0 and M3 are onboard EM06 actions
 # Symbolic modifier labels are for the SVG only; the ZMK keymap is unchanged.
 MODIFIERS = {"LG": "⌘", "LC": "∧", "LS": "⇧", "LA": "⎇",
              "RG": "⌘", "RC": "∧", "RS": "⇧", "RA": "⎇"}
@@ -112,7 +97,9 @@ def binding_label(binding):
     return {"tap": special.get(behavior, binding.replace("&", "", 1))}
 
 
-def read_layer(source, name):
+def read_layer(source, name, layout=None):
+    layout = layout or load_layout()
+    ids = address_positions(layout)
     match = re.search(r"(?ms)^\s*" + re.escape(name) + r"\s*\{(.*?)^\s*\};", source)
     if not match:
         raise ValueError("Missing layer: " + name)
@@ -120,18 +107,14 @@ def read_layer(source, name):
     bindings = re.search(r"\bbindings\s*=\s*<(.+?)>;", body, re.S)
     if not bindings:
         raise ValueError("Missing bindings in " + name)
-    entries = re.findall(r"(?m)^\s*(&[^\n/]*?)\s*//\s*(\d{1,2})\s*$", bindings.group(1))
-    positions = {}
-    for action, number in entries:
-        position = int(number)
-        if position in positions:
-            raise ValueError(f"Duplicate position {position} in {name}")
-        positions[position] = action.strip()
-    if set(positions) != set(range(60)):
-        raise ValueError(f"Expected positions 0-59 in {name}; got {sorted(positions)}")
-    for pos in UNUSED_POSITIONS:
-        if positions[pos] != "&none":
-            raise ValueError(f"Nonempty unused module position {pos} on {name}")
+    entries = re.findall(r"(?m)^\s*(&[^\n/]*?)\s*//\s*([A-Z0-9]+)\s*$", bindings.group(1))
+    expected = list(ids)
+    if [address for _, address in entries] != expected:
+        raise ValueError(f"Wrong binding address order in {name}; expected {expected}")
+    positions = {ids[address]: action.strip() for action, address in entries}
+    for key in layout["positions"]:
+        if key["kind"] == "onboard" and positions[key["position"]] != "&none":
+            raise ValueError(f"Onboard control {key['address']} cannot be remapped on {name}")
     rotary = re.search(r"\bsensor-bindings\s*=\s*(.*?);", body, re.S)
     sensors = re.findall(r"<([^<>]+)>", rotary.group(1)) if rotary else []
     if sensors and len(sensors) != 4:
@@ -159,42 +142,26 @@ def annotate_encoder(key, name, sensor, layer):
     raise ValueError("Unsupported encoder binding: " + sensor)
 
 
-def draw_geometry(physical):
-    geometry = []
-    for pos in VISIBLE_POSITIONS:
-        if pos in EM06_GEOMETRY:
-            x, y = EM06_GEOMETRY[pos]
-        elif pos == 50:
-            x, y = 6.5, 0
-        elif pos == 59:
-            x, y = 8.5 + HALF_GAP, 0
-        else:
-            x, y = physical[pos]["x"], physical[pos]["y"]
-            if pos in range(6, 12) or pos in range(18, 24) or pos in range(32, 40) or pos in range(45, 50):
-                x += HALF_GAP
-        geometry.append({"x": x, "y": y})
-    # Decorative ball centered between the two button rows, not a firmware position.
-    geometry.append({"x": MOUSE_X + 1.2, "y": 1.2, "w": 1.6, "h": 1.6})
-    return geometry
+def draw_geometry(layout):
+    return [{"x": k["draw"][0], "y": k["draw"][1]} for k in layout["positions"]] + [layout["ball"]]
 
 
-def annotate_em06(key, pos, binding):
-    key["tl"] = f"M{pos - 51}"
-    if pos in UNUSED_POSITIONS:
-        key.update(tap={51: "DPI", 54: "Drag scroll"}[pos], type="onboard")
-    elif pos == 56 and binding == "&mkp MB3":
+def annotate_em06(key, physical, binding):
+    if physical["kind"] == "onboard":
+        key.update(tap=physical["onboard_action"], type="onboard")
+    elif physical["address"] == "M5" and binding == "&mkp MB3":
         key["hold"] = "Zoom"
     elif binding == "&mode_toggle MNUM":
         key.update(tap="MNUM", hold="Toggle")
 
 
-def read_combos(source, header):
-    ids = dict(re.findall(r"^#define (KY_\w+) (\d+)$", header, re.M))
+def read_combos(source, layout=None):
+    ids = address_positions(layout or load_layout())
     result = []
     for body in re.findall(r"(?ms)^        \w+ \{\s*key-positions = <(.*?)^        \};", source):
         positions = body.split(">")[0].split()
         action = re.search(r"bindings = <([^>]+)>;", body).group(1)
-        result.append({"p": [VISIBLE_POSITIONS.index(int(ids.get(p, p))) for p in positions],
+        result.append({"p": [ids[p] for p in positions],
                        "k": binding_label(action), "a": "top", "o": 0.30,
                        "w": 90 if action == "&em06_screenshot" else 42, "h": 19, "d": True})
     return result
@@ -202,28 +169,28 @@ def read_combos(source, header):
 
 def run(root, output_dir):
     source = (root / "config/halcyon_kyria.keymap").read_text(encoding="utf-8")
-    keymap_editor_layout = json.loads((root / "config/halcyon_kyria.json").read_text(encoding="utf-8"))
-    physical = keymap_editor_layout["layouts"]["halcyon_transform"]["layout"]
-    # The Keymap Editor JSON contains all 60 firmware positions, including
-    # eight unpopulated module slots. Only the first 50 are ordinary keys.
-    if len(physical) != 60:
-        raise ValueError(f"Expected 60 firmware positions, got {len(physical)}")
-    geometry = draw_geometry(physical)
-    assert len(geometry) == len(VISIBLE_POSITIONS) + 1 == 61
+    layout = load_layout(root)
+    geometry = draw_geometry(layout)
+    assert len(geometry) == len(layout["positions"]) + 1
 
     labels = {"base_layer": "Base", "num_layer": "Number", "function_layer": "Function",
               "nav_layer": "Navigation", "sym_layer": "Symbols", "mirror_num_layer": "Mirror Number"}
     layers = {}
     for name in LAYERS:
-        positions, sensors = read_layer(source, name)
+        positions, sensors = read_layer(source, name, layout)
         keys = []
-        for pos in VISIBLE_POSITIONS:
+        for physical in layout["positions"]:
+            pos = physical["position"]
+            address = physical["address"]
             key = binding_label(positions[pos])
-            key["tl"] = f"{pos:02}"
-            if pos in EM06_GEOMETRY:
-                annotate_em06(key, pos, positions[pos])
-            if pos in (50, 59):
-                annotate_encoder(key, "L" if pos == 50 else "R", sensors[0 if pos == 50 else 1] if sensors else "", name)
+            key["tl"] = address
+            if physical["device"] == "EM06":
+                annotate_em06(key, physical, positions[pos])
+            elif physical["kind"] == "encoder":
+                side = address[0]
+                annotate_encoder(key, side, sensors[0 if side == "L" else 1] if sensors else "", name)
+            elif physical["kind"] == "module" and positions[pos] == "&none":
+                key["type"] = "module"
             keys.append(key)
         keys.append({"tap": "", "type": "ball"})
         assert len(keys) == len(geometry)
@@ -232,8 +199,8 @@ def run(root, output_dir):
     output_dir.mkdir(exist_ok=True, parents=True)
     (output_dir / "halcyon_kyria-layout.json").write_text(json.dumps(geometry, indent=2) + "\n", encoding="utf-8")
     # JSON is valid YAML; avoiding extra runtime dependencies for this conversion step.
-    (output_dir / "halcyon_kyria.yaml").write_text(json.dumps({"layers": layers, "combos": read_combos(source, (root / "config/kyria.h").read_text())}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Generated {len(layers)} layers of 60 positions plus decorative ball")
+    (output_dir / "halcyon_kyria.yaml").write_text(json.dumps({"layers": layers, "combos": read_combos(source, layout)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Generated {len(layers)} layers of {len(layout['positions'])} positions plus decorative ball")
 
 
 if __name__ == "__main__":

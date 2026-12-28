@@ -33,30 +33,38 @@ I'm largely not across the details of how all this hangs together. I've got a ra
 
 * I press V. The left half tells the dongle I've pressed LT1. Assuming I'm on Base, the dongle looks this up in the keymap and sends the computer a V. On FUNC the very same press starts typing a [status report](status.md).
 * I press B. Now it has to hang on a bit. If I turn the left encoder, the first click gets Alt down before sending Tab. Letting go of B releases Alt. A quick tap without turning gets me a B.
-* I press M1 and M2 together. As far as the keymap is concerned I've hit positions 52 and 53 within the combo timeout. The result is Print Screen. The interesting bit is how it came to be aware of positions 52 and 53 in the first place.
+* I press M1 and M2 together. As far as the keymap is concerned I've hit positions 61 and 62 within the combo timeout. The result is Print Screen. The interesting bit is how it came to be aware of positions 61 and 62 in the first place.
 
 ## Button assignments
 
-I use eight vacant Halcyon module positions for M0–M7. Count clockwise from the top left for M0–M6. M7 is the side button. This mapping requires those module positions to be free.
+I've added eight dedicated positions for M0–M7 after the 60 Halcyon positions. Count clockwise from the top left for M0–M6. M7 is the side button. The eight unused Halcyon module inputs (LD1–LD4 and RD1–RD4) are now free.
 
 Configure these required button assignments in **ProtoArc Hub** before pairing the trackball with the dongle. The ZMK decoder depends on these HID signals.
 
 | Physical | EM06 Hub assignment | Position | Current Base action |
 |---|---|---|---|
-| M0 top left outer | DPI cycle | 51 | Onboard DPI |
-| M1 top left inner | Forward | 52 | `&em06_copy` (Ctrl+C) |
-| M2 top right inner | Backward | 53 | `&em06_paste` (Ctrl+V) |
-| M3 top right outer | Drag scroll | 54 | Onboard drag-scroll mode |
-| M4 bottom right | Right click | 55 | Right click |
-| M5 bottom centre | Wheel click | 56 | Middle tap / host-side zoom gesture |
-| M6 bottom left | Left click | 57 | Left click |
-| M7 side | Ctrl | 58 | Toggle mirrored numbers |
+| M0 top left outer | DPI cycle | 60 | Onboard DPI |
+| M1 top left inner | Forward | 61 | `&em06_copy` (Ctrl+C) |
+| M2 top right inner | Backward | 62 | `&em06_paste` (Ctrl+V) |
+| M3 top right outer | Drag scroll | 63 | Onboard drag-scroll mode |
+| M4 bottom right | Right click | 64 | Right click |
+| M5 bottom centre | Wheel click | 65 | Middle tap / host-side zoom gesture |
+| M6 bottom left | Left click | 66 | Left click |
+| M7 side | Ctrl | 67 | Toggle mirrored numbers |
 
 So, somewhat perversely, if you want the side button to put numbers under your left hand, assign it Ctrl in ProtoArc Hub. That gives the dongle a signal it can recognise and translate into a press of M7. The [keymap](../config/halcyon_kyria.keymap) gets to decide what M7 actually does.
 
 M0 and M3 are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
 
 [Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#rolling-things)
+
+## Input positions
+
+The [layout definition](../config/layout.json) is the authoritative description of the 68 positions, their addresses, matrix coordinates and geometry. The first 60 are the original Halcyon transform at the pinned SplitKB revision. The eight EM06 positions use a synthetic sixth matrix row; no hardware scanner scans that row. The BLE host sends position events directly.
+
+The [generator](../scripts/generate_layout.py) produces the address constants, the shared devicetree overlay, the geometry for Keymap Editor, the address SVG and the comment diagram in the keymap. The [keymap](../config/halcyon_kyria.keymap) is still hand-editable, with one binding per address and the bindings in layout order. After editing the layout definition run `python scripts/generate_layout.py`, then `python scripts/render_kyria.py`. CI checks generated definitions and binding order.
+
+The full combined layout is chosen on all three builds. The original 50-key alternative remains available in Studio, with an explicit map that preserves hidden EM06 positions rather than remapping them to keyboard positions. The module inputs are not scanned in that alternative layout; use **Kyria + EM06** for the full setup.
 
 ## The Bluetooth rabbit hole
 

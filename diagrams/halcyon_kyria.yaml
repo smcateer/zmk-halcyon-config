@@ -4,227 +4,273 @@
       {
         "tap": "Esc",
         "hold": "⌘L",
-        "tl": "00"
+        "tl": "LT0"
       },
       {
         "tap": "V",
-        "tl": "01"
+        "tl": "LT1"
       },
       {
         "tap": "W",
-        "tl": "02"
+        "tl": "LT2"
       },
       {
         "tap": "F",
-        "tl": "03"
+        "tl": "LT3"
       },
       {
         "tap": "P",
         "hold": "Enc ∧Tab",
-        "tl": "04"
+        "tl": "LT4"
       },
       {
         "tap": "B",
         "hold": "Enc ⎇Tab",
-        "tl": "05"
+        "tl": "LT5"
       },
       {
         "tap": "J",
         "hold": "Enc ↔",
-        "tl": "06"
+        "tl": "RT5"
       },
       {
         "tap": "L",
         "hold": "Enc Fast",
-        "tl": "07"
+        "tl": "RT4"
       },
       {
         "tap": "U",
-        "tl": "08"
+        "tl": "RT3"
       },
       {
         "tap": "Y",
-        "tl": "09"
+        "tl": "RT2"
       },
       {
         "tap": "'",
-        "tl": "10"
+        "tl": "RT1"
       },
       {
         "tap": "CapsWord",
-        "tl": "11"
+        "tl": "RT0"
       },
       {
         "tap": "Tab",
-        "tl": "12"
+        "tl": "LM0"
       },
       {
         "tap": "R",
         "hold": "⌘",
-        "tl": "13"
+        "tl": "LM1"
       },
       {
         "tap": "S",
         "hold": "⎇",
-        "tl": "14"
+        "tl": "LM2"
       },
       {
         "tap": "T",
         "hold": "∧",
-        "tl": "15"
+        "tl": "LM3"
       },
       {
         "tap": "H",
         "hold": "⇧",
-        "tl": "16"
+        "tl": "LM4"
       },
       {
         "tap": "K",
-        "tl": "17"
+        "tl": "LM5"
       },
       {
         "tap": "X",
-        "tl": "18"
+        "tl": "RM5"
       },
       {
         "tap": "N",
         "hold": "⇧",
-        "tl": "19"
+        "tl": "RM4"
       },
       {
         "tap": "A",
         "hold": "∧",
-        "tl": "20"
+        "tl": "RM3"
       },
       {
         "tap": "I",
         "hold": "⎇",
-        "tl": "21"
+        "tl": "RM2"
       },
       {
         "tap": "O",
         "hold": "⌘",
-        "tl": "22"
+        "tl": "RM1"
       },
       {
         "tap": "-",
-        "tl": "23"
+        "tl": "RM0"
       },
       {
         "tap": "Enter",
-        "tl": "24"
+        "tl": "LB0"
       },
       {
         "tap": "Sticky ⇧",
-        "tl": "25"
+        "tl": "LB1"
       },
       {
         "tap": "C",
-        "tl": "26"
+        "tl": "LB2"
       },
       {
         "tap": "G",
-        "tl": "27"
+        "tl": "LB3"
       },
       {
         "tap": "D",
-        "tl": "28"
+        "tl": "LB4"
       },
       {
         "tap": "Q",
-        "tl": "29"
+        "tl": "LB5"
       },
       {
         "tap": "Del",
-        "tl": "30"
+        "tl": "LU0"
       },
       {
         "tap": "Reset",
-        "tl": "31"
+        "tl": "LU1"
       },
       {
         "tap": ":",
-        "tl": "32"
+        "tl": "RU1"
       },
       {
         "tap": "@",
-        "tl": "33"
+        "tl": "RU0"
       },
       {
         "tap": "Z",
-        "tl": "34"
+        "tl": "RB5"
       },
       {
         "tap": "M",
-        "tl": "35"
+        "tl": "RB4"
       },
       {
         "tap": ",",
         "shifted": "!",
-        "tl": "36"
+        "tl": "RB3"
       },
       {
         "tap": ".",
         "shifted": "?",
-        "tl": "37"
+        "tl": "RB2"
       },
       {
         "tap": "Sticky ⇧",
-        "tl": "38"
+        "tl": "RB1"
       },
       {
         "tap": "⌘",
-        "tl": "39"
+        "tl": "RB0"
       },
       {
         "tap": "∧Enter",
-        "tl": "40"
+        "tl": "LL0"
       },
       {
         "tap": "FUNC",
         "hold": "Hold",
-        "tl": "41"
+        "tl": "LL1"
       },
       {
         "tap": "NUM",
         "hold": "Hold",
-        "tl": "42"
+        "tl": "LL2"
       },
       {
         "tap": "E",
-        "tl": "43"
+        "tl": "LL3"
       },
       {
         "tap": "NAV",
         "hold": "Hold",
-        "tl": "44"
+        "tl": "LL4"
       },
       {
         "tap": "SYM",
         "hold": "Hold",
-        "tl": "45"
+        "tl": "RL4"
       },
       {
         "tap": "Space",
-        "tl": "46"
+        "tl": "RL3"
       },
       {
         "tap": "Bksp",
-        "tl": "47"
+        "tl": "RL2"
       },
       {
         "tap": "–",
-        "tl": "48"
+        "tl": "RL1"
       },
       {
         "tap": "–",
-        "tl": "49"
+        "tl": "RL0"
       },
       {
         "tap": "⌘Tab",
-        "tl": "50",
+        "tl": "LD0",
         "shifted": "↻ ⌘∧→",
         "hold": "↺ ⌘∧←"
+      },
+      {
+        "tap": "–",
+        "tl": "LD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD1",
+        "type": "module"
+      },
+      {
+        "tap": "Enc R",
+        "tl": "RD0",
+        "shifted": "↻ Wheel↓",
+        "hold": "↺ Wheel↑"
       },
       {
         "tap": "DPI",
@@ -263,12 +309,6 @@
         "hold": "Toggle"
       },
       {
-        "tap": "Enc R",
-        "tl": "59",
-        "shifted": "↻ Wheel↓",
-        "hold": "↺ Wheel↑"
-      },
-      {
         "tap": "",
         "type": "ball"
       }
@@ -277,231 +317,275 @@
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "00"
+        "tl": "LT0"
       },
       {
         "tap": "–",
-        "tl": "01"
+        "tl": "LT1"
       },
       {
         "tap": "9",
-        "tl": "02"
+        "tl": "LT2"
       },
       {
         "tap": "8",
-        "tl": "03"
+        "tl": "LT3"
       },
       {
         "tap": "7",
-        "tl": "04"
+        "tl": "LT4"
       },
       {
         "tap": "C_AL_CALC",
         "hold": "⎇F4",
-        "tl": "05"
+        "tl": "LT5"
       },
       {
         "tap": "–",
-        "tl": "06"
+        "tl": "RT5"
       },
       {
         "tap": "–",
-        "tl": "07"
+        "tl": "RT4"
       },
       {
         "tap": "–",
-        "tl": "08"
+        "tl": "RT3"
       },
       {
         "tap": "–",
-        "tl": "09"
+        "tl": "RT2"
       },
       {
         "tap": "–",
-        "tl": "10"
+        "tl": "RT1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "11"
+        "tl": "RT0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "12"
+        "tl": "LM0"
       },
       {
         "tap": "0",
         "hold": "⌘",
-        "tl": "13"
+        "tl": "LM1"
       },
       {
         "tap": "6",
         "hold": "⎇",
-        "tl": "14"
+        "tl": "LM2"
       },
       {
         "tap": "5",
         "hold": "∧",
-        "tl": "15"
+        "tl": "LM3"
       },
       {
         "tap": "4",
         "hold": "⇧",
-        "tl": "16"
+        "tl": "LM4"
       },
       {
         "tap": "–",
-        "tl": "17"
+        "tl": "LM5"
       },
       {
         "tap": "–",
-        "tl": "18"
+        "tl": "RM5"
       },
       {
         "tap": "–",
-        "tl": "19"
+        "tl": "RM4"
       },
       {
         "tap": "–",
-        "tl": "20"
+        "tl": "RM3"
       },
       {
         "tap": "–",
-        "tl": "21"
+        "tl": "RM2"
       },
       {
         "tap": "–",
-        "tl": "22"
+        "tl": "RM1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "23"
+        "tl": "RM0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "24"
+        "tl": "LB0"
       },
       {
         "tap": ".",
-        "tl": "25"
+        "tl": "LB1"
       },
       {
         "tap": "3",
-        "tl": "26"
+        "tl": "LB2"
       },
       {
         "tap": "2",
-        "tl": "27"
+        "tl": "LB3"
       },
       {
         "tap": "1",
-        "tl": "28"
+        "tl": "LB4"
       },
       {
         "tap": "–",
-        "tl": "29"
+        "tl": "LB5"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "30"
+        "tl": "LU0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "31"
+        "tl": "LU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "32"
+        "tl": "RU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "33"
+        "tl": "RU0"
       },
       {
         "tap": "–",
-        "tl": "34"
+        "tl": "RB5"
       },
       {
         "tap": "–",
-        "tl": "35"
+        "tl": "RB4"
       },
       {
         "tap": "–",
-        "tl": "36"
+        "tl": "RB3"
       },
       {
         "tap": "–",
-        "tl": "37"
+        "tl": "RB2"
       },
       {
         "tap": "–",
-        "tl": "38"
+        "tl": "RB1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "39"
+        "tl": "RB0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "40"
+        "tl": "LL0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "41"
+        "tl": "LL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "42"
+        "tl": "LL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "43"
+        "tl": "LL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "44"
+        "tl": "LL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "45"
+        "tl": "RL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "46"
+        "tl": "RL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "47"
+        "tl": "RL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "48"
+        "tl": "RL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "49"
+        "tl": "RL0"
       },
       {
         "tap": "–",
-        "tl": "50"
+        "tl": "LD0"
+      },
+      {
+        "tap": "–",
+        "tl": "LD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD0"
       },
       {
         "tap": "DPI",
@@ -542,10 +626,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "–",
-        "tl": "59"
       },
       {
         "tap": "",
@@ -555,235 +635,279 @@
     "Number": [
       {
         "tap": "Tog NUM",
-        "tl": "00"
+        "tl": "LT0"
       },
       {
         "tap": "–",
-        "tl": "01"
+        "tl": "LT1"
       },
       {
         "tap": "–",
-        "tl": "02"
+        "tl": "LT2"
       },
       {
         "tap": "Ctrl+↓",
         "hold": "Wheel",
-        "tl": "03"
+        "tl": "LT3"
       },
       {
         "tap": "Ctrl+↑",
         "hold": "Wheel",
-        "tl": "04"
+        "tl": "LT4"
       },
       {
         "tap": "–",
-        "tl": "05"
+        "tl": "LT5"
       },
       {
         "tap": "C_AL_CALC",
         "hold": "⎇F4",
-        "tl": "06"
+        "tl": "RT5"
       },
       {
         "tap": "7",
-        "tl": "07"
+        "tl": "RT4"
       },
       {
         "tap": "8",
-        "tl": "08"
+        "tl": "RT3"
       },
       {
         "tap": "9",
-        "tl": "09"
+        "tl": "RT2"
       },
       {
         "tap": "–",
-        "tl": "10"
+        "tl": "RT1"
       },
       {
         "tap": "–",
-        "tl": "11"
+        "tl": "RT0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "12"
+        "tl": "LM0"
       },
       {
         "tap": "/",
         "hold": "⌘",
-        "tl": "13"
+        "tl": "LM1"
       },
       {
         "tap": "*",
         "hold": "⎇",
-        "tl": "14"
+        "tl": "LM2"
       },
       {
         "tap": "-",
         "hold": "∧",
-        "tl": "15"
+        "tl": "LM3"
       },
       {
         "tap": "+",
         "hold": "⇧",
-        "tl": "16"
+        "tl": "LM4"
       },
       {
         "tap": "–",
-        "tl": "17"
+        "tl": "LM5"
       },
       {
         "tap": "–",
-        "tl": "18"
+        "tl": "RM5"
       },
       {
         "tap": "4",
         "hold": "⇧",
-        "tl": "19"
+        "tl": "RM4"
       },
       {
         "tap": "5",
         "hold": "∧",
-        "tl": "20"
+        "tl": "RM3"
       },
       {
         "tap": "6",
         "hold": "⎇",
-        "tl": "21"
+        "tl": "RM2"
       },
       {
         "tap": "0",
         "hold": "⌘",
-        "tl": "22"
+        "tl": "RM1"
       },
       {
         "tap": "–",
-        "tl": "23"
+        "tl": "RM0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "24"
+        "tl": "LB0"
       },
       {
         "tap": "–",
-        "tl": "25"
+        "tl": "LB1"
       },
       {
         "tap": "–",
-        "tl": "26"
+        "tl": "LB2"
       },
       {
         "tap": "–",
-        "tl": "27"
+        "tl": "LB3"
       },
       {
         "tap": "=",
-        "tl": "28"
+        "tl": "LB4"
       },
       {
         "tap": "–",
-        "tl": "29"
+        "tl": "LB5"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "30"
+        "tl": "LU0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "31"
+        "tl": "LU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "32"
+        "tl": "RU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "33"
+        "tl": "RU0"
       },
       {
         "tap": "–",
-        "tl": "34"
+        "tl": "RB5"
       },
       {
         "tap": "1",
-        "tl": "35"
+        "tl": "RB4"
       },
       {
         "tap": "2",
-        "tl": "36"
+        "tl": "RB3"
       },
       {
         "tap": "3",
-        "tl": "37"
+        "tl": "RB2"
       },
       {
         "tap": ".",
-        "tl": "38"
+        "tl": "RB1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "39"
+        "tl": "RB0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "40"
+        "tl": "LL0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "41"
+        "tl": "LL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "42"
+        "tl": "LL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "43"
+        "tl": "LL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "44"
+        "tl": "LL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "45"
+        "tl": "RL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "46"
+        "tl": "RL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "47"
+        "tl": "RL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "48"
+        "tl": "RL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "49"
+        "tl": "RL0"
       },
       {
         "tap": "Enc L",
-        "tl": "50"
+        "tl": "LD0"
+      },
+      {
+        "tap": "–",
+        "tl": "LD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD1",
+        "type": "module"
+      },
+      {
+        "tap": "Enc R",
+        "tl": "RD0"
       },
       {
         "tap": "DPI",
@@ -824,10 +948,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "Enc R",
-        "tl": "59"
       },
       {
         "tap": "",
@@ -837,224 +957,268 @@
     "Function": [
       {
         "tap": "Tog FUNC",
-        "tl": "00"
+        "tl": "LT0"
       },
       {
         "tap": "Status",
-        "tl": "01"
+        "tl": "LT1"
       },
       {
         "tap": "EM06",
-        "tl": "02"
+        "tl": "LT2"
       },
       {
         "tap": "–",
-        "tl": "03"
+        "tl": "LT3"
       },
       {
         "tap": "–",
-        "tl": "04"
+        "tl": "LT4"
       },
       {
         "tap": "–",
-        "tl": "05"
+        "tl": "LT5"
       },
       {
         "tap": "INS",
-        "tl": "06"
+        "tl": "RT5"
       },
       {
         "tap": "F7",
-        "tl": "07"
+        "tl": "RT4"
       },
       {
         "tap": "F8",
-        "tl": "08"
+        "tl": "RT3"
       },
       {
         "tap": "F9",
-        "tl": "09"
+        "tl": "RT2"
       },
       {
         "tap": "F10",
-        "tl": "10"
+        "tl": "RT1"
       },
       {
         "tap": "–",
-        "tl": "11"
+        "tl": "RT0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "12"
+        "tl": "LM0"
       },
       {
         "tap": "⌘",
-        "tl": "13"
+        "tl": "LM1"
       },
       {
         "tap": "⎇",
-        "tl": "14"
+        "tl": "LM2"
       },
       {
         "tap": "∧",
-        "tl": "15"
+        "tl": "LM3"
       },
       {
         "tap": "⇧",
-        "tl": "16"
+        "tl": "LM4"
       },
       {
         "tap": "–",
-        "tl": "17"
+        "tl": "LM5"
       },
       {
         "tap": "SCROLLLOCK",
-        "tl": "18"
+        "tl": "RM5"
       },
       {
         "tap": "F4",
-        "tl": "19"
+        "tl": "RM4"
       },
       {
         "tap": "F5",
-        "tl": "20"
+        "tl": "RM3"
       },
       {
         "tap": "F6",
-        "tl": "21"
+        "tl": "RM2"
       },
       {
         "tap": "F11",
-        "tl": "22"
+        "tl": "RM1"
       },
       {
         "tap": "–",
-        "tl": "23"
+        "tl": "RM0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "24"
+        "tl": "LB0"
       },
       {
         "tap": "Unpair",
-        "tl": "25"
+        "tl": "LB1"
       },
       {
         "tap": "Pair",
-        "tl": "26"
+        "tl": "LB2"
       },
       {
         "tap": "–",
-        "tl": "27"
+        "tl": "LB3"
       },
       {
         "tap": "–",
-        "tl": "28"
+        "tl": "LB4"
       },
       {
         "tap": "–",
-        "tl": "29"
+        "tl": "LB5"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "30"
+        "tl": "LU0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "31"
+        "tl": "LU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "32"
+        "tl": "RU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "33"
+        "tl": "RU0"
       },
       {
         "tap": "–",
-        "tl": "34"
+        "tl": "RB5"
       },
       {
         "tap": "F1",
-        "tl": "35"
+        "tl": "RB4"
       },
       {
         "tap": "F2",
-        "tl": "36"
+        "tl": "RB3"
       },
       {
         "tap": "F3",
-        "tl": "37"
+        "tl": "RB2"
       },
       {
         "tap": "F12",
-        "tl": "38"
+        "tl": "RB1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "39"
+        "tl": "RB0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "40"
+        "tl": "LL0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "41"
+        "tl": "LL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "42"
+        "tl": "LL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "43"
+        "tl": "LL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "44"
+        "tl": "LL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "45"
+        "tl": "RL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "46"
+        "tl": "RL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "47"
+        "tl": "RL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "48"
+        "tl": "RL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "49"
+        "tl": "RL0"
       },
       {
         "tap": "Enc L",
-        "tl": "50"
+        "tl": "LD0"
+      },
+      {
+        "tap": "–",
+        "tl": "LD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD1",
+        "type": "module"
+      },
+      {
+        "tap": "Enc R",
+        "tl": "RD0"
       },
       {
         "tap": "DPI",
@@ -1095,10 +1259,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "Enc R",
-        "tl": "59"
       },
       {
         "tap": "",
@@ -1108,228 +1268,274 @@
     "Navigation": [
       {
         "tap": "Tog NAV",
-        "tl": "00"
+        "tl": "LT0"
       },
       {
         "tap": "PrtSc",
-        "tl": "01"
+        "tl": "LT1"
       },
       {
         "tap": "∧A",
-        "tl": "02"
+        "tl": "LT2"
       },
       {
         "tap": "∧Z",
-        "tl": "03"
+        "tl": "LT3"
       },
       {
         "tap": "∧Y",
-        "tl": "04"
+        "tl": "LT4"
       },
       {
         "tap": "∧R",
-        "tl": "05"
+        "tl": "LT5"
       },
       {
         "tap": "–",
         "hold": "Enc ↑↓",
-        "tl": "06"
+        "tl": "RT5"
       },
       {
         "tap": "HOME",
         "hold": "Enc Pg",
-        "tl": "07"
+        "tl": "RT4"
       },
       {
         "tap": "PgDn",
-        "tl": "08"
+        "tl": "RT3"
       },
       {
         "tap": "PgUp",
-        "tl": "09"
+        "tl": "RT2"
       },
       {
         "tap": "END",
-        "tl": "10"
+        "tl": "RT1"
       },
       {
         "tap": "CAPSLOCK",
-        "tl": "11"
+        "tl": "RT0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "12"
+        "tl": "LM0"
       },
       {
         "tap": "⌘",
-        "tl": "13"
+        "tl": "LM1"
       },
       {
         "tap": "⎇",
-        "tl": "14"
+        "tl": "LM2"
       },
       {
         "tap": "∧",
-        "tl": "15"
+        "tl": "LM3"
       },
       {
         "tap": "⇧",
-        "tl": "16"
+        "tl": "LM4"
       },
       {
         "tap": "–",
-        "tl": "17"
+        "tl": "LM5"
       },
       {
         "tap": "–",
-        "tl": "18"
+        "tl": "RM5"
       },
       {
         "tap": "←",
-        "tl": "19"
+        "tl": "RM4"
       },
       {
         "tap": "↓",
-        "tl": "20"
+        "tl": "RM3"
       },
       {
         "tap": "↑",
-        "tl": "21"
+        "tl": "RM2"
       },
       {
         "tap": "→",
-        "tl": "22"
+        "tl": "RM1"
       },
       {
         "tap": "K_APPLICATION",
-        "tl": "23"
+        "tl": "RM0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "24"
+        "tl": "LB0"
       },
       {
         "tap": "∧X",
-        "tl": "25"
+        "tl": "LB1"
       },
       {
         "tap": "∧C",
         "hold": "∧⇧C",
-        "tl": "26"
+        "tl": "LB2"
       },
       {
         "tap": "∧V",
         "hold": "∧⇧V",
-        "tl": "27"
+        "tl": "LB3"
       },
       {
         "tap": "⌘V",
-        "tl": "28"
+        "tl": "LB4"
       },
       {
         "tap": "C_AC_BACK",
-        "tl": "29"
+        "tl": "LB5"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "30"
+        "tl": "LU0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "31"
+        "tl": "LU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "32"
+        "tl": "RU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "33"
+        "tl": "RU0"
       },
       {
         "tap": "–",
-        "tl": "34"
+        "tl": "RB5"
       },
       {
         "tap": "∧B",
-        "tl": "35"
+        "tl": "RB4"
       },
       {
         "tap": "∧I",
-        "tl": "36"
+        "tl": "RB3"
       },
       {
         "tap": "∧U",
-        "tl": "37"
+        "tl": "RB2"
       },
       {
         "tap": "–",
-        "tl": "38"
+        "tl": "RB1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "39"
+        "tl": "RB0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "40"
+        "tl": "LL0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "41"
+        "tl": "LL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "42"
+        "tl": "LL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "43"
+        "tl": "LL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "44"
+        "tl": "LL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "45"
+        "tl": "RL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "46"
+        "tl": "RL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "47"
+        "tl": "RL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "48"
+        "tl": "RL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "49"
+        "tl": "RL0"
       },
       {
         "tap": "Enc L",
-        "tl": "50"
+        "tl": "LD0"
+      },
+      {
+        "tap": "–",
+        "tl": "LD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD1",
+        "type": "module"
+      },
+      {
+        "tap": "Enc R",
+        "tl": "RD0",
+        "shifted": "↻ →",
+        "hold": "↺ ←"
       },
       {
         "tap": "DPI",
@@ -1370,12 +1576,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "Enc R",
-        "tl": "59",
-        "shifted": "↻ →",
-        "hold": "↺ ←"
       },
       {
         "tap": "",
@@ -1385,231 +1585,275 @@
     "Symbols": [
       {
         "tap": "Tog SYM",
-        "tl": "00"
+        "tl": "LT0"
       },
       {
         "tap": "GRAVE",
-        "tl": "01"
+        "tl": "LT1"
       },
       {
         "tap": "^",
-        "tl": "02"
+        "tl": "LT2"
       },
       {
         "tap": "|",
-        "tl": "03"
+        "tl": "LT3"
       },
       {
         "tap": "&",
-        "tl": "04"
+        "tl": "LT4"
       },
       {
         "tap": "–",
-        "tl": "05"
+        "tl": "LT5"
       },
       {
         "tap": "–",
-        "tl": "06"
+        "tl": "RT5"
       },
       {
         "tap": "<",
-        "tl": "07"
+        "tl": "RT4"
       },
       {
         "tap": ">",
-        "tl": "08"
+        "tl": "RT3"
       },
       {
         "tap": "{",
-        "tl": "09"
+        "tl": "RT2"
       },
       {
         "tap": "}",
-        "tl": "10"
+        "tl": "RT1"
       },
       {
         "tap": "⎇]",
-        "tl": "11"
+        "tl": "RT0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "12"
+        "tl": "LM0"
       },
       {
         "tap": "/",
         "hold": "⌘",
-        "tl": "13"
+        "tl": "LM1"
       },
       {
         "tap": "*",
         "hold": "⎇",
-        "tl": "14"
+        "tl": "LM2"
       },
       {
         "tap": "-",
         "hold": "∧",
-        "tl": "15"
+        "tl": "LM3"
       },
       {
         "tap": "+",
         "hold": "⇧",
-        "tl": "16"
+        "tl": "LM4"
       },
       {
         "tap": "~",
-        "tl": "17"
+        "tl": "LM5"
       },
       {
         "tap": "$",
-        "tl": "18"
+        "tl": "RM5"
       },
       {
         "tap": "[",
         "hold": "⇧",
-        "tl": "19"
+        "tl": "RM4"
       },
       {
         "tap": "]",
         "hold": "∧",
-        "tl": "20"
+        "tl": "RM3"
       },
       {
         "tap": "(",
         "hold": "⎇",
-        "tl": "21"
+        "tl": "RM2"
       },
       {
         "tap": ")",
         "hold": "⌘",
-        "tl": "22"
+        "tl": "RM1"
       },
       {
         "tap": "&c.",
-        "tl": "23"
+        "tl": "RM0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "24"
+        "tl": "LB0"
       },
       {
         "tap": "\\",
-        "tl": "25"
+        "tl": "LB1"
       },
       {
         "tap": "%",
-        "tl": "26"
+        "tl": "LB2"
       },
       {
         "tap": "#",
-        "tl": "27"
+        "tl": "LB3"
       },
       {
         "tap": "=",
-        "tl": "28"
+        "tl": "LB4"
       },
       {
         "tap": "–",
-        "tl": "29"
+        "tl": "LB5"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "30"
+        "tl": "LU0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "31"
+        "tl": "LU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "32"
+        "tl": "RU1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "33"
+        "tl": "RU0"
       },
       {
         "tap": ";",
-        "tl": "34"
+        "tl": "RB5"
       },
       {
         "tap": "?",
-        "tl": "35"
+        "tl": "RB4"
       },
       {
         "tap": ",",
-        "tl": "36"
+        "tl": "RB3"
       },
       {
         "tap": ".",
-        "tl": "37"
+        "tl": "RB2"
       },
       {
         "tap": "!",
-        "tl": "38"
+        "tl": "RB1"
       },
       {
         "tap": "∧→",
-        "tl": "39"
+        "tl": "RB0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "40"
+        "tl": "LL0"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "41"
+        "tl": "LL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "42"
+        "tl": "LL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "43"
+        "tl": "LL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "44"
+        "tl": "LL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "45"
+        "tl": "RL4"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "46"
+        "tl": "RL3"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "47"
+        "tl": "RL2"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "48"
+        "tl": "RL1"
       },
       {
         "tap": "▽",
         "type": "trans",
-        "tl": "49"
+        "tl": "RL0"
       },
       {
         "tap": "Enc L",
-        "tl": "50"
+        "tl": "LD0"
+      },
+      {
+        "tap": "–",
+        "tl": "LD1",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "LD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD4",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD3",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD2",
+        "type": "module"
+      },
+      {
+        "tap": "–",
+        "tl": "RD1",
+        "type": "module"
+      },
+      {
+        "tap": "Enc R",
+        "tl": "RD0"
       },
       {
         "tap": "DPI",
@@ -1650,10 +1894,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "Enc R",
-        "tl": "59"
       },
       {
         "tap": "",
@@ -1692,8 +1932,8 @@
     },
     {
       "p": [
-        52,
-        53
+        61,
+        62
       ],
       "k": {
         "tap": "Screenshot"

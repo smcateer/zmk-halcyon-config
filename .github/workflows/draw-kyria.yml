@@ -5,6 +5,10 @@ on:
     paths:
       - 'config/halcyon_kyria.keymap'
       - 'config/halcyon_kyria.json'
+      - 'config/layout.json'
+      - 'scripts/generate_layout.py'
+      - 'config/layout.generated.h'
+      - 'config/layout.generated.dtsi'
       - 'scripts/render_kyria.py'
       - 'config/keymap-drawer-style.yaml'
       - '.github/workflows/draw-kyria.yml'
@@ -12,6 +16,10 @@ on:
     paths:
       - 'config/halcyon_kyria.keymap'
       - 'config/halcyon_kyria.json'
+      - 'config/layout.json'
+      - 'scripts/generate_layout.py'
+      - 'config/layout.generated.h'
+      - 'config/layout.generated.dtsi'
       - 'scripts/render_kyria.py'
       - 'config/keymap-drawer-style.yaml'
       - '.github/workflows/draw-kyria.yml'
@@ -30,6 +38,8 @@ jobs:
           python-version: '3.12'
       - name: Install keymap-drawer
         run: python -m pip install keymap-drawer==0.23.0
+      - name: Verify generated layout definitions
+        run: python scripts/generate_layout.py --check
       - name: Convert Kyria keymap to keymap-drawer data
         run: python scripts/render_kyria.py
       - name: Draw all layers using keymap-drawer

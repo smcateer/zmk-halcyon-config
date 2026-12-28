@@ -8,6 +8,7 @@
 #include <zephyr/input/input.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <zmk/events/position_state_changed.h>
+#include <zmk/matrix.h>
 #include "../config/kyria.h"
 #include "em06_motion.h"
 #include "kyria_zoom.h"
@@ -42,10 +43,11 @@ struct raw_rep {
 
 K_MSGQ_DEFINE(rep_q, sizeof(struct raw_rep), 64, 4);
 
-/* Positions 51..58 are reserved Halcyon module slots, M0..M7.
+/* Dedicated EM06 positions M0..M7 come from the combined physical layout.
  * HID report bit order is left, right, middle, back, forward; it is
  * independent of the physical EM06 button addresses. */
-static const uint8_t mouse_positions[] = {KY_M6, KY_M4, KY_M5, KY_M2, KY_M1};
+BUILD_ASSERT(ZMK_KEYMAP_LEN == KYRIA_POSITION_COUNT, "Expected combined Kyria/EM06 layout");
+static const uint8_t mouse_positions[] = {M6, M4, M5, M2, M1};
 static struct em06_motion motion;
 static void position_event(uint8_t position, bool pressed, int64_t timestamp) {
     raise_zmk_position_state_changed((struct zmk_position_state_changed){
@@ -68,7 +70,7 @@ static void apply_modifier(uint8_t mods, int64_t timestamp) {
     mods &= 1; /* only the dedicated side button is mapped */
     if (mods != prev_modifiers) {
         prev_modifiers = mods;
-        position_event(KY_M7, mods != 0, timestamp);
+        position_event(M7, mods != 0, timestamp);
     }
 }
 
@@ -112,8 +114,8 @@ static void parse_and_inject(const struct raw_rep *r) {
             &motion, (decoded.buttons & BIT(2)) != 0, decoded.x, decoded.y,
             decoded.wheel, decoded.pan, r->timestamp);
         if (m.middle_tap) {
-            position_event(KY_M5, true, r->timestamp);
-            position_event(KY_M5, false, r->timestamp);
+            position_event(M5, true, r->timestamp);
+            position_event(M5, false, r->timestamp);
         }
         if (m.zoom_steps) emit_zoom(m.zoom_steps, r->epoch);
 #if !IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)

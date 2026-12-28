@@ -25,12 +25,13 @@ draw_config:
     svg.keymap { background-color: #0e1117; }
     /* Subtle positional indexes, distinct from the actual key legends. */
     text.key.tl {
-      font-size: 7px;
+      font-size: 8px;
       fill: #7a828e;
-      opacity: 0.38;
+      opacity: 0.8;
     }
 
     /* EM06 onboard controls are not remappable firmware positions. */
     rect.key.onboard { stroke-dasharray: 3 3; }
+    rect.key.module { stroke-dasharray: 3 3; fill: #222b35; }
     /* Decorative ball: circular, with no outline or key legends. */
     rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: none; }

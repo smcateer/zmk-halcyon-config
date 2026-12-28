@@ -101,3 +101,10 @@ if(CONFIG_ZMK_BLE_MOUSE_HOST AND CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
     message(FATAL_ERROR "Kyria smooth scrolling patch failed")
   endif()
 endif()
+
+# Validate the combined transform on every image. Stored Studio overrides are
+# migrated before the dongle's ordinary settings load.
+target_sources(app PRIVATE src/layout_check.c)
+if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+  target_sources(app PRIVATE src/layout_migration.c)
+endif()

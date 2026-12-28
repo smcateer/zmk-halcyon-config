@@ -14,19 +14,6 @@
 #define EM06_PAIR 1
 #define ZOOM_OUT 0
 #define ZOOM_IN 1
-#define KY_LU0 30
-#define KY_LU1 31
-#define KY_RU1 32
-#define KY_RU0 33
-// EM06 physical addresses M0..M7: fixed Halcyon module positions 51..58.
-// M0 (DPI) and M3 (drag-scroll) are onboard actions.
-#define KY_M0 51
-#define KY_M1 52
-#define KY_M2 53
-#define KY_M3 54
-#define KY_M4 55
-#define KY_M5 56
-#define KY_M6 57
-#define KY_M7 58
+#include "layout.generated.h"
 #define STATUS_FIRMWARE 0
 #define STATUS_EM06 1
