@@ -228,38 +228,38 @@
       },
       {
         "tap": "DPI",
-        "tl": "M1",
+        "tl": "M0",
         "type": "onboard"
       },
       {
         "tap": "Copy",
-        "tl": "M2"
+        "tl": "M1"
       },
       {
         "tap": "Paste",
-        "tl": "M3"
+        "tl": "M2"
       },
       {
         "tap": "Drag scroll",
-        "tl": "M4",
+        "tl": "M3",
         "type": "onboard"
       },
       {
         "tap": "Right",
-        "tl": "M5"
+        "tl": "M4"
       },
       {
         "tap": "Middle",
-        "tl": "M6",
+        "tl": "M5",
         "hold": "Zoom"
       },
       {
         "tap": "Left",
-        "tl": "M7"
+        "tl": "M6"
       },
       {
         "tap": "MNUM",
-        "tl": "M8",
+        "tl": "M7",
         "hold": "Toggle"
       },
       {
@@ -505,8 +505,13 @@
       },
       {
         "tap": "DPI",
-        "tl": "M1",
+        "tl": "M0",
         "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M1"
       },
       {
         "tap": "▽",
@@ -514,14 +519,14 @@
         "tl": "M2"
       },
       {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M3"
+        "tap": "Drag scroll",
+        "tl": "M3",
+        "type": "onboard"
       },
       {
-        "tap": "Drag scroll",
-        "tl": "M4",
-        "type": "onboard"
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M4"
       },
       {
         "tap": "▽",
@@ -537,11 +542,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M8"
       },
       {
         "tap": "–",
@@ -787,8 +787,13 @@
       },
       {
         "tap": "DPI",
-        "tl": "M1",
+        "tl": "M0",
         "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M1"
       },
       {
         "tap": "▽",
@@ -796,14 +801,14 @@
         "tl": "M2"
       },
       {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M3"
+        "tap": "Drag scroll",
+        "tl": "M3",
+        "type": "onboard"
       },
       {
-        "tap": "Drag scroll",
-        "tl": "M4",
-        "type": "onboard"
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M4"
       },
       {
         "tap": "▽",
@@ -819,11 +824,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M8"
       },
       {
         "tap": "Enc R",
@@ -1058,8 +1058,13 @@
       },
       {
         "tap": "DPI",
-        "tl": "M1",
+        "tl": "M0",
         "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M1"
       },
       {
         "tap": "▽",
@@ -1067,14 +1072,14 @@
         "tl": "M2"
       },
       {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M3"
+        "tap": "Drag scroll",
+        "tl": "M3",
+        "type": "onboard"
       },
       {
-        "tap": "Drag scroll",
-        "tl": "M4",
-        "type": "onboard"
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M4"
       },
       {
         "tap": "▽",
@@ -1090,11 +1095,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M8"
       },
       {
         "tap": "Enc R",
@@ -1333,8 +1333,13 @@
       },
       {
         "tap": "DPI",
-        "tl": "M1",
+        "tl": "M0",
         "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M1"
       },
       {
         "tap": "▽",
@@ -1342,14 +1347,14 @@
         "tl": "M2"
       },
       {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M3"
+        "tap": "Drag scroll",
+        "tl": "M3",
+        "type": "onboard"
       },
       {
-        "tap": "Drag scroll",
-        "tl": "M4",
-        "type": "onboard"
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M4"
       },
       {
         "tap": "▽",
@@ -1365,11 +1370,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M8"
       },
       {
         "tap": "Enc R",
@@ -1613,8 +1613,13 @@
       },
       {
         "tap": "DPI",
-        "tl": "M1",
+        "tl": "M0",
         "type": "onboard"
+      },
+      {
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M1"
       },
       {
         "tap": "▽",
@@ -1622,14 +1627,14 @@
         "tl": "M2"
       },
       {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M3"
+        "tap": "Drag scroll",
+        "tl": "M3",
+        "type": "onboard"
       },
       {
-        "tap": "Drag scroll",
-        "tl": "M4",
-        "type": "onboard"
+        "tap": "▽",
+        "type": "trans",
+        "tl": "M4"
       },
       {
         "tap": "▽",
@@ -1645,11 +1650,6 @@
         "tap": "▽",
         "type": "trans",
         "tl": "M7"
-      },
-      {
-        "tap": "▽",
-        "type": "trans",
-        "tl": "M8"
       },
       {
         "tap": "Enc R",

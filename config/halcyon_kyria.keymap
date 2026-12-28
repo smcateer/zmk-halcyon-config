@@ -239,7 +239,7 @@
             bindings = <&num_lock_bell>;
         };
         em06_screenshot_combo {
-            key-positions = <KY_M2 KY_M3>;
+            key-positions = <KY_M1 KY_M2>;
             timeout-ms = <100>;
             bindings = <&em06_screenshot>;
         };
@@ -326,13 +326,13 @@
                 &none             // 49
                 // Encoder, left push action - position 50
                 &kp LG(TAB)       // 50
-                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
+                // EM06 M0-M3 (51-54; M0/M3 reserved for onboard actions)
                 &none             // 51
                 &em06_copy        // 52
                 &em06_paste       // 53
                 &none             // 54
 
-                // EM06 M5-M8 (55-58)
+                // EM06 M4-M7 (55-58)
                 &mkp MB2             // 55
                 &mkp MB3             // 56
                 &mkp MB1             // 57
@@ -408,10 +408,12 @@
                 &trans                               // 48
                 &trans                               // 49
                 &none                                // 50
+                // EM06 M0-M3 (51-54; M0/M3 reserved for onboard actions)
                 &none                                // 51
                 &trans                               // 52
                 &trans                               // 53
                 &none                                // 54
+                // EM06 M4-M7 (55-58)
                 &trans                               // 55
                 &trans                               // 56
                 &trans                               // 57
@@ -501,13 +503,13 @@
                 &trans            // 49
                 // Encoder, left push action - position 50
                 &none             // 50
-                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
+                // EM06 M0-M3 (51-54; M0/M3 reserved for onboard actions)
                 &none                       // 51
                 &trans                       // 52
                 &trans                       // 53
                 &none                       // 54
 
-                // EM06 M5-M8 (55-58)
+                // EM06 M4-M7 (55-58)
                 &trans                       // 55
                 &trans                       // 56
                 &trans                       // 57
@@ -607,13 +609,13 @@
                 &trans            // 49
                 // Encoder, left push action - position 50
                 &none             // 50
-                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
+                // EM06 M0-M3 (51-54; M0/M3 reserved for onboard actions)
                 &none                       // 51
                 &trans                       // 52
                 &trans                       // 53
                 &none                       // 54
 
-                // EM06 M5-M8 (55-58)
+                // EM06 M4-M7 (55-58)
                 &trans                       // 55
                 &trans                       // 56
                 &trans                       // 57
@@ -712,13 +714,13 @@
                 &trans            // 49
                 // Encoder, left push action - position 50
                 &none             // 50
-                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
+                // EM06 M0-M3 (51-54; M0/M3 reserved for onboard actions)
                 &none                  // 51
                 &trans                  // 52
                 &trans                  // 53
                 &none                  // 54
 
-                // EM06 M5-M8 (55-58)
+                // EM06 M4-M7 (55-58)
                 &trans                  // 55
                 &trans                  // 56
                 &trans                  // 57
@@ -820,13 +822,13 @@
 
                 // Encoder, left push action - position 50
                 &none             // 50
-                // EM06 M1-M4 (51-54; M1/M4 reserved for onboard actions)
+                // EM06 M0-M3 (51-54; M0/M3 reserved for onboard actions)
                 &none              // 51
                 &trans              // 52
                 &trans              // 53
                 &none              // 54
 
-                // EM06 M5-M8 (55-58)
+                // EM06 M4-M7 (55-58)
                 &trans              // 55
                 &trans              // 56
                 &trans              // 57

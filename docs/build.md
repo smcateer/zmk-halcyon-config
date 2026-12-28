@@ -39,8 +39,8 @@ For an ordinary reconnect, wake both halves and give the bonded trackball time t
 
 * In a blank editor with modifiers released, tap FUNC then LT1. Check the dongle commit and both half batteries.
 * Tap FUNC then LT2. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).
-* Check ordinary clicks, M2 and M3 separately and together, M4 scrolling and M6 click versus zoom.
-* From Base tap M8, type a number with the left hand, tap NAV then Down and enter another number. Tap M8 to get back to Base.
+* Check ordinary clicks, M1 and M2 separately and together, M3 scrolling and M5 click versus zoom.
+* From Base tap M7, type a number with the left hand, tap NAV then Down and enter another number. Tap M7 to get back to Base.
 * Try typing B, then holding it and turning the left encoder. Check that Alt comes back up when you let go.
 
 ## Rollback

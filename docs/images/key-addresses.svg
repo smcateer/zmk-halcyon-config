@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1184" height="316" viewBox="0 0 1184 316" role="img" aria-labelledby="title desc">
 <title id="title">Kyria and EM06 key addresses</title>
-<desc id="desc">Left and right halves labelled L and R. Top, middle and bottom rows have columns zero to five, numbered inwards. Upper thumbs zero and one, lower thumbs zero to four. Trackball buttons M1 to M7 clockwise from the top left and M8 on the left side.</desc>
+<desc id="desc">Left and right halves labelled L and R. Top, middle and bottom rows have columns zero to five, numbered inwards. Upper thumbs zero and one, lower thumbs zero to four. Trackball buttons M0 to M6 clockwise from the top left and M7 on the left side.</desc>
 <style>
   text { font-family: SFMono-Regular, Consolas, Liberation Mono, Menlo, monospace; fill: #d1d6db; font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
   .key { fill: #3f4750; stroke: #60666c; stroke-width: 1; }
@@ -115,14 +115,14 @@
 <path class="key " d="M92 155 Q110 162 128 155 L140 201 H80Z" stroke-linejoin="round"/>
 <path class="key " d="M8 107 H54 Q60 140 86 153 L74 201 H30 Q8 201 8 174Z" stroke-linejoin="round"/>
 <circle class="ball" cx="110" cy="104" r="48"/>
-<text x="38" y="52" class="">M1</text>
-<text x="83" y="29" class="">M2</text>
-<text x="137" y="29" class="">M3</text>
-<text x="182" y="52" class="">M4</text>
-<text x="180" y="161" class="">M5</text>
-<text x="110" y="181" class="">M6</text>
-<text x="40" y="161" class="">M7</text>
+<text x="38" y="52" class="">M0</text>
+<text x="83" y="29" class="">M1</text>
+<text x="137" y="29" class="">M2</text>
+<text x="182" y="52" class="">M3</text>
+<text x="180" y="161" class="">M4</text>
+<text x="110" y="181" class="">M5</text>
+<text x="40" y="161" class="">M6</text>
 <rect class="key" x="-12" y="119" width="11" height="36" rx="4"/>
-<text x="-29" y="137" class="">M8</text>
+<text x="-29" y="137" class="">M7</text>
 </g>
 </svg>

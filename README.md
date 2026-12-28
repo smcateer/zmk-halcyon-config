@@ -32,7 +32,7 @@ Rows:
 
 Columns are zero-counted from the outside in.
 
-Mouse buttons are one-counted from top-right, clockwise. The side button is `M8`. (TODO: change this to zero-counting.)
+Mouse buttons are zero-counted from top left, clockwise. The side button is `M7`.
 
 ![Key addresses](./docs/images/key-addresses.svg)
 
@@ -54,4 +54,4 @@ Read the [build and rollback guide](docs/build.md) before flashing. The dongle h
 
 [ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fexperimental-kyria-modes%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
 
-![Kyria and EM06 keymap: all layers, including M1–M8](./diagrams/halcyon_kyria.svg)
+![Kyria and EM06 keymap: all layers, including M0–M7](./diagrams/halcyon_kyria.svg)

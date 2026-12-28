@@ -17,16 +17,16 @@ VISIBLE_POSITIONS = list(range(60))
 HALF_GAP = 0.8
 MOUSE_X = 18.5
 EM06_GEOMETRY = {
-    51: (MOUSE_X, 0),       # M1: DPI
-    52: (MOUSE_X + 1, 0),   # M2: Copy
-    53: (MOUSE_X + 2, 0),   # M3: Paste
-    54: (MOUSE_X + 3, 0),   # M4: Drag scroll
-    55: (MOUSE_X + 3, 3),   # M5: Right
-    56: (MOUSE_X + 1.5, 3), # M6: Middle
-    57: (MOUSE_X, 3),       # M7: Left
-    58: (MOUSE_X - 1.25, 1.5), # M8: left-side button
+    51: (MOUSE_X, 0),       # M0: DPI
+    52: (MOUSE_X + 1, 0),   # M1: Copy
+    53: (MOUSE_X + 2, 0),   # M2: Paste
+    54: (MOUSE_X + 3, 0),   # M3: Drag scroll
+    55: (MOUSE_X + 3, 3),   # M4: Right
+    56: (MOUSE_X + 1.5, 3), # M5: Middle
+    57: (MOUSE_X, 3),       # M6: Left
+    58: (MOUSE_X - 1.25, 1.5), # M7: left-side button
 }
-UNUSED_POSITIONS = {51, 54}  # M1 and M4 are onboard EM06 actions
+UNUSED_POSITIONS = {51, 54}  # M0 and M3 are onboard EM06 actions
 # Symbolic modifier labels are for the SVG only; the ZMK keymap is unchanged.
 MODIFIERS = {"LG": "⌘", "LC": "∧", "LS": "⇧", "LA": "⎇",
              "RG": "⌘", "RC": "∧", "RS": "⇧", "RA": "⎇"}
@@ -179,7 +179,7 @@ def draw_geometry(physical):
 
 
 def annotate_em06(key, pos, binding):
-    key["tl"] = f"M{pos - 50}"
+    key["tl"] = f"M{pos - 51}"
     if pos in UNUSED_POSITIONS:
         key.update(tap={51: "DPI", 54: "Drag scroll"}[pos], type="onboard")
     elif pos == 56 and binding == "&mkp MB3":

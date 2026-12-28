@@ -33,28 +33,28 @@ I'm largely not across the details of how all this hangs together. I've got a ra
 
 * I press V. The left half tells the dongle I've pressed LT1. Assuming I'm on Base, the dongle looks this up in the keymap and sends the computer a V. On FUNC the very same press starts typing a [status report](status.md).
 * I press B. Now it has to hang on a bit. If I turn the left encoder, the first click gets Alt down before sending Tab. Letting go of B releases Alt. A quick tap without turning gets me a B.
-* I press M2 and M3 together. As far as the keymap is concerned I've hit positions 52 and 53 within the combo timeout. The result is Print Screen. The interesting bit is how it came to be aware of positions 52 and 53 in the first place.
+* I press M1 and M2 together. As far as the keymap is concerned I've hit positions 52 and 53 within the combo timeout. The result is Print Screen. The interesting bit is how it came to be aware of positions 52 and 53 in the first place.
 
 ## Button assignments
 
-I use eight vacant Halcyon module positions for M1–M8. Count clockwise from the top left for M1–M7. M8 is the side button. This mapping requires those module positions to be free.
+I use eight vacant Halcyon module positions for M0–M7. Count clockwise from the top left for M0–M6. M7 is the side button. This mapping requires those module positions to be free.
 
 Configure these required button assignments in **ProtoArc Hub** before pairing the trackball with the dongle. The ZMK decoder depends on these HID signals.
 
 | Physical | EM06 Hub assignment | Position | Current Base action |
 |---|---|---|---|
-| M1 top left outer | DPI cycle | 51 | Onboard DPI |
-| M2 top left inner | Forward | 52 | `&em06_copy` (Ctrl+C) |
-| M3 top right inner | Backward | 53 | `&em06_paste` (Ctrl+V) |
-| M4 top right outer | Drag scroll | 54 | Onboard drag-scroll mode |
-| M5 bottom right | Right click | 55 | Right click |
-| M6 bottom centre | Wheel click | 56 | Middle tap / host-side zoom gesture |
-| M7 bottom left | Left click | 57 | Left click |
-| M8 side | Ctrl | 58 | Toggle mirrored numbers |
+| M0 top left outer | DPI cycle | 51 | Onboard DPI |
+| M1 top left inner | Forward | 52 | `&em06_copy` (Ctrl+C) |
+| M2 top right inner | Backward | 53 | `&em06_paste` (Ctrl+V) |
+| M3 top right outer | Drag scroll | 54 | Onboard drag-scroll mode |
+| M4 bottom right | Right click | 55 | Right click |
+| M5 bottom centre | Wheel click | 56 | Middle tap / host-side zoom gesture |
+| M6 bottom left | Left click | 57 | Left click |
+| M7 side | Ctrl | 58 | Toggle mirrored numbers |
 
-So, somewhat perversely, if you want the side button to put numbers under your left hand, assign it Ctrl in ProtoArc Hub. That gives the dongle a signal it can recognise and translate into a press of M8. The [keymap](../config/halcyon_kyria.keymap) gets to decide what M8 actually does.
+So, somewhat perversely, if you want the side button to put numbers under your left hand, assign it Ctrl in ProtoArc Hub. That gives the dongle a signal it can recognise and translate into a press of M7. The [keymap](../config/halcyon_kyria.keymap) gets to decide what M7 actually does.
 
-M1 and M4 are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
+M0 and M3 are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
 
 [Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#rolling-things)
 
@@ -106,7 +106,7 @@ The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) correc
 
 </details>
 
-Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While M6 is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a Ctrl+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). Ctrl comes straight back up after each step. There's still a brief opportunity for a simultaneous keystroke to coincide with it.
+Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While M5 is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a Ctrl+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). Ctrl comes straight back up after each step. There's still a brief opportunity for a simultaneous keystroke to coincide with it.
 
 ## Power and sleep
 
@@ -145,8 +145,8 @@ After a zero or failed read, the dongle retries after 5 seconds and again 30 sec
 | --- | --- |
 | Tap NAV and then NUM | [Mode transitions](../src/kyria_modes.c) decide which excursion survives. The [ZMK behaviour](../src/behavior_kyria_mode.c) applies the result and runs the timer. |
 | Hold LT5 and turn the dial | [Press and release](../src/behavior_kyria_encoder_mode.c) and [rotation](../src/behavior_kyria_encoder_action.c) share [gesture state](../src/kyria_encoder_state.h). |
-| Press M2 and M3 together | The EM06 input code supplies two positions. The keymap’s combo turns them into Print Screen. |
-| Hold M6 and roll the ball | Movement becomes discrete [zoom steps](../src/behavior_kyria_zoom.c). NUM uses the same code. |
+| Press M1 and M2 together | The EM06 input code supplies two positions. The keymap’s combo turns them into Print Screen. |
+| Hold M5 and roll the ball | Movement becomes discrete [zoom steps](../src/behavior_kyria_zoom.c). NUM uses the same code. |
 | Tap FUNC then LT2 | [Status keys](../src/behavior_kyria_status.c) select a [report](../src/kyria_status.c). The [typing engine](../src/kyria_text.c) handles timing and cancellation. |
 
 The [transition logic](../src/kyria_modes.c) is independent of ZMK. The [behaviour](../src/behavior_kyria_mode.c) handles the timer and layer activation. The tests cover all 96 combinations of a mode and two successive excursions, plus the [actual keymap bindings](../tests/mode_keymap_test.py).

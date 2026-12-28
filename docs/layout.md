@@ -60,7 +60,7 @@ Most of the time I only want something from another layer for a key or two. I ca
 
 As a VIM boi I find this fairly natural. Think of `Ctrl+O` in Insert mode. I can duck out, issue one Normal mode command and go straight back to typing.
 
-Occasionally I want to change where I come back to. If I’m entering a column of figures, I tap M8 to make MNUM my mode. Now I can type a number, tap NAV then Down, and type the next number. The excursion is exactly the same. This time I come back to MNUM.
+Occasionally I want to change where I come back to. If I’m entering a column of figures, I tap M7 to make MNUM my mode. Now I can type a number, tap NAV then Down, and type the next number. The excursion is exactly the same. This time I come back to MNUM.
 
 ```mermaid
 stateDiagram-v2
@@ -81,7 +81,7 @@ stateDiagram-v2
 | Hold the same thumb key while working | Held excursion for as many actions as I like. Release to return to my mode |
 | Start another excursion | Replace the previous one, even if I’m still holding its thumb key |
 | Press LT0 on FUNC, NUM, NAV or SYM | Make that layer my mode. Press LT0 there again to return to Base |
-| Tap M8 | Switch to MNUM or back to Base, ending any excursion |
+| Tap M7 | Switch to MNUM or back to Base, ending any excursion |
 | Press LU1 | Return to Base, end any excursion and cancel Caps Word |
 
 ### What if I change my mind?
@@ -99,7 +99,7 @@ Try the same physical key, RT4, in both orders. Start on Base and keep each tap 
 | NAV → FUNC → RT4 | F7 | Base |
 | FUNC → NAV → RT4 | Home | Base |
 | NAV → LT0 → NUM → RT4 | 7 | NAV |
-| M8 → NAV → RM3 → LT4 (from Base) | Down, then 7 | MNUM |
+| M7 → NAV → RM3 → LT4 (from Base) | Down, then 7 | MNUM |
 
 There’s one [corner case in the experiment](https://github.com/smcateer/zmk-halcyon-config/issues/25#issuecomment-8083605148). If I hold NAV, tap NUM and press RM4 four times, I get `4nnn` in Base. The NUM excursion has replaced NAV. I’d expected the arrows to come back while my thumb was still down. I'm not overly bothered by it, but it does make for a slightly odd experience sitting there holding NAV and typing nnn.
 
@@ -115,15 +115,15 @@ My right-hand number pad has 7, 8, 9 across the top, 4, 5, 6 in the middle and 1
 
 I've just put all the digits under the hand I'm using to select a cell in a spreadsheet.
 
-Hence MNUM (Mirror Number). Tap the side button on the trackball (M8) and the digits are reflected onto the left hand. Same fingers, other hand. I've kept the thumb keys and outside columns, so I still have Tab, Enter, Esc, Delete, &c. It's quite deliberately a mixture of Base and NUM.
+Hence MNUM (Mirror Number). Tap the side button on the trackball (M7) and the digits are reflected onto the left hand. Same fingers, other hand. I've kept the thumb keys and outside columns, so I still have Tab, Enter, Esc, Delete, &c. It's quite deliberately a mixture of Base and NUM.
 
-I started with a one-shot. It turns out quite a lot of the numbers I type have more than one digit. I now use M8 to change **mode**.
+I started with a one-shot. It turns out quite a lot of the numbers I type have more than one digit. I now use M7 to change **mode**.
 
-1. Click in a cell and tap M8.
+1. Click in a cell and tap M7.
 2. Type a number with the left hand.
 3. Tap NAV then Down (RM3) to move down a row, or just click in another cell.
 4. Carry on entering numbers. I'm still in MNUM.
-5. Tap M8 again or hit LU1 when I'm done.
+5. Tap M7 again or hit LU1 when I'm done.
 
 This was a particularly good test of the [new mode model](https://github.com/smcateer/zmk-halcyon-config/commit/c96e61f). I want exactly the same NAV excursion I make from Base, including the bit where I end up back where I started.
 
@@ -133,7 +133,7 @@ On NAV I have Left, Down, Up, Right across the right home row (surprise, surpris
 
 On the left I've got Select All, Undo, Redo, Cut, Copy, Paste, clipboard history and Print Screen. Hold Copy or Paste to add Shift to the shortcut (handy in a terminal).
 
-With the right hand on the trackball I can select some text, copy it with M2, select something else and paste over it with M3. Press M2 and M3 together (within 100 ms) for a screenshot. If I'm already holding a mouse button down with the right hand I can do the editing with the left instead.
+With the right hand on the trackball I can select some text, copy it with M1, select something else and paste over it with M2. Press M1 and M2 together (within 100 ms) for a screenshot. If I'm already holding a mouse button down with the right hand I can do the editing with the left instead.
 
 ## Turning things
 
@@ -175,23 +175,23 @@ The idea for this came from trying to work out what to do with the middle button
 
 | Button | What I get |
 | --- | --- |
-| M1 | Cycle DPI |
-| M2 / M3 | Copy / paste, together for a screenshot |
-| M4 | Drag-scroll |
-| M5 | Right click |
-| M6 | Middle click or zoom |
-| M7 | Left click |
-| M8 | Toggle MNUM |
+| M0 | Cycle DPI |
+| M1 / M2 | Copy / paste, together for a screenshot |
+| M3 | Drag-scroll |
+| M4 | Right click |
+| M5 | Middle click or zoom |
+| M6 | Left click |
+| M7 | Toggle MNUM |
 
 If you're setting one up, see the [rather different assignments in ProtoArc Hub](plumbing.md#button-assignments).
 
-I use M4 to turn the ball into a two-dimensional scroll wheel. I've halved the scroll sensitivity. This led to the mildly interesting question of how to send the computer half a click of a scroll wheel ([plumbing](plumbing.md#half-a-click)).
+I use M3 to turn the ball into a two-dimensional scroll wheel. I've halved the scroll sensitivity. This led to the mildly interesting question of how to send the computer half a click of a scroll wheel ([plumbing](plumbing.md#half-a-click)).
 
 ### Zoom
 
 I quite like middle-clicking a tab to close it. I also quite like holding the middle button and rolling the ball to zoom. What I *don't* particularly want to do at the end of zooming a web page is close it.
 
-So the click happens on release, provided I've held M6 for less than 280 ms and moved the ball less than 12 counts in total. While I'm holding it the pointer stays put. Roll vertically and I get Ctrl+wheel. NUM LT3 and LT4 give me the same zoom out and in respectively.
+So the click happens on release, provided I've held M5 for less than 280 ms and moved the ball less than 12 counts in total. While I'm holding it the pointer stays put. Roll vertically and I get Ctrl+wheel. NUM LT3 and LT4 give me the same zoom out and in respectively.
 
 The [first version](https://github.com/smcateer/zmk-halcyon-config/commit/fa62b03878a77aff03640aa0b2053ef69f1ff8ee) held Ctrl for the gesture. Switching off the mouse and typing T could open a new tab while the dongle waited to notice the disconnect. I tried [discrete plus and minus shortcuts](https://github.com/smcateer/zmk-halcyon-config/commit/e855b2e8ac227a9b51f499d61a98072f8a6a9084), then [went back to wheel events](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4), this time releasing Ctrl after each step.
 

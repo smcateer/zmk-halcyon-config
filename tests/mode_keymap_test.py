@@ -42,4 +42,4 @@ assert resolve("NAV", 7) == "&enc ENC_MODE_RIGHT_NAV_PAGE HOME"
 assert resolve("SYM", 7) == "&kp LESS_THAN"
 assert resolve("MNUM", 4) == "&kp N7"
 assert resolve("NAV", 20) == "&kp DOWN"
-print("All thumb selectors, reset, M8, LT0, encoder routes and RT4 bindings passed")
+print("All thumb selectors, reset, M7, LT0, encoder routes and RT4 bindings passed")

@@ -42,8 +42,10 @@ struct raw_rep {
 
 K_MSGQ_DEFINE(rep_q, sizeof(struct raw_rep), 64, 4);
 
-/* Positions 51..58 are reserved Halcyon module slots, M1..M8. */
-static const uint8_t mouse_positions[] = {KY_M7, KY_M5, KY_M6, KY_M3, KY_M2};
+/* Positions 51..58 are reserved Halcyon module slots, M0..M7.
+ * HID report bit order is left, right, middle, back, forward; it is
+ * independent of the physical EM06 button addresses. */
+static const uint8_t mouse_positions[] = {KY_M6, KY_M4, KY_M5, KY_M2, KY_M1};
 static struct em06_motion motion;
 static void position_event(uint8_t position, bool pressed, int64_t timestamp) {
     raise_zmk_position_state_changed((struct zmk_position_state_changed){
@@ -66,7 +68,7 @@ static void apply_modifier(uint8_t mods, int64_t timestamp) {
     mods &= 1; /* only the dedicated side button is mapped */
     if (mods != prev_modifiers) {
         prev_modifiers = mods;
-        position_event(KY_M8, mods != 0, timestamp);
+        position_event(KY_M7, mods != 0, timestamp);
     }
 }
 
@@ -100,18 +102,18 @@ static void parse_and_inject(const struct raw_rep *r) {
     if (!em06_decode(r->buf, r->len, &decoded)) return;
     if (decoded.kind == EM06_MOUSE) {
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS)
-        // M6 only produces a position event on tap release. Interrupt at press.
+        // M5 only produces a position event on tap release. Interrupt at press.
         if ((decoded.buttons & BIT(2)) && !motion.middle_down) kyria_type_cancel();
 #endif
-        // M6 is a gesture: tap produces the normal middle position event;
+        // M5 is a gesture: tap produces the normal middle position event;
         // held motion becomes discrete zoom chords, without a middle drag.
         apply_buttons(decoded.buttons & ~BIT(2), r->timestamp);
         struct em06_motion_result m = em06_motion_update(
             &motion, (decoded.buttons & BIT(2)) != 0, decoded.x, decoded.y,
             decoded.wheel, decoded.pan, r->timestamp);
         if (m.middle_tap) {
-            position_event(KY_M6, true, r->timestamp);
-            position_event(KY_M6, false, r->timestamp);
+            position_event(KY_M5, true, r->timestamp);
+            position_event(KY_M5, false, r->timestamp);
         }
         if (m.zoom_steps) emit_zoom(m.zoom_steps, r->epoch);
 #if !IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
