@@ -40,15 +40,11 @@ Mouse buttons are zero-counted from top left, clockwise. The side button is `M7`
 
 | Doc | What’s in it |
 | --- | --- |
-| [Hardware](docs/hardware.md) | How I got here, the gear and where I put it all |
-| [Layout](docs/layout.md) | How I use the whole thing. APTMAK, modifiers, modes and excursions, encoders, trackball buttons and gestures, &c. |
+| [Hardware](docs/hardware.md) | The physical setup. The history/development of it. |
+| [Layout](docs/layout.md) | The layout of the whole setup. APTMAK, modifiers, modes and excursions, encoders, trackball buttons and gestures, ... |
 | [Plumbing](docs/plumbing.md) | Getting three Bluetooth devices to play nicely together, power, sleep and a map of the code |
-| [Status](docs/status.md) | Getting the keyboard to tell me what’s going on when they don’t |
+| [Status](docs/status.md) | Getting the keyboard to report it's status by typing out info. |
 | [Build](docs/build.md) | Building, flashing, pairing, testing and rolling back |
-
-## Building and installing
-
-Read the [build and rollback guide](docs/build.md) before flashing. The dongle handles the keymap and the EM06. The halves have their own firmware and sleep settings. **This branch includes the experimental mode model.** Check which branch and commit you’re downloading.
 
 ## Keymap
 
