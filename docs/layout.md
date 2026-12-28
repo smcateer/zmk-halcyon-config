@@ -54,14 +54,45 @@ Occasionally I want to change where I come back to. If I’m entering a column o
 
 I think of this as two registers: the **mode register** remembers where I'm coming back to and the **excursion register** holds the temporary layer and whether I've tapped or am holding its key.
 
+Here are some example states and the events that move me between them. The boxes show the two register values after each event; `M` is the mode and `E` is the excursion.
+
 ```mermaid
 flowchart TD
-    M["Mode register<br/>Base, NUM, NAV, ..."]
-    E["Excursion register<br/>Empty, (layer, tap) or (layer, hold)"]
-    A["Effective layer"]
-    M -->|Excursion empty| A
-    E -->|Excursion populated| A
+    B["M: BASE<br/>E: NONE"]
+    BNH["M: BASE<br/>E: NUM (HOLD)"]
+    BNT["M: BASE<br/>E: NUM (TAP)"]
+    N["M: NUM<br/>E: NONE"]
+    NVH["M: NUM<br/>E: NAV (HOLD)"]
+    NVT["M: NUM<br/>E: NAV (TAP)"]
+    V["M: NAV<br/>E: NONE"]
+    BVH["M: BASE<br/>E: NAV (HOLD)"]
+    MN["M: MNUM<br/>E: NONE"]
+
+    B -->|Press NUM| BNH
+    BNH -->|Release unused - tap| BNT
+    BNH -->|Key action| BNH
+    BNH -->|Release after use| B
+    BNT -->|Action or 1 s timeout| B
+    BNH -->|Lock LT0| N
+    BNT -->|Lock LT0| N
+
+    N -->|Press NAV| NVH
+    NVH -->|Release unused - tap| NVT
+    NVH -->|Release after use| N
+    NVT -->|Action or 1 s timeout| N
+    NVH -->|Lock LT0| V
+    NVT -->|Lock LT0| V
+
+    BNT -->|Press NAV| BVH
+    BVH -->|Escape LU1| B
+    N -->|Unlock LT0 or escape LU1| B
+    V -->|Unlock LT0 or escape LU1| B
+    NVT -->|Escape LU1| B
+    B -->|Tap M7| MN
+    MN -->|Tap M7 or escape LU1| B
 ```
+
+This shows representative transitions rather than every possible combination of layers. In particular, escape works from every state.
 
 An excursion takes precedence over the mode, and clearing it reveals the mode again. There is no stack of layers to unwind.
 
@@ -79,17 +110,6 @@ The transitions, with `L` being the layer selected by its thumb key (<kbd>FUNC</
 | Escape (`LU1`) | Base | Empty |
 
 A dash indicates no change. The held excursion also remembers whether it's been used; only the unused release leaves a tapped one-shot behind. Releases from an excursion that's already been replaced are ignored. Escape also cancels Caps Word.
-
-For example, I could start in Base, tap <kbd>NUM</kbd> and lock it, then tap <kbd>NAV</kbd>. The registers would look like this:
-
-| Action | Mode | Excursion | Effective layer afterwards |
-| --- | --- | --- | --- |
-| Start | Base | Empty | Base |
-| Tap <kbd>NUM</kbd> | Base | `(NUM, tap)` | NUM |
-| Lock (`LT0`) | NUM | Empty | NUM |
-| Tap <kbd>NAV</kbd> | NUM | `(NAV, tap)` | NAV |
-| Press <kbd>Down</kbd> | NUM | Empty | NUM |
-| Escape (`LU1`) | Base | Empty | Base |
 
 ### What if I change my mind?
 
