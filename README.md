@@ -1,39 +1,38 @@
 # Halcyon Kyria + ProtoArc EM06
 
-My ZMK config and general HID documentation for my setup. It consists of a [central dongle from splitkb](https://splitkb.com/), which connects to two [Kyria](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819) halves and a ProtoArc EM06 trackball. The layout is based around [APTMAK by Apsu](https://github.com/Apsu/aptmak). The firmware is based on [splitkb’s default config](https://github.com/splitkb/zmk-halcyon-config) and is heavily vibe-coded from that starting-point.
+My ZMK config (and general HID setup documentation). TLDR:
+* [Kyria wireless split ergo colstaggered](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819)
+* [ProtoArc EM06 trackball](https://www.protoarc.com/products/em06-customizable-finger-trackball-mouse). The layout is based around [APTMAK by Apsu](https://github.com/Apsu/aptmak)
+* keyboard and mouse connected to a [wireless central dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle?_pos=1&_sid=e85badfc1&_ss=r) running ZMK
 
 ![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
 
 ## Design philosophy
 
-* Ergonomics is the central consideration - I spend a fair chunk of my life staring at a screen for work and this is all about making that poor lifestyle choice as healthy as possible.
-* Pragmatism over idealism - at the end of the day, I need to use this thing to get my work done.
-* As a VIM boi, I prefer sequences of keys (change mode, hit key) to chords (Twister for fingers).
-* Treat the keyboard and trackball as a single input device both participating equally in the I/O logic.
-* Designed for the way I work (either with both hands on the keyboard, or with my left on the keyboard and my right on the trackball).
-* Keep the intelligence in the firmware so I can take it with me from one computer to another (changing shortcuts on the computers if necessary).
-* Keep experimenting, keep breaking things ... butter-up and go again.
-* Given the choice, I'll take a vibe-coded feature, over coding every line by hand and settling for less.
-
-## Hardware
-
-A wrist injury [set me on a path](docs/hardware.md#how-i-got-here) through a succession of off-the-shelf ergonomic keyboards to my current [insane setup](docs/hardware.md#other-stuff) (not just the HIDs, BTW).
-
-| Part | What I use |
-| --- | --- |
-| Dongle | [Split KB Halcyon Dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle) |
-| Keyboard | [Split KB Halcyon Kyria](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819) |
-| Trackball | [ProtoArc EM06](https://www.protoarc.com/products/em06-customizable-finger-trackball-mouse) |
-
-I’m also experimenting with [custom switch stems](docs/hardware.md#switch-stems). I’ll link the designs when they have a repo.
+* Ergonomics is the central consideration - I spend a fair chunk of my life staring at a screen for work and this is all about making that poor lifestyle choice as healthy as possible
+* Don't look down - almost all keys adjacent to home keys, use layers (or modes) over reaching
+* Layout optimization - obstinate refusal to be subject to the QUERTY accident of history  
+* Keep experimenting, keep breaking things ... butter-up and go again
+* Given the choice, I'll take a vibe-coded feature, over coding puritanism and settling for less
 
 ## Key addresses
 
-I name keys by half, row and position. The first letter is the half (`L` or `R`). The second is the row (`T` for top, `M` for middle, `B` for bottom, `U` for upper thumb and `L` for lower thumb). Count inwards from the outside edge of each half, starting at `0`.
+Putting this here because I do use this a lot throughout.
 
-So `RT0` is the outermost key on the right top row and `RT5` is the innermost. `LL3` is the fourth key in from the outside on the left lower thumb row. These are physical positions and don’t change with the layer.
+Halves:
+* `L` = left
+* `R` = right
 
-I number the trackball buttons `M1`–`M7` clockwise from the top-left button, with `M8` the side button.
+Rows:
+* `T` = top
+* `M` = middle
+* `B` = bottom
+* `U` = upper thumb keys
+* `L` = lower thumb keys
+
+Columns are zero-counted from the outside in.
+
+Mouse buttons are one-counted from top-right, clockwise. The side button is `M8`. (TODO: change this to zero-counting.)
 
 ![Key addresses](./docs/images/key-addresses.svg)
 
