@@ -52,6 +52,6 @@ Read the [build and rollback guide](docs/build.md) before flashing. The dongle h
 
 ## Keymap
 
-[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fexperimental-kyria-modes%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
+[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fdocs-kyria-feature-guides%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
 
 ![Kyria and EM06 keymap: all layers, including M0–M7](./diagrams/halcyon_kyria.svg)
