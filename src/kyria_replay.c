@@ -7,6 +7,7 @@
 #include <zmk/events/sensor_event.h>
 #include <zmk/ble_mouse_host.h>
 #include <zmk/keymap.h>
+#include <zmk/endpoints.h>
 #include <stdlib.h>
 #include <string.h>
 #include "kyria_replay.h"
@@ -34,16 +35,19 @@ static void edge(int p, bool down, bool cancel) {
 }
 
 static void stop(void) {
+    bool cleanup = state == RUNNING || state == DONE || state == READY;
     state = ABORTED;
     k_work_cancel_delayable(&timer);
     for (unsigned p=0; p<ARRAY_SIZE(owned); p++)
         if (owned[p]) edge(p, false, true);
+    if (cleanup) kyria_replay_base();
 }
 
 static bool neutral(void) {
     for (unsigned p=0; p<ARRAY_SIZE(owned); p++)
         if (kyria_state.held[p]) return false;
-    return zmk_keymap_highest_layer_active() == 0;
+    return zmk_keymap_highest_layer_active() == 0 &&
+           zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_USB;
 }
 
 bool replay_physical(unsigned p, bool down) {
@@ -64,7 +68,8 @@ bool replay_physical(unsigned p, bool down) {
 
 static void tick(struct k_work *work) {
     if (state != RUNNING) return;
-    if (k_uptime_get() - last_contact > 750) {
+    if (k_uptime_get() - last_contact > 750 ||
+        zmk_endpoint_get_selected().transport != ZMK_TRANSPORT_USB) {
         stop();
         return;
     }
@@ -146,6 +151,7 @@ static void command(char *line) {
         snprintk(buf,sizeof(buf),"%u %u",state,cursor);
         return reply(buf);
     } else if (!strcmp(line,"CLEAR") && (state==READY || state==DONE)) {
+        if (state == DONE) kyria_replay_base();
         state=READY;
         count=cursor=0;
         memset(planned,0,sizeof(planned));

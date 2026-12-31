@@ -203,6 +203,10 @@ def guide(reader, steps, out):
 
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=="--replay":
+        import replay
+        del sys.argv[1]
+        return replay.main()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="list Linux input interfaces")
     parser.add_argument("--check", metavar="PLAN", help="preview instructions offline")
@@ -252,6 +256,6 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except ModuleNotFoundError:
-        sys.exit("Install python3-evdev for live tests")
-    except (OSError, ValueError, EOFError, KeyboardInterrupt) as error:
+        sys.exit("Install python3-evdev and python3-serial for live tests")
+    except (OSError, ValueError, KeyError, TypeError, EOFError, KeyboardInterrupt) as error:
         sys.exit(f"Stopped. {error}")

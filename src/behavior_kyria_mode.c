@@ -93,3 +93,13 @@ static const struct behavior_driver_api api = {.binding_pressed = press, .bindin
     BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, &cfg_##n, POST_KERNEL,                  \
                             CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &api);
 DT_INST_FOREACH_STATUS_OKAY(MODE_INSTANCE)
+
+#ifdef CONFIG_KYRIA_REPLAY
+// Abort or a failed mode test must not strand the next real press on a layer.
+void kyria_replay_base(void) {
+    k_mutex_lock(&mode_lock, K_FOREVER);
+    state = (struct kyria_modes){0};
+    apply();
+    k_mutex_unlock(&mode_lock);
+}
+#endif

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Ordered keyboard and trackball taps",
+    "inputs": [[0,"down","LT1"],[40,"up","LT1"],[90,"down","M6"],[130,"up","M6"],[190,"down","M4"],[230,"up","M4"]],
+    "expected": [["down","KEY_V"],["up","KEY_V"],["down","BTN_LEFT"],["up","BTN_LEFT"],["down","BTN_RIGHT"],["up","BTN_RIGHT"]]
+  },
+  {
+    "name": "Middle tap",
+    "inputs": [[0,"down","M5"],[90,"up","M5"]],
+    "expected": [["down","BTN_MIDDLE"],["up","BTN_MIDDLE"]]
+  },
+  {
+    "name": "Two half movements give one zoom step",
+    "inputs": [[0,"down","M5"],[30,"move",0,-48],[50,"move",0,-48],[100,"up","M5"]],
+    "expected": [["down","KEY_LEFTCTRL"],["wheel",1],["up","KEY_LEFTCTRL"]]
+  },
+  {
+    "name": "Zoom preserves an existing Ctrl owner",
+    "inputs": [[0,"down","LM3"],[360,"down","M5"],[390,"move",0,-96],[440,"up","M5"],[500,"up","LM3"]],
+    "expected": [["down","KEY_LEFTCTRL"],["wheel",1],["up","KEY_LEFTCTRL"]]
+  },
+  {
+    "name": "Drag preserves movement boundaries",
+    "inputs": [[0,"move",10,0],[40,"down","M6"],[80,"move",20,0],[120,"up","M6"],[160,"move",30,0]],
+    "expected": [["move",10,0],["down","BTN_LEFT"],["move",20,0],["up","BTN_LEFT"],["move",30,0]]
+  },
+  {
+    "name": "Half-detent conversion on both axes",
+    "inputs": [[0,"scroll",2,0],[80,"scroll",0,-2]],
+    "expected": [["wheel",1],["pan",-1]]
+  },
+  {
+    "name": "Screenshot combo",
+    "inputs": [[0,"down","M1"],[35,"down","M2"],[90,"up","M1"],[125,"up","M2"]],
+    "expected": [["down","KEY_SYSRQ"],["up","KEY_SYSRQ"]]
+  },
+  {
+    "name": "Left task switch and Alt release",
+    "inputs": [[0,"down","LT5"],[50,"turn","left",1],[150,"up","LT5"]],
+    "expected": [["down","KEY_LEFTALT"],["down","KEY_TAB"],["up","KEY_TAB"],["up","KEY_LEFTALT"]]
+  },
+  {
+    "name": "NAV right detent then return to Base",
+    "inputs": [[0,"down","LL4"],[80,"turn","right",1],[175,"up","LL4"],[230,"down","LT2"],[275,"up","LT2"]],
+    "expected": [["down","KEY_RIGHT"],["up","KEY_RIGHT"],["down","KEY_W"],["up","KEY_W"]]
+  },
+  {
+    "name": "Mirrored five then toggle back",
+    "inputs": [[0,"down","M7"],[30,"up","M7"],[70,"down","LM3"],[115,"up","LM3"],[170,"down","M7"],[215,"up","M7"]],
+    "expected": [["down","KEY_5"],["up","KEY_5"]]
+  }
+]

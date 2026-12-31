@@ -18,6 +18,7 @@
 #include "em06_internal.h"
 
 #include "em06_adapter.h"
+#include "kyria_replay.h"
 static struct em06_buttons buttons;
 static atomic_t release_pending;
 static atomic_t report_epoch;
@@ -41,6 +42,9 @@ BUILD_ASSERT(ZMK_KEYMAP_LEN == KYRIA_POSITION_COUNT, "Expected combined Kyria/EM
 
 static uint32_t current_epoch;
 static void deliver(struct kyria_input e) {
+#ifdef CONFIG_KYRIA_REPLAY
+    if (e.kind == KY_EDGE) replay_physical(e.edge.position, e.edge.down);
+#endif
     uint32_t start = k_cycle_get_32();
     struct decision d = kyria_dispatch(e);
     if (e.kind == KY_FRAME) {

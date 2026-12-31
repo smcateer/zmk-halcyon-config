@@ -76,6 +76,9 @@ static void run(struct k_work *work) {
     if (valid) {
         kyria_sample(KY_SPLIT_WAIT, s.arrived);
         if (s.event.type == ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT) {
+#ifdef CONFIG_KYRIA_REPLAY
+            replay_physical(KYRIA_POSITION_COUNT, true);
+#endif
             struct zmk_sensor_event sensor = {.timestamp = s.at, .channel_data_size = 1,
                 .sensor_index = s.event.data.sensor_event.sensor_index};
             sensor.channel_data[0] = s.event.data.sensor_event.channel_data;
