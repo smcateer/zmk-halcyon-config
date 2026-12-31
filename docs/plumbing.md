@@ -189,5 +189,3 @@ The [render script](../scripts/render_kyria.py) turns the ZMK keymap into input 
 I’d start by recording the sequence of events for a clean reconnect, a refused map read and a disconnect halfway through discovery. Then I’d try moving the decisions about retries and fallback into functions I could test with those sequences, leaving the Bluetooth calls in the host. I’d still test all three paths with the actual EM06.
 
 I'd also like to time reconnects with the halves waking in different orders. It's one of those things that's quite hard to investigate by continually reflashing the dongle and then sitting there watching it.
-
-[Layout](layout.md) · [Status](status.md) · [Build](build.md)
