@@ -10,10 +10,15 @@ flowchart TD
     R[Right half] -->|BLE| S
     M[ProtoArc EM06] -->|BLE| H
     subgraph D[Halcyon USB dongle]
-        S[Split central] --> K[ZMK keymap and behaviours]
-        H[Bluetooth HID host] -->|Buttons| K
-        H -->|Ball and wheel| P[Pointing and gestures]
-        K --> O[HID reports]
+        S[Split central] --> SQ[Split queue · 64 entries]
+        H[Bluetooth HID host] --> HQ[EM06 queue · 64 entries]
+        SQ -->|Keys and encoder turns| I[Shared input resolver]
+        HQ -->|Buttons and motion| I
+        I -->|Positions| K[ZMK keymap and behaviours]
+        I -->|Detents| E[Encoder actions]
+        I -->|Movement and zoom| P[Pointer and zoom output]
+        K --> O[USB HID reports]
+        E --> O
         P --> O
     end
     O -->|USB| C[Computer]
@@ -24,6 +29,12 @@ The dongle is the bit doing most of the thinking. The computer gets keyboard and
 [ZMK](../config/west.yml) supplies the keyboard firmware, sitting on top of Zephyr (which amongst other things deals with the Bluetooth stack). There's a fair bit of [custom code](../src) running on the dongle to get the behaviour described in the [layout](layout.md).
 
 I'm largely not across the details of how all this hangs together. I've got a rather better idea of what I want it to do and I've spent quite a bit of time testing whether it does it.
+
+The two queues share a worker thread. Each takes one item at a time, so a keypress can get through while there’s still a backlog of ball movement. Each queue preserves its own arrival order. A slow USB write can still hold up both.
+
+The [resolver](../src/kyria_input.h) knows which positions are physically down, even while ZMK is deciding whether a home row key is a tap or a hold. That’s how a key on one device can affect movement on another. The [routes](../config/input_routes.h) enable `M5` zoom. The precision and fast-scroll examples are switched off. The [keymap](../config/halcyon_kyria.keymap) still decides what an ordinary keypress means.
+
+See [input ordering and recovery](unified.md#ordering-and-failure) and [how to test the setup](hardware-tests.md).
 
 ## Follow a keypress
 
@@ -44,7 +55,7 @@ Configure these required button assignments in **ProtoArc Hub** before pairing t
 | `M2` top right inner | Backward | 62 | `&em06_paste` (<kbd>Ctrl</kbd>+<kbd>V</kbd>) |
 | `M3` top right outer | Drag scroll | 63 | Onboard drag-scroll mode |
 | `M4` bottom right | Right click | 64 | Right click |
-| `M5` bottom centre | Wheel click | 65 | Middle tap / host-side zoom gesture |
+| `M5` bottom centre | Wheel click | 65 | Middle tap / dongle zoom gesture |
 | `M6` bottom left | Left click | 66 | Left click |
 | `M7` side | <kbd>Ctrl</kbd> | 67 | Toggle mirrored numbers |
 
@@ -52,7 +63,7 @@ So, somewhat perversely, if you want the side button to put numbers under your l
 
 `M0` and `M3` are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
 
-[Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#rolling-things)
+[Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#trackball-integration)
 
 ### Experiments with button assignments
 
@@ -117,7 +128,7 @@ If the computer only understands whole clicks I hang on to the remainder. If the
 
 Both wheel axes retain half the original scroll sensitivity. The dongle enables `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING` and exposes the standard HID Resolution Multiplier feature. Feature values 0–15 represent multipliers 1–16. Raw EM06 wheel/pan counts are converted in the pointing listener into half-detents at the selected host's negotiated resolution. At multiplier 16, each incoming count becomes eight HID counts. At multiplier 1, signed remainder accumulation produces a conventional tick every two counts. Separate accumulators handle direction reversals and reset on multiplier, endpoint or EM06 report-epoch changes. Encoder scrolling retains whole-detent speed. Zoom is independent of this conversion.
 
-The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) corrects the pinned listener's scaling, starts feature values at zero until negotiated, sets the USB feature report ID and resets USB feature state on reset/disconnect. The outbound descriptor changes. The inbound EM06 descriptor does not. Hosts may cache descriptors. Unplug/replug USB, or re-pair the computer-side BLE profile if necessary. Actual visual smoothness depends on OS and application support.
+The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) corrects the pinned listener's scaling, starts feature values at zero until negotiated, sets the USB feature report ID and resets USB feature state on reset/disconnect. The same patch instruments USB waits and completions for the [timing report](unified.md#measuring-the-dongle). The outbound descriptor changes. The inbound EM06 descriptor does not. Hosts may cache descriptors. Unplug/replug USB, or re-pair the computer-side BLE profile if necessary. Actual visual smoothness depends on OS and application support.
 
 </details>
 

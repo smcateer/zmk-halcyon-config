@@ -2,23 +2,24 @@
 
 ## Getting the firmware
 
-I build with [GitHub Actions](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml). Choose a successful run for the branch and commit you want and download its firmware artifact. The [build matrix](../build.yaml) names the three targets. Save a known working build before changing anything.
+I build with [GitHub Actions](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml). Choose a successful run for the branch and commit you want and download its firmware artifact. The [build matrix](../build.yaml) produces four images for three devices. Save a known working build before changing anything.
 
 ## Which device needs flashing?
 
 | Image | Device | When I use it |
 | --- | --- | --- |
 | `kyria-dongle.uf2` | USB dongle | Keymap, modes, gestures, status or EM06 changes |
+| `kyria-replay.uf2` | USB dongle | [Automatic replay](hardware-tests.md#automatic-replay) only. Replaces Studio on the serial port. |
 | `kyria-left.uf2` | Left half | Left peripheral firmware, including sleep settings |
 | `kyria-right.uf2` | Right half | Right peripheral firmware, including sleep settings |
 
-Put the target device into its UF2 bootloader by double-tapping the reset button and copy the matching file to the mounted drive. It will copy, then disconnect often throwing an error which is normal (depends on OS). With compatible halves already installed, most changes only need the dongle flashed. An example of something that does require reflashing the halves themselves as the [sleep settings](plumbing.md#power-and-sleep).
+Put the target device into its UF2 bootloader by double-tapping the reset button and copy the matching file to the mounted drive. It will copy, then disconnect often throwing an error which is normal (depends on OS). With compatible halves already installed, most changes only need the dongle flashed. Changing the [sleep settings](plumbing.md#power-and-sleep) requires flashing the halves.
 
 ## Combined input layout upgrade
 
 The unified layout has 68 positions. The first 60 matrix entries are unchanged, including the ten Halcyon module inputs. `M0`–`M7` now occupy positions 60–67. The full layout is selected by default; the original keys-only Studio layout remains selectable and uses an explicit position map.
 
-For the first upgrade from the old 60-position firmware, save a working set of all three UF2s and flash both halves, then the dongle, from the same build. Do not use a settings-reset image. Bluetooth bonds and ProtoArc Hub assignments are unchanged.
+For the first upgrade from the old 60-position firmware, save a working set of the three everyday images (left, right and ordinary dongle) and flash both halves, then the dongle, from the same build. Do not use a settings-reset image. Bluetooth bonds and ProtoArc Hub assignments are unchanged.
 
 The dongle moves any saved ZMK Studio bindings at the old mouse positions (51–58) to their new positions (60–67) once, before loading ordinary keymap settings. It leaves all unrelated settings alone. If the storage migration fails, the firmware deliberately stops rather than starting with potentially misplaced bindings; boot the previous firmware to recover and inspect the storage. Studio binding migration has mock tests but has not yet been verified on hardware. If you used Studio to override mouse bindings, record those overrides before upgrading or rolling back. Avoid using the old firmware to make new Studio mouse overrides after the migration (the one-time marker remains saved). For rollback across this change use the corresponding three older firmware images, and restore any custom mouse bindings by address.
 
@@ -42,6 +43,8 @@ Read the [pairing limitations](plumbing.md#the-bluetooth-rabbit-hole) first. Pai
 For an ordinary reconnect, wake both halves and give the bonded trackball time to reconnect automatically. Check `LT2` before deciding to pair again.
 
 ## Checking the build
+
+Run the [guided physical tests](hardware-tests.md#repeat-the-physical-load-test) on either dongle image. After automatic replay, flash `kyria-dongle.uf2` from the same build to restore Studio. Leave compatible halves and bonds alone.
 
 * In a blank editor with modifiers released, tap <kbd>FUNC</kbd> then `LT1`. Check the dongle commit and both half batteries.
 * Tap <kbd>FUNC</kbd> then `LT2`. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).

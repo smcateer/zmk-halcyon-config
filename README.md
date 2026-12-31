@@ -50,11 +50,12 @@ The addresses, matrix positions and geometry are defined in [layout.json](config
 | [Hardware](docs/hardware.md) | The physical setup. The history/development of it. |
 | [Layout](docs/layout.md) | The layout of the whole setup. APTMAK, modifiers, modes and excursions, encoders, trackball buttons and gestures, ... |
 | [Plumbing](docs/plumbing.md) | Getting three Bluetooth devices to play nicely together, power, sleep and a map of the code |
-| [Status](docs/status.md) | Getting the keyboard to report it's status by typing out info. |
+| [Status](docs/status.md) | Getting the keyboard to report its status by typing out info. |
+| [Hardware tests](docs/hardware-tests.md) | Guided routines, automatic replay and measured results |
 | [Build](docs/build.md) | Building, flashing, pairing, testing and rolling back |
 
 ## Keymap
 
-[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Funified-input-layout%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
+[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fexperimental-unified-input%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
 
 ![Kyria and EM06 keymap: all layers, including M0–M7](./diagrams/halcyon_kyria.svg)

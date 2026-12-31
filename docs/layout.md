@@ -21,6 +21,8 @@ The only thing still I find frustrating about APTMAK is that there are quite a f
 
 ## Home row modifiers
 
+When home row modifiers are enabled by the prior-idle rule, the intended hold threshold is 280 ms. In [replay testing](hardware-tests.md#2027-01-01-test-results), 280 ms still gave a tap and 281 ms gave a hold.
+
 Take away the bottom row of a conventional keyboard and you've got to find somewhere to put <kbd>Ctrl</kbd>, <kbd>Shift</kbd>, <kbd>Alt</kbd>, &c. I have them on the home row, in the same order on both hands counting in from the outside.
 
 | Hold | Left | Right |
@@ -117,8 +119,8 @@ Press the left dial on Base for <kbd>GUI</kbd>+<kbd>Tab</kbd>
 The logic on the encoder mod keys is as follows:
 
 * tap and release without turning the encoder
-    * hold less than 250 ms - get a the underlying tap action (<kbd>P</kbd>, <kbd>B</kbd>, <kbd>J</kbd> or <kbd>L</kbd> on `BASE`)
-    * hold longer than 250 ms - nothing happens (interpreted as an aborted encoder mod)
+    * hold less than 250 ms - get the underlying tap action (<kbd>P</kbd>, <kbd>B</kbd>, <kbd>J</kbd> or <kbd>L</kbd> on `BASE`)
+    * hold for 250 ms or more - nothing happens (interpreted as an aborted encoder mod)
 * tap and turn the encoder before release - start firing off the encoder actions
 
 Note that for the app flipping, the sequence is
@@ -153,11 +155,9 @@ Similar to the trackball's inbuilt drag-scroll (<kbd>M3</kbd>), I have <kbd>M5</
 
 I quite like middle-clicking a tab to close it. I also quite like holding the middle button and rolling the ball to zoom. What I *don't* particularly want to do at the end of zooming a web page is close it.
 
-To facilitate this, <kbd>M5</kbd> is set as a hold/tap 
-* button press - do nothing
-* button release 
-    * if held for less than 280 ms and the trackball is moved less than 12 counts - emit middle tap
-    * otherwise - go into drag-zoom mode until the button is released, with no signal 
+When I press `M5`, the dongle waits before sending a middle click. While I hold it, rolling vertically zooms in or out. Each 96 counts of net vertical movement gives one zoom step, up to four per report. Ordinary pointer movement and scrolling are suppressed during the hold.
+
+Releasing the button gives a middle click only if the hold was strictly shorter than 280 ms and total travel across both axes was under 12 counts. So a little movement can cancel a click without producing a zoom step. A long stationary hold does nothing.
 
 ## Odds and ends
 

@@ -1,6 +1,6 @@
 # Unified input experiment
 
-Baseline [85fe6b5](https://github.com/smcateer/zmk-halcyon-config/tree/85fe6b5). The figures in the budget refer to the dongle. [Pinned ZMK](https://github.com/smcateer/zmk/tree/7a494107eb2da56e42c7514d4d7acb039b980715/app/src) imports [Zephyr](https://github.com/zmkfirmware/zephyr/tree/v4.1.0%2Bzmk-fixes).
+Baseline [85fe6b5](https://github.com/smcateer/zmk-halcyon-config/tree/85fe6b5). The figures in the budget refer to the dongle. [Baseline ZMK](https://github.com/smcateer/zmk/tree/7a494107eb2da56e42c7514d4d7acb039b980715/app/src) imports [Zephyr](https://github.com/zmkfirmware/zephyr/tree/v4.1.0%2Bzmk-fixes).
 
 ## Before
 
@@ -33,7 +33,7 @@ Target p99 below 1 ms before transport for ordinary decisions, no lost edges or 
 
 ![Inputs and output paths](images/input.svg)
 
-The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...37005e670fee3ea758fb35f87aa7680a122cdf3c) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The original branch still pins the original fork. The current upstream [pointing Kconfig](https://github.com/zmkfirmware/zmk/blob/main/app/src/pointing/Kconfig) still selects the thread priority override unconditionally.
+The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...e905dcf17c422118f406ab5bd38a13c55a3d09d9) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The [current pin](../config/west.yml) also includes hold-tap deadline changes. The [280 ms replay case](hardware-tests.md#2027-01-01-test-results) still fails. The original branch still pins the original fork. The current upstream [pointing Kconfig](https://github.com/zmkfirmware/zmk/blob/main/app/src/pointing/Kconfig) still selects the thread priority override unconditionally.
 
 [Physical events](../src/kyria_input.h) carry a source and dongle uptime in milliseconds. An edge has an address, state and cancellation flag. A turn has a side and signed count. A frame carries signed x, y, wheel and pan together. Source is a split slot for edges from a half, a sensor index for turns and ZMK's local source for the EM06. Pairing order doesn't determine handedness.
 
@@ -47,7 +47,7 @@ The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d
 
 Two independent 64-entry FIFOs share the system workqueue. Each worker takes one item and resubmits at the tail if needed. BLE callbacks copy and schedule. They never wait for HID. A steady stream from one producer can't fill the other's queue. A slow USB write can still delay both. There's no lock held over behaviour dispatch or USB I/O.
 
-Order within each FIFO is arrival order. Across FIFOs the worker which runs first wins, including ties. This deliberately allows a new edge to pass a backlog of old frames. We don't sort by clocks on independent devices. Within a report all button changes precede displacement. Split timestamps are now taken before queueing, which can affect borderline taps. Timers run in workqueue order, with ZMK's captured timestamps and the mode deadline recheck. Physical state updates before delayed ZMK decisions. Only the physical adapters enter the resolver. Replayed positions and generated keycodes can't feed it again.
+Order within each FIFO is arrival order. Across FIFOs the worker which runs first wins, including ties. This deliberately allows a new edge to pass a backlog of old frames. We don't sort by clocks on independent devices. Within a report all button changes precede displacement. Split timestamps are now taken before queueing, which can affect borderline taps. Timers run in workqueue order, with ZMK's captured timestamps and the mode deadline recheck. Physical state updates before delayed ZMK decisions. The dedicated test image can inject synthetic inputs at the resolver. ZMK’s own combo replays and generated keycodes cannot feed back into it.
 
 On split disconnect the slot epoch changes. Cleanup releases delivered positions before processing new samples. Old queued events for that slot are skipped. Overflow drops the split backlog and releases both slots. Held keys may need releasing and pressing again. The EM06 retains its own epoch, purge and disconnect-on-overflow policy. An item already being processed can finish. Ordinary ZMK releases can complete a pending tap, including after a disconnect. Already accepted macros and detents can finish too. No guarantee of delivery after endpoint failure. The special cleanup for a pending zoom never clicks.
 
@@ -56,6 +56,8 @@ On split disconnect the slot epoch changes. Cleanup releases delivered positions
 For another device, allocate distinct positions in [layout.json](../config/layout.json), regenerate the layout, map the device's reports to the same edges and frames, and provide disconnect cleanup. A replacement ball can use all eight positions. For another transformation, add a route and a replay test, then change the relevant case in the resolver. Preserve the source divisor when converting scroll units. A second simultaneous ball would need separate gesture and fractional state.
 
 ## Reproducing the tests
+
+For [guided tests and automatic replay](hardware-tests.md), start with the hardware guide. The following checks run on a development machine without a dongle.
 
 From a checkout of this branch with a C compiler and Python 3, run
 
@@ -93,13 +95,15 @@ sudo timeout 30s stdbuf -oL evtest /dev/input/eventN | python3 scripts/input_gap
 
 3. Compare frame rate and gap percentiles over several runs. This measures Linux delivery spacing. Stopping the ball, RF conditions and hand speed all affect it. For a cleaner comparison keep DPI, USB port and host fixed.
 4. On the experimental build, tap <kbd>FUNC</kbd> then `LT1` in a blank editor after each run. Save the output. Reboot between workloads for fresh cumulative statistics. `Q` is the larger observed queue depth, `Drop` counts failed admissions, including refused encoder taps, and `USBerr` counts failed keyboard or mouse USB calls. One overflow can discard multiple events. `Free` is unused system work stack in bytes from Zephyr's fill pattern.
-5. The timing rows show count, p50, p95, p99 and maximum in microseconds. `ballQ` and `splitQ` cover submission to service. `route` times the common decision only. `edge` includes synchronous ZMK listeners, `frame` includes pointing or zoom, and `usb` covers keyboard and mouse submission including ready waits. These overlap. They exclude deferred completion, host receipt and time before BLE delivery. Percentiles are histogram upper bounds capped at the observed maximum. The 32768 Hz clock resolves about 30.5 µs. A zero means the sample fit between ticks. Status typing itself adds USB samples to later readings.
+5. The timing rows show count, p50, p95, p99 and maximum in microseconds. `ballQ` and `splitQ` cover submission to service. `route` times the common decision only. `edge` includes synchronous ZMK listeners, `frame` includes pointing or zoom, and `usb` covers keyboard and mouse submission including ready waits. `usbWait` measures waiting for the previous transfer, `usbTX` measures submission to the USB ready callback and `inputUSB` spans queue arrival or replay injection to that callback for directly associated reports. These intervals overlap. They exclude deferred completion, host receipt and time before BLE delivery. Percentiles are histogram upper bounds capped at the observed maximum. The 32768 Hz clock resolves about 30.5 µs. A zero means the sample fit between ticks. Status typing itself adds USB samples to later readings.
 6. Separately check drag across mode changes, wheel and pan reversals, `M1`+`M2`, `M7`, short and aborted `M5`, zoom while physically holding <kbd>Ctrl</kbd>, typing during zoom, <kbd>Alt</kbd> release, status interruption, a held button at power-off, reconnect, sleep and battery reporting. The known `M5`+`M7` hardware conflict still applies.
 7. Roll back by copying the saved baseline dongle image in bootloader mode. No settings reset. Build any revision with [Build ZMK firmware](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml) on its branch, or use the linked successful run for a specific commit.
 
 ## Verification record
 
-[Build 261](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289446) at `3c4d230` produced the three firmware images. [Host regression tests](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289016) passed. The subsequent EM06 queue and metrics test additions also passed locally with UBSan, along with the optional one-slot test against the pinned fork. Firmware sources unchanged since that build.
+The [January tests](hardware-tests.md#2027-01-01-test-results) used [build 7377f24](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52927200805), which includes a separate replay image. The memory comparison below is for the earlier three-image build.
+
+[Build 261](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289446) at `3c4d230` produced the three firmware images. [Host regression tests](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289016) passed. The subsequent EM06 queue and metrics test additions also passed locally with UBSan, along with the optional one-slot test against the pinned fork.
 
 | Target | Baseline flash B | Experimental flash B | Baseline RAM B | Experimental RAM B |
 |---|---:|---:|---:|---:|
@@ -109,4 +113,4 @@ sudo timeout 30s stdbuf -oL evtest /dev/input/eventN | python3 scripts/input_gap
 
 The [dongle log](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289446/job/163763725105) confirms synchronous input, stack initialisation and a 3072 B system work stack. Net cost including diagnostics is 2556 B flash and 2240 B RAM. The original idle sleep timeout warning on the dongle, USB warning on the halves and upstream deprecation warnings remain. No power settings changed.
 
-I'd trial this on the dongle. The cost is an extra branch of ZMK, two queue policies and more code overall. In return the device adapter has no layout decisions, whole reports remain ordered and changing a held effect is a small configuration edit. The sub-millisecond target, stack margin, power use, feel under load and recovery with actual paired devices remain unverified. Collect the readings above before deciding whether to adopt it. In particular watch the tail of the queue waits during four-step zoom bursts. Twelve USB submissions in one report can still hold up the next worker.
+Typing and encoder use both sustained about 125 Hz in the second physical run. We have no controlled comparison of pointer smoothness against the original firmware. Power consumption, recovery under faults on real hardware and queue delays during four-step zoom bursts still warrant testing. A burst can submit twelve USB reports before the next worker runs.

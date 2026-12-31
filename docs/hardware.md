@@ -53,7 +53,7 @@ My typing [layout](layout.md#typing) ([APTMAK](https://github.com/Apsu/aptmak)) 
 
 ### Rotary encoders
 
-I didn't put much thought into the [encoders](layout.md#turning-things) when I bought the Kyria, I just knew I didn't want screens of trackpads and defaulted to encoders. But I wouldn't be without them now. They offer a mode of input very well suited to certain types of interaction.
+I didn't put much thought into the [encoders](layout.md#encoders) when I bought the Kyria, I just knew I didn't want screens of trackpads and defaulted to encoders. But I wouldn't be without them now. They offer a mode of input very well suited to certain types of interaction.
 
 An example is virtual workspace selection. I use 5 virtual desktops arrayed horizontally. With an encoder I can
 
@@ -70,7 +70,7 @@ A few other things just feel *right* with an encoder.
 
 ## Trackball
 
-I went from regular mouses, to a Logitech vertical mouse to an Elecom HUGE Plus trackball and shortly after that to the [ProtoArc EM06](layout.md#rolling-things). The particularly neat thing about the current setup is that the EM06 also pairs with the dongle as an extension of the keyboard setup. This allows me to have the mouse participate in the keymap just like any other part of the keyboard.
+I went from regular mouses, to a Logitech vertical mouse to an Elecom HUGE Plus trackball and shortly after that to the [ProtoArc EM06](layout.md#trackball-integration). The particularly neat thing about the current setup is that the EM06 also pairs with the dongle as an extension of the keyboard setup. This allows me to have the mouse participate in the keymap just like any other part of the keyboard.
 
 * mouse buttons can have different outputs depending on layers selected on the keyboard
 * buttons on the mouse can activate layers on the keyboard
