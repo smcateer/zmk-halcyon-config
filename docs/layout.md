@@ -131,45 +131,46 @@ Note that for the app flipping, the sequence is
 
 ## Trackball integration
 
+My EM06 trackball connects to the dongle along with hte keyboard halves and button-presses are intercepted and interpreted by the dongle. Note that here are only 5 mouse buttons that you can assign on Protoarc Hub - but I have <kbd>M7</kbd> emitting <kbd>Ctrl</kbd> when pressed. The other two buttons <kbd>M0</kbd> and <kbd>M3</kbd> are handled by the trackball itself (DPI cycling and tap to drag, resp.)
+
 | Button | What I get |
 | --- | --- |
-| `M0` | Cycle DPI |
-| `M1` / `M2` | Copy / paste, together for a screenshot |
-| `M3` | Drag-scroll |
+| `M0` | Cycle DPI (handled by mouse)|
+| `M1` / `M2` | Copy / paste, combo for a screenshot |
+| `M3` | Drag-scroll (handled by mouse) |
 | `M4` | Right click |
-| `M5` | Middle click or zoom |
+| `M5` | Middle click or hold and roll trackball up/down zoom |
 | `M6` | Left click |
 | `M7` | Toggle MNUM |
 
-If you're setting one up, see the [rather different assignments in ProtoArc Hub](plumbing.md#button-assignments).
+Note that if you're setting one up, you need to use the following [assignments in ProtoArc Hub](plumbing.md#button-assignments) (which are intercepted and interpreted as button-presses by the dongle).
 
-I use `M3` to turn the ball into a two-dimensional scroll wheel. I've halved the scroll sensitivity. This led to the mildly interesting question of how to send the computer half a click of a scroll wheel ([plumbing](plumbing.md#half-a-click)).
+At the moment, I haven't fully tapped into what's possible with this setup, but I have some [ideas](https://github.com/smcateer/zmk-halcyon-config/issues/31).
 
 ### Zoom
 
+Similar to the trackball's inbuilt drag-scroll (<kbd>M3</kbd>), I have <kbd>M5</kbd> set to a drag-zoom - but unlike the drag-scroll, this is handled by ZMK on the dongle.
+
 I quite like middle-clicking a tab to close it. I also quite like holding the middle button and rolling the ball to zoom. What I *don't* particularly want to do at the end of zooming a web page is close it.
 
-So the click happens on release, provided I've held `M5` for less than 280 ms and moved the ball less than 12 counts in total. While I'm holding it the pointer stays put. Roll vertically and I get <kbd>Ctrl</kbd>+wheel. NUM `LT3` and `LT4` give me the same zoom out and in respectively.
-
-The [first version](https://github.com/smcateer/zmk-halcyon-config/commit/fa62b03878a77aff03640aa0b2053ef69f1ff8ee) held <kbd>Ctrl</kbd> for the gesture. Switching off the mouse and typing <kbd>T</kbd> could open a new tab while the dongle waited to notice the disconnect. I tried [discrete plus and minus shortcuts](https://github.com/smcateer/zmk-halcyon-config/commit/e855b2e8ac227a9b51f499d61a98072f8a6a9084), then [went back to wheel events](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4), this time releasing <kbd>Ctrl</kbd> after each step.
+To facilitate this, <kbd>M5</kbd> is set as a hold/tap 
+* button press - do nothing
+* button release 
+    * if held for less than 280 ms and the trackball is moved less than 12 counts - emit middle tap
+    * otherwise - go into drag-zoom mode until the button is released, with no signal 
 
 ## Odds and ends
 
+### Function keys
+
 FUNC has <kbd>F1</kbd>–<kbd>F12</kbd> on the right, with <kbd>F1</kbd>–<kbd>F9</kbd> laid out like the numbers on NUM. On the left are the [status printouts](status.md) (`LT1` and `LT2`) and [EM06 unpair and pair](build.md#pairing-the-trackball) (`LB1` and `LB2`). `LL0` gives me <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on Base and the thumb binding carries through.
+
+### Cross-platform work
 
 Where practical I change OS shortcuts so I can use the same layout on both machines. This usually means changing Ubuntu to match Windows. I have rather more say in how my home computer is configured than my work one.
 
 ### The bell
 
-Press `LU0` and `LU1` together, or `RU0` and `RU1` together, within 50 ms on any layer to ring the bell. The macro toggles <kbd>Num Lock</kbd> twice. The sound depends on the computer’s lock-key accessibility settings. Individually those positions still give <kbd>Delete</kbd>, reset, <kbd>@</kbd> and <kbd>:</kbd> respectively.
+I wanted a quick test to make sure the keyboard is connected so I set combos `LU0`+`LU1` and `RU0`+`RU1` ring the bell on the OS. The macro toggles <kbd>Num Lock</kbd> twice. The sound depends on the computer’s lock-key accessibility settings. Individually those positions still give <kbd>Delete</kbd>, reset, <kbd>@</kbd> and <kbd>:</kbd> respectively.
 
 The [original bell](https://github.com/smcateer/zmk-halcyon-config/commit/206a72bc5bcee6cdc964ecc845f18654e0282969) took a key on each of two layers. [Moving it to the upper thumbs](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4) means I can ring it with either hand from anywhere. And what use is <kbd>Num Lock</kbd> to a split keyboard user anyway?
-
-## Things I might try
-
-* Hold <kbd>NAV</kbd> and flick the ball to issue a command. How often am I going to do this accidentally?
-* Have a mouse click resolve a pending home-row modifier so I can <kbd>Ctrl</kbd>+click a bit faster.
-* Change what the trackball buttons do on different layers. At present the six buttons the dongle sees have the same bindings throughout.
-* Revisit whether a one-shot should return to a still-held layer. See `4nnn` above.
-
-[Hardware](hardware.md) · [Plumbing](plumbing.md) · [Status](status.md)
