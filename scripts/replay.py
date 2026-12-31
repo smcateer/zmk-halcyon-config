@@ -1,4 +1,5 @@
 """Upload bounded physical input cases, capture Linux outputs, compare and report."""
+from halcyon_devices import discover_halcyon, usb_parent
 import argparse
 import json
 import math
@@ -179,14 +180,6 @@ def run_case(link, capture, case):
     return result
 
 
-def usb_parent(kind, path):
-    node = (Path("/sys/class")/kind/Path(path).resolve().name/"device").resolve()
-    for device in node.parents:
-        if (device/"idVendor").exists() and (device/"idProduct").exists():
-            return device
-    raise ValueError(f"Cannot identify the USB device for {path}")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", type=Path)
@@ -200,14 +193,12 @@ def main():
         print(case["name"], len(case["inputs"]), "inputs")
     if args.check:
         return 0
-    if not args.devices:
-        parser.error("Select the keyboard and pointer event devices")
     import evdev
     import serial
     with ExitStack() as stack:
         usb = usb_parent("tty", args.port)
         devices = []
-        for path in args.devices:
+        for path in args.devices or discover_halcyon(evdev, usb):
             if usb_parent("input", path) != usb:
                 parser.error(f"{path} is on a different USB device to {args.port}")
             d = evdev.InputDevice(path)

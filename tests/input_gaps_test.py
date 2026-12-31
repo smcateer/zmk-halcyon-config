@@ -71,6 +71,33 @@ class Test(unittest.TestCase):
         with patch.object(g.time, "monotonic", lambda: f.now):
             self.assertEqual(g.attempt(f, plan[0]), ([], "no input"))
 
+    def test_halcyon_discovery(self):
+        import halcyon_devices as hd
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace as NS
+        c = NS(EV_KEY=1, EV_REL=2, KEY_ESC=1, KEY_ENTER=28, KEY_V=47,
+               BTN_LEFT=272, REL_X=0, REL_Y=1)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            nodes = {str(root/f"event{i}"): root/f"usb{i//2}" for i in range(4)}
+            k, m, other, mouse = nodes
+            def device(path):
+                caps = {1: [1, 28, 47]} if path in (k, other) else {1: [272], 2: [0, 1]}
+                return NS(name="HID", capabilities=lambda: caps, close=lambda: None)
+            api = NS(ecodes=c, list_devices=lambda: list(nodes), InputDevice=device)
+            with patch.object(hd, "usb_parent", lambda kind, path: nodes[path]):
+                with self.assertRaises(ValueError):
+                    hd.discover_halcyon(api, None, root)
+                (root/"usb-Halcyon-event-kbd").symlink_to(k)
+                self.assertEqual(hd.discover_halcyon(api, None, root), [k, m])
+                (root/"HALCYON-event-mouse").symlink_to(mouse)
+                with self.assertRaises(ValueError):
+                    hd.discover_halcyon(api, None, root)
+                self.assertEqual(hd.discover_halcyon(api, nodes[other], root), [other, mouse])
+                del nodes[m]
+                with self.assertRaises(ValueError):
+                    hd.discover_halcyon(api, nodes[k], root)
+
     def test_legacy(self):
         data = "".join(f"(EV_REL) (REL_X)\ntime {t:.3f}, SYN_REPORT\n" for t in [1, 1.01])
         output = subprocess.check_output([sys.executable, g.__file__], text=True, input=data)

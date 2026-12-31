@@ -6,10 +6,10 @@ Start on Base. Both firmware versions can run the same [routine](../routines/kyr
 sudo apt install python3-evdev
 /usr/bin/python3 scripts/input_gaps.py --check routines/kyria.json
 sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/kyria.json --out trial.jsonl /dev/input/event7 /dev/input/event8
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/kyria.json --out trial.jsonl
 ```
 
-Replace the example paths with the dongle keyboard and pointer from the list. Check the printed names before hitting <kbd>Enter</kbd>. Only select the interfaces you intend to test. The script takes exclusive control of those interfaces while running so clicks and shortcuts don't reach the desktop. A second unselected keyboard can interrupt the foreground process with <kbd>Ctrl</kbd>+<kbd>C</kbd>. With no input a step times out after 20 seconds, then unattended review exits after 30 seconds.
+Both modes detect the Halcyon by USB product, interface name or /dev/input/by-id. Replay also matches the serial port. If detection is ambiguous, supply both event paths explicitly immediately after the plan filename. Check the printed names before hitting <kbd>Enter</kbd>. Only select the interfaces you intend to test. The script takes exclusive control of those interfaces while running so clicks and shortcuts don't reach the desktop. A second unselected keyboard can interrupt the foreground process with <kbd>Ctrl</kbd>+<kbd>C</kbd>. With no input a step times out after 20 seconds, then unattended review exits after 30 seconds.
 
 * Follow the prompt. Tap <kbd>Esc</kbd> (`LT0`) if nothing happened or you want to mark a failed attempt.
 * At the result, tap <kbd>Enter</kbd> (`LB0`) to advance, <kbd>R</kbd> to repeat or <kbd>Q</kbd> to exit. Release the controls before continuing. Only the last accepted attempt counts towards the final score.
@@ -45,7 +45,7 @@ On Ubuntu, run from the checkout root.
 sudo apt install python3-serial python3-evdev
 ls -l /dev/serial/by-id/
 sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json /dev/input/event7 /dev/input/event8 --port /dev/ttyACM0 --out trial.jsonl
+sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --port /dev/ttyACM0 --out trial.jsonl
 ```
 
 Substitute the dongle's actual keyboard and pointer interfaces and serial port. Close Studio and any serial monitor. Use a spare text editor as a fallback and avoid sensitive applications. The suite emits real HID events. The runner checks for a common USB parent, opens the serial port exclusively and grabs the two input interfaces. If keyd already holds a grab, release it before testing. Return to Base and release all controls.
@@ -76,12 +76,12 @@ This exercises the resolver, behaviour engine and host path. It bypasses the rad
 
 ## Checking the timing changes
 
-Flash the new replay image and use the device paths identified above. Start replay with LT3 when prompted. After replay, run the second command involving input_gaps for a separate physical check.
+Flash the new replay image and check the serial port. Start replay with LT3 when prompted. After replay, run the second command involving input_gaps for a separate physical check.
 
 ```sh
 python3 scripts/replay_diagnostics.py > diagnostics.json
-sudo /usr/bin/python3 scripts/input_gaps.py --replay diagnostics.json /dev/input/event7 /dev/input/event8 --port /dev/ttyACM0 --out diagnostics-results.jsonl
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out physical.jsonl /dev/input/event7 /dev/input/event8
+sudo /usr/bin/python3 scripts/input_gaps.py --replay diagnostics.json --port /dev/ttyACM0 --out diagnostics-results.jsonl
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out physical.jsonl
 ```
 
 The generator runs five rounds of 150 holds in total. At 249 ms the encoder keys should tap. At 250 and 251 ms they should stay silent. At 279 ms the home row should tap. At 280 and 281 ms it should produce modifiers. Use `--only boundaries --rounds 10` for a longer run. Check actual injection times before interpreting failures close to a deadline.

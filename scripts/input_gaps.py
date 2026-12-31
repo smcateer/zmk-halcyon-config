@@ -223,7 +223,7 @@ def main():
     parser.add_argument("--check", metavar="PLAN", help="preview instructions offline")
     parser.add_argument("--run", metavar="PLAN", help="run a JSON routine")
     parser.add_argument("--out", default="input-results.jsonl")
-    parser.add_argument("devices", nargs="*", help="keyboard and pointer event paths")
+    parser.add_argument("devices", nargs="*", help="optional event paths (default: detect Halcyon)")
     args = parser.parse_args()
     if not sys.argv[1:]:
         return legacy()
@@ -231,8 +231,8 @@ def main():
         for i, step in enumerate(load_plan(args.check), 1):
             print(i, step["prompt"])
         return 0
-    if not args.list and not (args.run and args.devices):
-        parser.error("Use --run PLAN with explicit event paths, --check PLAN or --list")
+    if not args.list and not args.run:
+        parser.error("Use --run PLAN with optional event paths, --check PLAN or --list")
     import evdev
     if args.list:
         for path in evdev.list_devices():
@@ -242,6 +242,9 @@ def main():
                 print(path, device.name, device.phys)
         return 0
     steps = load_plan(args.run)
+    if not args.devices:
+        from halcyon_devices import discover_halcyon
+        args.devices = discover_halcyon(evdev)
     with ExitStack() as stack:
         devices = []
         for path in args.devices:
