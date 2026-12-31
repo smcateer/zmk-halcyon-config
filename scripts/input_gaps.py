@@ -128,21 +128,31 @@ class Reader:
         return sorted(batch, key=lambda pair: pair[0])
 
 
+def wait_for_release(devices):
+    # Grabbing between Enter down and up can leave desktop autorepeat running.
+    deadline = time.monotonic() + 10
+    quiet_since = None
+    while time.monotonic() < deadline:
+        if any(device.active_keys() for device in devices):
+            quiet_since = None
+        elif quiet_since is None:
+            quiet_since = time.monotonic()
+        elif time.monotonic() - quiet_since >= .15:
+            return
+        time.sleep(.01)
+    raise TimeoutError("Controls still held. Devices were not grabbed.")
+
+
 def attempt(reader, step):
     events = []
     start = time.monotonic()
     deadline = start + 20
     timed = "seconds" in step
     running = False
-    last = None
     while True:
         now = time.monotonic()
         if now >= deadline:
             break
-        remaining = math.ceil((deadline-now)*10)
-        if running and timed and last != remaining:
-            print(f"\r  GO   {remaining/10:5.1f} s remaining", end="", flush=True)
-            last = remaining
         batch = reader.read(min(.05, deadline-now))
         if any(n == "KEY_ESC" for _, n in batch):
             return events, "manual failure"
@@ -155,6 +165,7 @@ def attempt(reader, step):
                 running = True
                 if timed:
                     deadline = time.monotonic() + step["seconds"]
+                    print(f"  GO for {step['seconds']} seconds", flush=True)
                     end_stamp = t + step["seconds"]
             if timed and t >= end_stamp:
                 continue
@@ -243,11 +254,18 @@ def main():
             parser.error("Include the keyboard interface for Esc and Enter")
         print("Selected devices will be grabbed exclusively. Reports include key names.")
         input("Release all buttons. Press Enter to start or Ctrl+C to cancel. ")
+        wait_for_release(devices)
         out = stack.enter_context(open(args.out, "x", encoding="utf8",
                                        opener=lambda path, flags: os.open(path, flags, 0o600)))
         for device in devices:
             device.grab()
             stack.callback(device.ungrab)
+        # Discard events queued while answering the terminal prompt.
+        for device in devices:
+            until = time.monotonic() + 1
+            while device.read_one() is not None:
+                if time.monotonic() >= until:
+                    raise TimeoutError("Keep devices still during startup.")
         reader = Reader(devices, evdev.ecodes)
         return guide(reader, steps, out)
 
