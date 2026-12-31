@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import sys
 
-PIN = "39ad8f4cea61c798192276f6e05021d0307d5777"
+PIN = "460d01e78f340e7d1b73d2ef9ba4e87607a80c0d"
 app = pathlib.Path(sys.argv[1]).resolve()
 
 
@@ -87,8 +87,8 @@ def usb(s):
 patches = [
     ("src/pointing/input_listener.c", "cd18f791e44c7fb0814adce906667b03eb3e653e", listener),
     ("src/pointing/resolution_multipliers.c", "fa7984623d873237c8da0f4c7c6200cc5368c63d", profiles),
-    ("src/usb_hid.c", "cb34e065520cf4931b8fcc17738e14cf3cc8ae7f", scroll_report),
-    ("src/usb.c", "cf76341eee2cba541c58c122910e794458ab3cab", usb),
+    ("src/usb_hid.c", "b1567ff65986cf4b4adbd1d3a9c0448b928f35e7", scroll_report),
+    ("src/usb.c", "296e8b93d3bcbf2175a6f8a4f9fe4c692553ad98", usb),
 ]
 changes = []
 for rel, sha, transform in patches:

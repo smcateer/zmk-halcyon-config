@@ -24,13 +24,33 @@ bool kyria_neutral(void) {
     return kyria_state.count==0;
 }
 
-// Only physical adapters call this. Combo replay and synthetic keycodes
+static void apply_keys(struct kyria_input e, const struct decision *d) {
+    if (e.kind==KY_EDGE && !e.edge.down && e.edge.position<KYRIA_POSITION_COUNT) {
+        uint32_t *key=&kyria_state.owned_key[e.edge.position];
+        if (*key) {
+            raise_zmk_keycode_state_changed_from_encoded(*key,false,e.at);
+            *key=0;
+        }
+    }
+    if (d->hold_code && d->key_owner<KYRIA_POSITION_COUNT &&
+        kyria_state.held[d->key_owner] && !kyria_state.owned_key[d->key_owner]) {
+        kyria_state.owned_key[d->key_owner]=d->hold_code;
+        raise_zmk_keycode_state_changed_from_encoded(d->hold_code,true,e.at);
+    }
+    if (d->tap_code) {
+        raise_zmk_keycode_state_changed_from_encoded(d->tap_code,true,e.at);
+        raise_zmk_keycode_state_changed_from_encoded(d->tap_code,false,e.at);
+    }
+}
+
+// Physical adapters and dedicated replay enter here. Combo replay and synthetic keycodes
 // never re-enter it. All three producers run on the system workqueue.
 struct decision kyria_dispatch(struct kyria_input e) {
     uint32_t start = k_cycle_get_32();
     e.layer = zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active());
     struct decision d = resolve_input(&kyria_state, &layout_routes, e);
     kyria_sample(KY_ROUTE, start);
+    apply_keys(e,&d);
     if (e.kind != KY_EDGE) return d;
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS)
     if (e.edge.down && d.edge == KY_IGNORE) kyria_type_cancel();

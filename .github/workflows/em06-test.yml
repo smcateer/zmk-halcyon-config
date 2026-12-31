@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: smcateer/zmk
-          ref: 39ad8f4cea61c798192276f6e05021d0307d5777
+          ref: 460d01e78f340e7d1b73d2ef9ba4e87607a80c0d
           path: pinned-zmk
           sparse-checkout: app/src
       - run: ZMK_APP=pinned-zmk/app python3 tests/hold_boundary.py

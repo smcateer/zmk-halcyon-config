@@ -3,10 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define KYRIA_MIDDLE_TAP_MS 280
-#define KYRIA_ZOOM_COUNTS_PER_TICK 96
-#define KYRIA_ZOOM_MAX_STEPS_PER_REPORT 4
-#define KYRIA_ZOOM_DEADZONE 12
+#include "../config/settings.h"
 
 struct kyria_motion {
     int zoom_y, travel;

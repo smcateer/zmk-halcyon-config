@@ -24,6 +24,8 @@ struct decision {
     struct kyria_motion_result motion;
     unsigned mode;
     bool start_alt, end_alt;
+    uint32_t tap_code, hold_code;
+    unsigned key_owner;
 };
 struct resolver;
 struct interaction;
@@ -56,6 +58,8 @@ struct interaction {
 struct resolver {
     bool held[KYRIA_POSITION_COUNT];
     handler_t release[KYRIA_POSITION_COUNT];
+    int64_t pressed_at[KYRIA_POSITION_COUNT];
+    uint32_t owned_key[KYRIA_POSITION_COUNT];
     struct interaction active[8];
     unsigned count;
 };
@@ -64,6 +68,22 @@ static inline bool held_at(const struct resolver *s, int p) {
     return p >= 0 && p < KYRIA_POSITION_COUNT && s->held[p];
 }
 static inline bool held(const struct context *c, int p) { return held_at(c->state,p); }
+// Commands are applied after dispatch. Stateful key output is tied to a physical
+// owner so a disconnect takes the same cleanup path as an ordinary release.
+static inline int64_t held_for(const struct context *c, unsigned p) {
+    if (!held(c,p)) return 0;
+    int64_t dt=c->event.at-c->state->pressed_at[p];
+    return dt>0 ? dt : 0;
+}
+static inline void tap_key(struct context *c, uint32_t code) { c->out->tap_code=code; }
+static inline void hold_key(struct context *c, uint32_t code) {
+    if (c->owner || (c->event.kind==KY_EDGE && c->event.edge.down)) {
+        c->out->hold_code=code;
+        c->out->key_owner=c->event.kind==KY_EDGE ? c->address : c->owner->position;
+    }
+}
+static inline void pass_position(struct context *c) { c->out->edge=KY_FORWARD; }
+static inline void consume_tap(struct context *c) { if (c->owner) c->owner->used=true; }
 static inline struct interaction *find_owner(struct resolver *s, unsigned p) {
     for (unsigned i=0; i<s->count; i++)
         if (s->active[i].position==p) return &s->active[i];
@@ -101,6 +121,8 @@ static inline struct binding lookup(struct context *c, const struct routes *r,
     return b.explicit_binding ? b : (*r->layers[0])[address];
 }
 
+static inline void ignore_position(struct context *c) { (void)c; }
+
 static inline struct decision resolve_input(struct resolver *s, const struct routes *r,
                                            struct kyria_input e) {
     struct decision d={0};
@@ -110,8 +132,13 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
         if (p>=KYRIA_POSITION_COUNT || s->held[p]==e.edge.down) return d;
         s->held[p]=e.edge.down;
         if (e.edge.down) {
+            s->pressed_at[p]=e.at;
             struct binding b=lookup(&c,r,s,p);
-            if (b.hold && map_arm(s,p,b.hold,e.at,false)) return d;
+            if (b.hold) {
+                // Fail closed on exhaustion. Swallow the paired release too.
+                if (!map_arm(s,p,b.hold,e.at,false)) s->release[p]=ignore_position;
+                return d;
+            }
             s->release[p]=b.handle;
             if (c.owner) c.owner->used=true;
             if (b.handle) b.handle(&c);
@@ -126,6 +153,7 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
                 c.address=p;
                 s->release[p](&c);
                 s->release[p]=NULL;
+                if (e.edge.cancel) d.tap_code=0;
             } else d.edge=KY_FORWARD;
         }
     } else if (e.kind==KY_TURN && e.turn.ticks) {

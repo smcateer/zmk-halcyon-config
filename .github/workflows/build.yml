@@ -3,4 +3,4 @@ on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
-    uses: smcateer/zmk/.github/workflows/build-user-config.yml@5130fecfe0019a378412dae24ccecbe4fdb9d22a
+    uses: smcateer/zmk/.github/workflows/build-user-config.yml@460d01e78f340e7d1b73d2ef9ba4e87607a80c0d

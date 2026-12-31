@@ -37,6 +37,7 @@ struct output {
 };
 
 #include "../config/rotation.c"
+static struct behavior_sensor_rotate_data sensor_data;
 
 static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
                    enum behavior_sensor_binding_process_mode processing) {

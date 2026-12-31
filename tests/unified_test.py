@@ -7,12 +7,12 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
     for header in ("zephyr/sys/printk.h", "zephyr/device.h", "zephyr/sys/atomic.h", "zephyr/bluetooth/conn.h",
-                   "zmk/ble_mouse_host.h", "zmk/matrix.h", "zmk/events/position_state_changed.h",
+                   "zmk/keymap.h", "zmk/events/keycode_state_changed.h", "dt-bindings/zmk/keys.h", "zmk/ble_mouse_host.h", "zmk/matrix.h", "zmk/events/position_state_changed.h",
                    "zephyr/kernel.h", "zmk/split/transport/central.h", "zmk/events/sensor_event.h"):
         path = Path(temp) / header
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
-    for name in ("input", "split", "ingress", "metrics"):
+    for name in ("input", "split", "ingress", "metrics", "map"):
         exe = Path(temp) / name
         subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2",
                         "-fsanitize=undefined", "-fno-sanitize-recover=all", "-I", temp,

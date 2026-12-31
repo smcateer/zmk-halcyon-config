@@ -9,7 +9,7 @@ manifest:
   projects:
     - name: zmk
       remote: steve
-      revision: 39ad8f4cea61c798192276f6e05021d0307d5777
+      revision: 460d01e78f340e7d1b73d2ef9ba4e87607a80c0d
       import: app/west.yml
     - name: zmk-halcyon-module
       remote: splitkb
