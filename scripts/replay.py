@@ -93,7 +93,7 @@ class Capture:
                 t = e.timestamp()
                 if e.type == c.EV_KEY and e.value in (0, 1):
                     name = c.keys.get(e.code, str(e.code))
-                    if isinstance(name, list):
+                    if isinstance(name, (tuple, list)):
                         name = next((n for n in name if n != "BTN_MOUSE"), name[0])
                     self.events.append((t, ["down" if e.value else "up", name]))
                 elif e.type == c.EV_REL:

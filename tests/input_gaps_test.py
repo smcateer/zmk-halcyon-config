@@ -29,6 +29,20 @@ class Feed:
 
 
 class Test(unittest.TestCase):
+    def test_left_alias(self):
+        import replay
+        from types import SimpleNamespace as NS
+        codes = NS(EV_KEY=1, EV_REL=2, EV_SYN=0, keys={})
+        for alias in (("BTN_LEFT", "BTN_MOUSE"), ["BTN_MOUSE", "BTN_LEFT"], "BTN_LEFT"):
+            codes.keys[272] = alias
+            dev = NS(fd=1, read=lambda: [NS(type=1, code=272, value=1, timestamp=lambda: 1)])
+            with patch.object(g, "select", return_value=([dev], [], [])):
+                self.assertEqual(g.Reader([dev], codes).read(0), [(1, "BTN_LEFT")])
+            with patch.object(replay, "select", return_value=([dev], [], [])):
+                capture = replay.Capture([dev], codes)
+                capture.read(0)
+                self.assertEqual(capture.events, [(1, ["down", "BTN_LEFT"])])
+
     def test_order(self):
         for gap, expected in [(.099, "pass"), (.1, "pass"), (.101, "fail")]:
             events = [(1, "KEY_V"), (1+gap, "KEY_W")]

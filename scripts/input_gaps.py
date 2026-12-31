@@ -122,7 +122,7 @@ class Reader:
                     elif e.value == 1:
                         self.held.add(key)
                         name = c.keys.get(e.code, f"KEY_{e.code}")
-                        if isinstance(name, list):
+                        if isinstance(name, (tuple, list)):
                             name = next((n for n in name if n != "BTN_MOUSE"), name[0])
                         batch.append((e.timestamp(), name))
         return sorted(batch, key=lambda pair: pair[0])
