@@ -27,4 +27,3 @@ struct decision kyria_dispatch(struct kyria_input e) {
     kyria_sample(KY_POSITION, start);
     return d;
 }
-

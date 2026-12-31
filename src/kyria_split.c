@@ -5,7 +5,7 @@
 #include "kyria_input.h"
 #include "kyria_metrics.h"
 
-#define SOURCES CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_COUNT
+#define SOURCES CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
 BUILD_ASSERT(SOURCES > 0 && SOURCES < 32);
 
 struct sample {

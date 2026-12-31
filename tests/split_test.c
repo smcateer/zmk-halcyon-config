@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../src/kyria_input.h"
-#define CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_COUNT 2
+#define CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS 2
 #define BUILD_ASSERT(x) _Static_assert(x,#x)
 #define BIT(n) (1u<<(n))
 #define K_WORK_DEFINE(n,cb) struct k_work n

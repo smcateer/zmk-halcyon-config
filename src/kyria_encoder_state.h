@@ -42,4 +42,3 @@ static inline enum release_action encoder_release(struct encoder_state *state, u
     if (key.turned) return mode == ENC_MODE_LEFT_TAB ? RELEASE_ALT : SILENT;
     return now - key.pressed_at < term ? TAP : SILENT;
 }
-
