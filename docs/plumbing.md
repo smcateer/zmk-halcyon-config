@@ -1,10 +1,6 @@
 # Plumbing
 
-Why would you go to all the trouble of connecting a Bluetooth mouse to a Bluetooth keyboard when you've got a perfectly good Bluetooth radio in your computer?
-
-Well, try getting a button on your mouse to change what happens when you hit a key on your keyboard. Now take the whole lot to work where you can't install anything.
-
-[Button assignments](#button-assignments) · [Bluetooth](#the-bluetooth-rabbit-hole) · [Scrolling](#half-a-click) · [Power](#power-and-sleep) · [Batteries](#battery-monitoring) · [Code](#finding-my-way-around-the-code)
+Here I will describe how the underlying plumbing of the setup works - I am not across all the details of this part of the config because I used a lot of vibe coding to get the features I want.
 
 ## The big picture
 
