@@ -6,6 +6,7 @@
 #include "../src/em06_battery_policy.h"
 
 #define IS_ENABLED(x) 1
+#define CONFIG_ZMK_BLE_MOUSE_HOST 1
 #define snprintk snprintf
 #define KYRIA_BUILD_BRANCH "test"
 #define KYRIA_BUILD_COMMIT "abcdef0"
@@ -19,6 +20,11 @@ static struct battery_cache cache = {.status = {.percentage = -1, .source = "non
 struct em06_battery_status em06_get_battery(void) { return cache.status; }
 struct em06_diagnostics em06_get_diagnostics(void) {
     return (struct em06_diagnostics){.stage = "ready", .error_at = "none"};
+}
+static unsigned metrics_calls;
+int kyria_metrics(char *out, size_t size) {
+    metrics_calls++;
+    return snprintf(out, size, "Q 1 Drop 0 USBerr 0 Free 1120\nus n p50 p95 p99 max\n");
 }
 #define k_uptime_get() 50000
 #include "../src/kyria_status.c"
@@ -66,6 +72,16 @@ int main(void) {
                        "LEFT   [##########--]  87%\nRIGHT  [###########-]  89%\nEM06   [###########-]  90%\n"));
     assert(kyria_format_status(STATUS_EM06,1,out,sizeof(out))>0);
     assert(strstr(out,"Source: uuid Age: 45s\n"));
+    assert(metrics_calls == 0);
+    n = kyria_format_status(STATUS_PERFORMANCE,1,out,sizeof(out));
+    assert(n == (int)strlen(out) && metrics_calls == 1);
+    assert(!strcmp(out,"KYRIA PERFORMANCE\nQ 1 Drop 0 USBerr 0 Free 1120\nus n p50 p95 p99 max\n"));
+    // Performance is a dongle-wide report, independent of the input source.
+    assert(kyria_format_status(STATUS_PERFORMANCE,255,out,sizeof(out)) == n);
+    assert(metrics_calls == 2);
+    assert(kyria_format_status(STATUS_PERFORMANCE,1,out,8) >= 8 && metrics_calls == 2);
+    assert(kyria_format_status(STATUS_PERFORMANCE,1,out,24) >= 24 && metrics_calls == 3);
+    assert(kyria_format_status(STATUS_PERFORMANCE,1,out,0) < 0 && metrics_calls == 3);
     assert(battery_sample(&cache,0,"notify",6000,0,1)==5);
     assert(battery_sample(&cache,0,"notify",7000,0,1)==0);
     assert(battery_sample(&cache,0,"uuid",11000,0,0)==30);

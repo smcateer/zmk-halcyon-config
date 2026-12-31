@@ -1,10 +1,10 @@
 config ZMK_BEHAVIOR_KYRIA_STATUS
-    bool "Type Kyria firmware and EM06 status"
+    bool "Type Kyria status reports"
     default y
     depends on DT_HAS_ZMK_BEHAVIOR_KYRIA_STATUS_ENABLED
     depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
     help
-      Types firmware and trackball diagnostics into the focused application.
+      Types firmware, trackball and input performance diagnostics into the focused application.
 
 config ZMK_BEHAVIOR_KYRIA_ENCODER
     bool "Kyria encoder mode controller"

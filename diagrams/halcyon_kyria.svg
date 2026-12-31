@@ -1326,7 +1326,7 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 </g>
 <g transform="translate(196, 28)" class="key keypos-3">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">–</text>
+<text x="0" y="0" class="key tap">Perf</text>
 <text x="-24" y="-24" class="key tl">LT3</text>
 </g>
 <g transform="translate(252, 28)" class="key keypos-4">

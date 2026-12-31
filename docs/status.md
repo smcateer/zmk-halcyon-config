@@ -4,13 +4,13 @@ I decided to put rotary encoders where the displays would otherwise go. I'm very
 
 As it happens, the keyboard has a perfectly good way of communicating with the computer. It can type.
 
-These two printouts are the only way I have of looking at the live state of the devices in normal use. They've been extraordinarily useful for testing and troubleshooting, particularly when trying to get the EM06 to talk to the dongle.
+These three printouts are the only way I have of looking at the live state of the devices in normal use. They've been extraordinarily useful for testing and troubleshooting, particularly when trying to get the EM06 to talk to the dongle.
 
 1. Put the cursor somewhere you don't mind having a small essay typed (I suggest a blank text editor).
-2. Release any modifiers. Tap <kbd>FUNC</kbd> (`LL1`) then `LT1` for the build and batteries, or <kbd>FUNC</kbd> then `LT2` for the trackball.
-3. If you've seen enough, start typing. A keypress interrupts either report. A button press the dongle sees will do the same. Moving the ball won't.
+2. Release any modifiers. Tap <kbd>FUNC</kbd> (`LL1`) then `LT1` for the build and batteries, `LT2` for the trackball or `LT3` for input performance.
+3. If you've seen enough, start typing. A keypress interrupts a report. A button press the dongle sees will do the same. Moving the ball won't.
 
-The example below is from an earlier build. On the experimental branch, `LT1` also prints [queue and timing statistics](unified.md#measuring-the-dongle) after the battery bars.
+The firmware and EM06 examples below are from an earlier build.
 
 ## What did I just flash?
 
@@ -103,11 +103,32 @@ An error or disconnect code can hang around after recovery. Both examples have `
 * A confirmed 0% on the EM06 is an actual zero. The [retry logic](plumbing.md#battery-monitoring) gives the mouse a couple of opportunities to reconsider.
 * `Source: uuid Age: 424s` means the last confirmed value was read by UUID just over seven minutes ago. It doesn't tell me the level was measured again when I pressed the key. The 21-second and 424-second samples above show the age increasing, but don't establish that the [scheduled 15-minute refresh](https://github.com/smcateer/zmk-halcyon-config/issues/41) works without a reconnect.
 
+## How is input performing?
+
+<kbd>FUNC</kbd> then `LT3` prints the queue and timing statistics accumulated since the dongle was booted. These were originally appended to the build and battery report. The following is a sample from the programmable-input experiment, shown in the new standalone format.
+
+```text
+KYRIA PERFORMANCE
+Q 1 Drop 0 USBerr 0 Free 1120
+us n p50 p95 p99 max
+ballQ 1788 32 62 62 62
+splitQ 361 64 64 64 92
+route 2082 31 31 31 31
+edge 279 250 999 1832 1832
+frame 1778 125 125 500 580
+usb 2971 32 64 500 1008
+usbWait 2971 32 32 500 977
+usbTX 2971 999 1374 1374 1374
+inputUSB 2045 999 1500 2000 2808
+```
+
+`Q` is peak queue depth, `Drop` counts failed admissions, `USBerr` counts USB submission failures and `Free` is unused system workqueue stack space in bytes. The columns are sample count, median, 95th and 99th percentiles and maximum, all times in microseconds. The [timing guide](unified.md#measuring-the-dongle) explains what each row measures. The timings overlap and don't include Bluetooth delivery to the dongle or host processing. Printing a report itself contributes USB samples to subsequent measurements.
+
 ## How the keyboard types
 
 I started with [two battery bars](https://github.com/smcateer/zmk-halcyon-config/commit/e641a3cebdf5042b514080fc59d8912f44c8c3c2), then [added build details](https://github.com/smcateer/zmk-halcyon-config/commit/d1f4f3fa60dde450f3ed8a456a69454898f94abd). Trying to work out how far the trackball got through pairing led to [a second report](https://github.com/smcateer/zmk-halcyon-config/commit/65a2798c81055ca9f1982a94c830bd6aad9f644d). The [status refactor](https://github.com/smcateer/zmk-halcyon-config/commit/151bc1b3e564e316117bfe39fe7b844b10088097) separated taking a snapshot, formatting it and typing it.
 
-The [two templates](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. `LT2` shows the source and age of the last confirmed EM06 battery sample. Neither status key requests a fresh Bluetooth reading.
+The [three reports](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. `LT2` shows the source and age of the last confirmed EM06 battery sample. None of the status keys requests a fresh Bluetooth reading.
 
 The formatter takes a snapshot and fills in the blanks. The typing code then has the fairly tedious job of turning that text into key presses and releases, including putting <kbd>Shift</kbd> down and getting it back up. This also means the character I get depends on the keyboard layout on the computer.
 
@@ -117,6 +138,6 @@ On `9159ebf` I repeatedly pressed <kbd>FUNC</kbd> then `LT1`, switched between t
 
 Spamming <kbd>FUNC</kbd>+`LT1` produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
 
-Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify both reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the reconnect.
+Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify all three reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the reconnect.
 
 [Plumbing](plumbing.md) · [Flashing and pairing](build.md)

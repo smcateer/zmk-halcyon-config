@@ -39,6 +39,7 @@ Read the [pairing limitations](plumbing.md#the-bluetooth-rabbit-hole) first. Pai
 |---|---|
 | `LT1` (01) | Build and battery status |
 | `LT2` (02) | EM06 status |
+| `LT3` (03) | Input performance |
 | `LB1` (25) | Unpair EM06 |
 | `LB2` (26) | Fresh EM06 pairing |
 

@@ -72,6 +72,12 @@ static struct battery_line battery_line(int pct) {
 
 int kyria_format_status(unsigned type, uint8_t source, char *out, size_t capacity) {
     if (!out || !capacity) return -EINVAL;
+    if (type == STATUS_PERFORMANCE) {
+        int n = snprintk(out, capacity, "KYRIA PERFORMANCE\n");
+        if (n > 0 && (size_t)n < capacity)
+            n += kyria_metrics(out+n, capacity-n);
+        return n;
+    }
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
     if (type == STATUS_EM06) return format_em06(out, capacity);
 #endif
@@ -87,15 +93,10 @@ int kyria_format_status(unsigned type, uint8_t source, char *out, size_t capacit
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
     struct battery_line m = battery_line(em06_get_battery().percentage);
 #endif
-    int n = snprintk(out, capacity, firmware_template, KYRIA_BUILD_BRANCH, KYRIA_BUILD_COMMIT,
+    return snprintk(out, capacity, firmware_template, KYRIA_BUILD_BRANCH, KYRIA_BUILD_COMMIT,
                     KYRIA_BUILD_TIME, l.bar, l.pct, r.bar, r.pct
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
                     , m.bar, m.pct
 #endif
     );
-#ifdef CONFIG_ZMK_BLE_MOUSE_HOST
-    if (n > 0 && (size_t)n < capacity)
-        n += kyria_metrics(out+n, capacity-n);
-#endif
-    return n;
 }

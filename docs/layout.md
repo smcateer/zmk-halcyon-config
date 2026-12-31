@@ -163,7 +163,7 @@ Releasing the button gives a middle click only if the hold was strictly shorter 
 
 ### Function keys
 
-FUNC has <kbd>F1</kbd>–<kbd>F12</kbd> on the right, with <kbd>F1</kbd>–<kbd>F9</kbd> laid out like the numbers on NUM. On the left are the [status printouts](status.md) (`LT1` and `LT2`) and [EM06 unpair and pair](build.md#pairing-the-trackball) (`LB1` and `LB2`). `LL0` gives me <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on Base and the thumb binding carries through.
+FUNC has <kbd>F1</kbd>–<kbd>F12</kbd> on the right, with <kbd>F1</kbd>–<kbd>F9</kbd> laid out like the numbers on NUM. On the left are the [status printouts](status.md) (`LT1`–`LT3`) and [EM06 unpair and pair](build.md#pairing-the-trackball) (`LB1` and `LB2`). `LL0` gives me <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on Base and the thumb binding carries through.
 
 ### Cross-platform work
 

@@ -73,8 +73,11 @@ int main(void) {
     poll_serial(NULL);
     command("RUN");
     assert(state==IDLE);
+    // Outside an armed replay session LT3 is passed to the ordinary keymap.
+    assert(!replay_physical(LT3,true) && !replay_physical(LT3,false));
     arm();
     assert(!append("0 1 25 0")); // pairing control
+    assert(!append("0 1 3 0")); // physical replay trigger is never injected
     assert(!append("0 0 65 0"));
     command("+0 1 65 0");
     command("RUN");

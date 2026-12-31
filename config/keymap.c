@@ -197,7 +197,7 @@ static const keymap_t func = {
     [LT0] = mode_toggle(FUNC),
     [LT1] = zmk(&kyria_status STATUS_FIRMWARE),
     [LT2] = zmk(&kyria_status STATUS_EM06),
-    [LT3] = none(),
+    [LT3] = zmk(&kyria_status STATUS_PERFORMANCE),
     [LT4] = none(),
     [LT5] = none(),
 

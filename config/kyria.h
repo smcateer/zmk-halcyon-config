@@ -17,3 +17,4 @@
 #include "layout.generated.h"
 #define STATUS_FIRMWARE 0
 #define STATUS_EM06 1
+#define STATUS_PERFORMANCE 2
