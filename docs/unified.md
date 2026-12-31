@@ -82,6 +82,8 @@ The first routed implementation took 11.46 ns median on plain frames. Bypassing 
 
 ## Measuring the dongle
 
+For interactive prompts, ordered button checks and timed bursts, see [guided hardware tests](hardware-tests.md).
+
 1. Keep the [working firmware](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52895135956). With the 68-position firmware already installed, compare only `kyria-dongle.uf2`. Double-tap reset on the dongle and copy the UF2 to its boot drive. Leave the halves, bonds, Studio settings and ProtoArc profile alone. For an earlier layout see [build and rollback](build.md).
 2. On Linux identify the dongle's pointer interface with `sudo evtest`. In a terminal run the following for each build. Replace eventN. Keep the ball rolling continuously for 30 seconds, then repeat while typing, turning both encoders and changing modes. Keep deliberate pauses and zoom out of these gap tests.
 
