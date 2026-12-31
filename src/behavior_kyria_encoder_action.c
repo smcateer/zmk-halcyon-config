@@ -36,52 +36,7 @@ struct output {
     uint32_t code;
 };
 
-static struct output key(uint32_t code) {
-    return (struct output){.enabled = true, .mouse = false, .code = code};
-}
-
-static struct output wheel(uint32_t code) {
-    return (struct output){.enabled = true, .mouse = true, .code = code};
-}
-
-static struct output select_output(const struct encoder_config *cfg, uint32_t rotation, unsigned mode) {
-    const bool right = rotation >= ENC_RIGHT_CW;
-    const bool clockwise = (rotation % 2) == 0;
-    const int16_t step = cfg->base_scroll;
-    const int16_t fast = step * cfg->fast_multiplier;
-
-    switch (mode) {
-    case ENC_MODE_LEFT_TAB:
-        return key(clockwise ? TAB : LS(TAB));
-    case ENC_MODE_LEFT_CTRL_TAB:
-        return key(clockwise ? LC(TAB) : LS(LC(TAB)));
-    case ENC_MODE_RIGHT_NAV_PAGE:
-        return key(clockwise ? PG_DN : PG_UP);
-    case ENC_MODE_RIGHT_NAV_VERTICAL:
-        return key(clockwise ? DOWN : UP);
-    case ENC_MODE_RIGHT_HORIZONTAL_SCROLL:
-        return wheel(clockwise ? MOVE_X(step) : MOVE_X(-step));
-    case ENC_MODE_RIGHT_FAST_SCROLL:
-        return wheel(clockwise ? MOVE_Y(-fast) : MOVE_Y(fast));
-    default:
-        break;
-    }
-
-    /* Respect ordinary layers when no encoder mode is held. Non-NAV
-     * non-BASE layers have no rotation output, matching the old keymap. */
-    const zmk_keymap_layer_id_t top =
-        zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active());
-    if (top == cfg->nav_layer) {
-        return right ? key(clockwise ? RIGHT : LEFT) : (struct output){0};
-    }
-    if (top == zmk_keymap_layer_default()) {
-        return right ? wheel(clockwise ? MOVE_Y(-step) : MOVE_Y(step))
-                     : key(clockwise ? LG(LC(RIGHT)) : LG(LC(LEFT)));
-    }
-    return (struct output){0};
-}
-
-static struct behavior_sensor_rotate_data sensor_data;
+#include "../config/rotation.c"
 
 static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
                    enum behavior_sensor_binding_process_mode processing) {

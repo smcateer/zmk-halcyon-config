@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../src/kyria_modes.h"
-#include "../src/kyria_encoder_state.h"
+#include "../config/input_routes.h"
 
 enum { BASE, MNUM, NUM, FUNC, NAV, SYM };
 
@@ -62,15 +62,16 @@ int main(void) {
     struct kyria_modes s = {0};
     modes_toggle(&s, MNUM);
     tap(&s, NAV, 0);
-    struct encoder_state enc = {0};
-    enc.keys[ENC_MODE_RIGHT_NAV_VERTICAL].down = true;
-    bool alt;
-    assert(encoder_turn(&enc, true, &alt) == ENC_MODE_RIGHT_NAV_VERTICAL);
+    struct resolver enc={0};
+    assert(map_arm(&enc,RT5,&vertical,0,true));
+    struct kyria_input turn={.kind=KY_TURN,.layer=NAV,.turn={true,1}};
+    assert(resolve_input(&enc,&layout_routes,turn).mode==ENC_MODE_RIGHT_NAV_VERTICAL);
     modes_action(&s);
     expect_home(&s, MNUM);
-    assert(encoder_turn(&enc, true, &alt) == ENC_MODE_RIGHT_NAV_VERTICAL);
-    assert(encoder_release(&enc, ENC_MODE_RIGHT_NAV_VERTICAL, 50, 250) == SILENT);
-    assert(encoder_turn(&enc, true, &alt) == 0);
+    turn.layer=MNUM;
+    assert(resolve_input(&enc,&layout_routes,turn).mode==ENC_MODE_RIGHT_NAV_VERTICAL);
+    assert(map_finish(&enc,RT5,50,250)==SILENT);
+    assert(resolve_input(&enc,&layout_routes,turn).mode==0);
     tap(&s, SYM, 100);
     modes_toggle(&s, MNUM);
     expect_home(&s, BASE);

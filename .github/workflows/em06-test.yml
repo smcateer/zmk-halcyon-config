@@ -10,6 +10,7 @@ jobs:
       - run: python3 tests/bond_compat_test.py
       - run: python3 tests/mirror_digits_test.py
       - run: python3 tests/mode_keymap_test.py
+      - run: python3 scripts/generate_keymap.py --check
       - run: python3 tests/layout_test.py
       - run: python3 tests/layout_migration_test.py
       - run: python3 tests/em06_mapping_test.py

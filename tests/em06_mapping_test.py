@@ -25,7 +25,7 @@ assert hid_map
 assert [positions[name.strip()] for name in hid_map[1].split(",")] == [66, 64, 65, 62, 61]
 assert "side[] = {M7}" in driver
 assert "r->modifiers & 1" in driver
-assert ".zoom_hold = M5" in (root / "config/input_routes.h").read_text()
+assert "[M5] = tap_or_hold(mouse(MB3), drag_zoom)" in (root / "config/keymap.c").read_text()
 
 expected = ["&none", "&em06_copy", "&em06_paste", "&none",
             "&mkp MB2", "&mkp MB3", "&mkp MB1", "&mode_toggle MNUM"]

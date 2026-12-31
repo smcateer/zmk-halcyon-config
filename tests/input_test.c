@@ -47,11 +47,14 @@ static unsigned replay(unsigned seed) {
     }
     em06_adapt(&buttons, NULL, 255, 100001, record);
     for (int p=0; p<KYRIA_POSITION_COUNT; p++) assert(!down[p] && !state.held[p]);
-    assert(!state.gesture.middle_down);
+    assert(!state.count);
     zoom = taps = travel = 0;
     return hash;
 }
 
+static void precision_ball(struct context *c) {
+    c->out->motion.x=kyria_scale_half(c->event.frame.x,&c->owner->x);
+}
 int main(void) {
     rules = layout_routes;
     mouse(0, 0, 10, 0);
@@ -78,20 +81,23 @@ int main(void) {
     assert(!down[M7]);
 
     // Two opt-in cross-device bindings. Preserve signed residuals.
-    rules.precision_hold = LT5;
-    rules.fast_hold = M4;
+    static const struct overlay precision={.map={[BALL]={.handle=precision_ball}}};
+    assert(map_arm(&state,LT5,&precision,0,true));
+    assert(map_arm(&state,M4,&fast,0,true));
     struct kyria_input key = {.kind=KY_EDGE, .source=0, .edge={LT5,true,false}};
     assert(resolve_input(&state,&rules,key).edge==KY_FORWARD);
     travel = 0;
     for (int i=0; i<10000; i++) mouse(i, 2, i%2 ? -1 : 3, 0);
-    assert(2*travel + state.residual_x == 10000);
+    assert(2*travel + state.active[0].x == 10000);
     struct kyria_input turn = {.kind=KY_TURN, .turn={true,-3}};
     assert(resolve_input(&state,&rules,turn).mode==ENC_MODE_RIGHT_FAST_SCROLL);
     turn.turn.right=false;
-    assert(!resolve_input(&state,&rules,turn).mode);
+    assert(resolve_input(&state,&rules,turn).mode==KY_WORKSPACE);
     mouse(10001, 0, 0, 0);
     turn.turn.right=true;
-    assert(!resolve_input(&state,&rules,turn).mode);
+    map_finish(&state,M4,10001,250);
+    assert(resolve_input(&state,&rules,turn).mode==KY_SCROLL);
+    map_finish(&state,LT5,10001,250);
     key.edge.down=false;
     resolve_input(&state,&rules,key);
     rules = layout_routes;

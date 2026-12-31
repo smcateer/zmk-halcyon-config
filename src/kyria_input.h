@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include "kyria_encoder_state.h"
 #include "kyria_motion.h"
 
@@ -7,7 +8,7 @@ enum input_kind { KY_EDGE, KY_FRAME, KY_TURN };
 struct kyria_input {
     int64_t at;
     enum input_kind kind;
-    uint8_t source;
+    uint8_t source, layer;
     union {
         struct { uint8_t position; bool down, cancel; } edge;
         struct { int16_t x, y, wheel, pan; } frame;
@@ -15,75 +16,133 @@ struct kyria_input {
     };
 };
 
-struct routes {
-    int zoom_hold;      // defer this position until tap, -1 disables
-    int precision_hold; // pass through and halve movement while down
-    int fast_hold;      // pass through and select fast right encoder
-};
-
-struct resolver {
-    bool held[KYRIA_POSITION_COUNT];
-    struct kyria_motion gesture;
-    int residual_x, residual_y;
-    struct encoder_state encoders;
-};
-
+enum input_address { EL = KYRIA_POSITION_COUNT, ER, BALL, WHEEL, PAN, INPUT_COUNT };
 enum edge_action { KY_IGNORE, KY_FORWARD, KY_TAP };
+enum rotation_action { KY_WORKSPACE = 20, KY_SCROLL, KY_ARROWS };
 struct decision {
     enum edge_action edge;
     struct kyria_motion_result motion;
     unsigned mode;
-    bool start_alt;
+    bool start_alt, end_alt;
 };
-
+struct resolver;
+struct interaction;
+struct context {
+    const struct resolver *state;
+    struct interaction *owner;
+    struct kyria_input event;
+    unsigned address, layer;
+    struct decision *out;
+};
+typedef void (*handler_t)(struct context *);
+struct binding {
+    handler_t handle;
+    const struct overlay *hold;
+    bool explicit_binding;
+};
+typedef struct binding keymap_t[INPUT_COUNT];
+struct overlay {
+    keymap_t map;
+    unsigned priority, term;
+};
+struct interaction {
+    const struct overlay *map;
+    int64_t start;
+    unsigned position;
+    bool used, alt, via_zmk;
+    int x, y;
+    struct kyria_motion gesture;
+};
+struct resolver {
+    bool held[KYRIA_POSITION_COUNT];
+    handler_t release[KYRIA_POSITION_COUNT];
+    struct interaction active[8];
+    unsigned count;
+};
+struct routes { const keymap_t *const *layers; unsigned count; };
 static inline bool held_at(const struct resolver *s, int p) {
     return p >= 0 && p < KYRIA_POSITION_COUNT && s->held[p];
 }
+static inline bool held(const struct context *c, int p) { return held_at(c->state,p); }
+static inline struct interaction *find_owner(struct resolver *s, unsigned p) {
+    for (unsigned i=0; i<s->count; i++)
+        if (s->active[i].position==p) return &s->active[i];
+    return NULL;
+}
+static inline bool map_arm(struct resolver *s, unsigned p, const struct overlay *map,
+                       int64_t at, bool via_zmk) {
+    if (!map || p>=KYRIA_POSITION_COUNT || s->count>=sizeof(s->active)/sizeof(s->active[0])
+        || find_owner(s,p)) return false;
+    s->active[s->count++] = (struct interaction){.position=p,.map=map,.start=at,.via_zmk=via_zmk};
+    return true;
+}
+static inline enum release_action map_finish(struct resolver *s, unsigned p, int64_t now, int term) {
+    struct interaction *i = find_owner(s,p);
+    if (!i) return SILENT;
+    enum release_action result = i->alt ? RELEASE_ALT :
+        !i->used && now-i->start < term ? TAP : SILENT;
+    unsigned index = i-s->active;
+    for (++index; index<s->count; index++) s->active[index-1]=s->active[index];
+    s->count--;
+    return result;
+}
 
-static inline struct decision resolve_active(struct resolver *s, const struct routes *r,
-                                            struct kyria_input e) {
-    struct decision d = {0};
-    switch (e.kind) {
-    case KY_EDGE: {
-        unsigned p = e.edge.position;
-        if (p >= KYRIA_POSITION_COUNT || s->held[p] == e.edge.down) break;
-        s->held[p] = e.edge.down;
-        if ((int)p == r->precision_hold) s->residual_x = s->residual_y = 0;
-        if ((int)p != r->zoom_hold) {
-            d.edge = KY_FORWARD;
-        } else if (e.edge.cancel) {
-            kyria_motion_reset(&s->gesture);
-        } else if (kyria_motion_update(&s->gesture, e.edge.down, 0, 0, 0, 0, e.at).middle_tap) {
-            d.edge = KY_TAP;
-        }
-        break;
+static inline struct binding lookup(struct context *c, const struct routes *r,
+                                    struct resolver *s, unsigned address) {
+    c->address=address;
+    c->owner=NULL;
+    for (unsigned j=0; j<s->count; j++) {
+        struct interaction *i=&s->active[j];
+        if (i->map->map[address].handle &&
+            (!c->owner || i->map->priority >= c->owner->map->priority)) c->owner=i;
     }
-    case KY_FRAME:
-        d.motion = kyria_motion_update(&s->gesture, held_at(s, r->zoom_hold),
-            e.frame.x, e.frame.y, e.frame.wheel, e.frame.pan, e.at);
-        if (held_at(s, r->precision_hold)) {
-            d.motion.x = kyria_scale_half(d.motion.x, &s->residual_x);
-            d.motion.y = kyria_scale_half(d.motion.y, &s->residual_y);
+    if (c->owner) return c->owner->map->map[address];
+    struct binding b=(*r->layers[c->layer])[address];
+    return b.explicit_binding ? b : (*r->layers[0])[address];
+}
+
+static inline struct decision resolve_input(struct resolver *s, const struct routes *r,
+                                           struct kyria_input e) {
+    struct decision d={0};
+    struct context c={s,NULL,e,0,e.layer<r->count ? e.layer : 0,&d};
+    if (e.kind==KY_EDGE) {
+        unsigned p=e.edge.position;
+        if (p>=KYRIA_POSITION_COUNT || s->held[p]==e.edge.down) return d;
+        s->held[p]=e.edge.down;
+        if (e.edge.down) {
+            struct binding b=lookup(&c,r,s,p);
+            if (b.hold && map_arm(s,p,b.hold,e.at,false)) return d;
+            s->release[p]=b.handle;
+            if (c.owner) c.owner->used=true;
+            if (b.handle) b.handle(&c);
+            else d.edge=KY_FORWARD;
+        } else {
+            struct interaction *i=find_owner(s,p);
+            if (i && !i->via_zmk) {
+                enum release_action a=map_finish(s,p,e.at,i->map->term);
+                if (!e.edge.cancel && a==TAP) d.edge=KY_TAP;
+                d.end_alt=a==RELEASE_ALT;
+            } else if (s->release[p]) {
+                c.address=p;
+                s->release[p](&c);
+                s->release[p]=NULL;
+            } else d.edge=KY_FORWARD;
         }
-        break;
-    case KY_TURN:
-        if (!e.turn.ticks) break;
-        d.mode = encoder_turn(&s->encoders, e.turn.right, &d.start_alt);
-        if (!d.mode && e.turn.right && held_at(s, r->fast_hold))
-            d.mode = ENC_MODE_RIGHT_FAST_SCROLL;
-        break;
+    } else if (e.kind==KY_TURN && e.turn.ticks) {
+        struct binding b=lookup(&c,r,s,e.turn.right ? ER : EL);
+        if (b.handle) b.handle(&c);
+        if (c.owner) c.owner->used=true;
+    } else if (e.kind==KY_FRAME) {
+        // One frame, even when simultaneous axes take different routes.
+        for (unsigned a=BALL; a<=PAN; a++) {
+            if (a==BALL && !e.frame.x && !e.frame.y) continue;
+            if (a==WHEEL && !e.frame.wheel) continue;
+            if (a==PAN && !e.frame.pan) continue;
+            struct binding b=lookup(&c,r,s,a);
+            if (b.handle) b.handle(&c);
+        }
     }
     return d;
 }
-
-// No gesture history changes on unmodified movement. Preserve all four axes.
-static inline struct decision resolve_input(struct resolver *s, const struct routes *r,
-                                           struct kyria_input e) {
-    if (e.kind == KY_FRAME && !held_at(s, r->zoom_hold) && !held_at(s, r->precision_hold))
-        return (struct decision){.motion = {.x = e.frame.x, .y = e.frame.y,
-            .wheel = e.frame.wheel, .pan = e.frame.pan}};
-    return resolve_active(s, r, e);
-}
-
-extern struct resolver kyria_state;
+bool kyria_neutral(void);
 struct decision kyria_dispatch(struct kyria_input event);

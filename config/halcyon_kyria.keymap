@@ -10,6 +10,7 @@
 // M0 and M3 are onboard EM06 actions; LD1–4 and RD1–4 are available module inputs.
 // END GENERATED POSITION DIAGRAM
 
+// Generated from config/keymap.c and config/combos.c. Edit those files and run scripts/generate_keymap.py.
 #include <behaviors.dtsi>
 
 // Custom dongle behaviour: type live battery levels of both halves.
@@ -264,91 +265,66 @@
             display-name = "Base";
 
             bindings = <
-                // Top, left
                 &phtl LG(L) ESC                                   // LT0
                 &kp V                                             // LT1
                 &kp W                                             // LT2
                 &kp F                                             // LT3
                 &enc ENC_MODE_LEFT_CTRL_TAB P                     // LT4
                 &enc ENC_MODE_LEFT_TAB B                          // LT5
-
-                // Top, right
                 &enc ENC_MODE_RIGHT_HORIZONTAL_SCROLL J           // RT5
                 &enc ENC_MODE_RIGHT_FAST_SCROLL L                 // RT4
                 &kp U                                             // RT3
                 &kp Y                                             // RT2
                 &kp SQT                                           // RT1
                 &caps_word                                        // RT0
-
-                // Middle, left
                 &kp TAB                                           // LM0
                 &hml LGUI R                                       // LM1
                 &hml LALT S                                       // LM2
                 &hml LCTRL T                                      // LM3
                 &hml LSHIFT H                                     // LM4
                 &kp K                                             // LM5
-
-                // Middle, right
                 &kp X                                             // RM5
                 &hmr LSHIFT N                                     // RM4
                 &hmr LCTRL A                                      // RM3
                 &hmr LALT I                                       // RM2
                 &hmr LGUI O                                       // RM1
                 &kp MINUS                                         // RM0
-
-                // Bottom, left
                 &kp ENTER                                         // LB0
                 &sk LSHIFT                                        // LB1
                 &kp C                                             // LB2
                 &kp G                                             // LB3
                 &kp D                                             // LB4
                 &kp Q                                             // LB5
-
-                // Upper thumbs, left
                 &kp DEL                                           // LU0
                 &mode_toggle BASE                                 // LU1
-
-                // Upper thumbs, right
                 &kp COLON                                         // RU1
                 &kp AT                                            // RU0
-
-                // Bottom, right
                 &kp Z                                             // RB5
                 &kp M                                             // RB4
                 &comma_excl                                       // RB3
                 &dot_qmark                                        // RB2
                 &sk LSHIFT                                        // RB1
                 &kp LGUI                                          // RB0
-
-                // Lower thumbs, left
                 &kp LC(ENTER)                                     // LL0
                 &mode FUNC                                        // LL1
                 &mode NUM                                         // LL2
                 &kp E                                             // LL3
                 &mode NAV                                         // LL4
-
-                // Lower thumbs, right
                 &mode SYM                                         // RL4
                 &kp SPACE                                         // RL3
                 &kp BACKSPACE                                     // RL2
                 &none                                             // RL1
                 &none                                             // RL0
-
-                // Left Halcyon module (D0 encoder push)
                 &kp LG(TAB)                                       // LD0
                 &none                                             // LD1
                 &none                                             // LD2
                 &none                                             // LD3
                 &none                                             // LD4
-
-                // Right Halcyon module (D0 encoder push)
                 &none                                             // RD4
                 &none                                             // RD3
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-
-                // EM06 (M0/M3 onboard)
                 &none                                             // M0
                 &em06_copy                                        // M1
                 &em06_paste                                       // M2
@@ -374,91 +350,66 @@
         mirror_num_layer {
             display-name = "Mirror Number";
             bindings = <
-                // Top, left
                 &trans                                            // LT0
                 &none                                             // LT1
                 &kp N9                                            // LT2
                 &kp N8                                            // LT3
                 &kp N7                                            // LT4
                 &phtl LA(F4) C_AL_CALC                            // LT5
-
-                // Top, right
                 &none                                             // RT5
                 &none                                             // RT4
                 &none                                             // RT3
                 &none                                             // RT2
                 &none                                             // RT1
                 &trans                                            // RT0
-
-                // Middle, left
                 &trans                                            // LM0
                 &phtl LGUI N0                                     // LM1
                 &phtl LALT N6                                     // LM2
                 &phtl LCTRL N5                                    // LM3
                 &phtl LSHIFT N4                                   // LM4
                 &none                                             // LM5
-
-                // Middle, right
                 &none                                             // RM5
                 &none                                             // RM4
                 &none                                             // RM3
                 &none                                             // RM2
                 &none                                             // RM1
                 &trans                                            // RM0
-
-                // Bottom, left
                 &trans                                            // LB0
                 &kp DOT                                           // LB1
                 &kp N3                                            // LB2
                 &kp N2                                            // LB3
                 &kp N1                                            // LB4
                 &none                                             // LB5
-
-                // Upper thumbs, left
                 &trans                                            // LU0
                 &trans                                            // LU1
-
-                // Upper thumbs, right
                 &trans                                            // RU1
                 &trans                                            // RU0
-
-                // Bottom, right
                 &none                                             // RB5
                 &none                                             // RB4
                 &none                                             // RB3
                 &none                                             // RB2
                 &none                                             // RB1
                 &trans                                            // RB0
-
-                // Lower thumbs, left
                 &trans                                            // LL0
                 &trans                                            // LL1
                 &trans                                            // LL2
                 &trans                                            // LL3
                 &trans                                            // LL4
-
-                // Lower thumbs, right
                 &trans                                            // RL4
                 &trans                                            // RL3
                 &trans                                            // RL2
                 &trans                                            // RL1
                 &trans                                            // RL0
-
-                // Left Halcyon module (D0 encoder push)
                 &none                                             // LD0
                 &none                                             // LD1
                 &none                                             // LD2
                 &none                                             // LD3
                 &none                                             // LD4
-
-                // Right Halcyon module (D0 encoder push)
                 &none                                             // RD4
                 &none                                             // RD3
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-
-                // EM06 (M0/M3 onboard)
                 &none                                             // M0
                 &trans                                            // M1
                 &trans                                            // M2
@@ -482,91 +433,66 @@
             display-name = "Number";
 
             bindings = <
-                // Top, left
                 &mode_toggle NUM                                  // LT0
                 &none                                             // LT1
                 &none                                             // LT2
                 &zoom ZOOM_OUT                                    // LT3
                 &zoom ZOOM_IN                                     // LT4
                 &none                                             // LT5
-
-                // Top, right
                 &phtr LA(F4) C_AL_CALC                            // RT5
                 &kp N7                                            // RT4
                 &kp N8                                            // RT3
                 &kp N9                                            // RT2
                 &none                                             // RT1
                 &none                                             // RT0
-
-                // Middle, left
                 &trans                                            // LM0
                 &phtl LGUI FSLH                                   // LM1
                 &phtl LALT STAR                                   // LM2
                 &phtl LCTRL MINUS                                 // LM3
                 &phtl LSHIFT PLUS                                 // LM4
                 &none                                             // LM5
-
-                // Middle, right
                 &none                                             // RM5
                 &phtr LSHIFT N4                                   // RM4
                 &phtr LCTRL N5                                    // RM3
                 &phtr LALT N6                                     // RM2
                 &phtr LGUI N0                                     // RM1
                 &none                                             // RM0
-
-                // Bottom, left
                 &trans                                            // LB0
                 &none                                             // LB1
                 &none                                             // LB2
                 &none                                             // LB3
                 &kp EQUAL                                         // LB4
                 &none                                             // LB5
-
-                // Upper thumbs, left
                 &trans                                            // LU0
                 &trans                                            // LU1
-
-                // Upper thumbs, right
                 &trans                                            // RU1
                 &trans                                            // RU0
-
-                // Bottom, right
                 &none                                             // RB5
                 &kp N1                                            // RB4
                 &kp N2                                            // RB3
                 &kp N3                                            // RB2
                 &kp DOT                                           // RB1
                 &trans                                            // RB0
-
-                // Lower thumbs, left
                 &trans                                            // LL0
                 &trans                                            // LL1
                 &trans                                            // LL2
                 &trans                                            // LL3
                 &trans                                            // LL4
-
-                // Lower thumbs, right
                 &trans                                            // RL4
                 &trans                                            // RL3
                 &trans                                            // RL2
                 &trans                                            // RL1
                 &trans                                            // RL0
-
-                // Left Halcyon module (D0 encoder push)
                 &none                                             // LD0
                 &none                                             // LD1
                 &none                                             // LD2
                 &none                                             // LD3
                 &none                                             // LD4
-
-                // Right Halcyon module (D0 encoder push)
                 &none                                             // RD4
                 &none                                             // RD3
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-
-                // EM06 (M0/M3 onboard)
                 &none                                             // M0
                 &trans                                            // M1
                 &trans                                            // M2
@@ -599,91 +525,66 @@
             display-name = "Function";
 
             bindings = <
-                // Top, left
                 &mode_toggle FUNC                                 // LT0
                 &kyria_status STATUS_FIRMWARE                     // LT1
                 &kyria_status STATUS_EM06                         // LT2
                 &none                                             // LT3
                 &none                                             // LT4
                 &none                                             // LT5
-
-                // Top, right
                 &kp INS                                           // RT5
                 &kp F7                                            // RT4
                 &kp F8                                            // RT3
                 &kp F9                                            // RT2
                 &kp F10                                           // RT1
                 &none                                             // RT0
-
-                // Middle, left
                 &trans                                            // LM0
                 &kp LGUI                                          // LM1
                 &kp LALT                                          // LM2
                 &kp LCTRL                                         // LM3
                 &kp LEFT_SHIFT                                    // LM4
                 &none                                             // LM5
-
-                // Middle, right
                 &kp SCROLLLOCK                                    // RM5
                 &kp F4                                            // RM4
                 &kp F5                                            // RM3
                 &kp F6                                            // RM2
                 &kp F11                                           // RM1
                 &none                                             // RM0
-
-                // Bottom, left
                 &trans                                            // LB0
                 &mouse_control EM06_UNPAIR                        // LB1
                 &mouse_control EM06_PAIR                          // LB2
                 &none                                             // LB3
                 &none                                             // LB4
                 &none                                             // LB5
-
-                // Upper thumbs, left
                 &trans                                            // LU0
                 &trans                                            // LU1
-
-                // Upper thumbs, right
                 &trans                                            // RU1
                 &trans                                            // RU0
-
-                // Bottom, right
                 &none                                             // RB5
                 &kp F1                                            // RB4
                 &kp F2                                            // RB3
                 &kp F3                                            // RB2
                 &kp F12                                           // RB1
                 &trans                                            // RB0
-
-                // Lower thumbs, left
                 &trans                                            // LL0
                 &trans                                            // LL1
                 &trans                                            // LL2
                 &trans                                            // LL3
                 &trans                                            // LL4
-
-                // Lower thumbs, right
                 &trans                                            // RL4
                 &trans                                            // RL3
                 &trans                                            // RL2
                 &trans                                            // RL1
                 &trans                                            // RL0
-
-                // Left Halcyon module (D0 encoder push)
                 &none                                             // LD0
                 &none                                             // LD1
                 &none                                             // LD2
                 &none                                             // LD3
                 &none                                             // LD4
-
-                // Right Halcyon module (D0 encoder push)
                 &none                                             // RD4
                 &none                                             // RD3
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-
-                // EM06 (M0/M3 onboard)
                 &none                                             // M0
                 &trans                                            // M1
                 &trans                                            // M2
@@ -714,91 +615,66 @@
             display-name = "Navigation";
 
             bindings = <
-                // Top, left
                 &mode_toggle NAV                                  // LT0
                 &kp PRINTSCREEN                                   // LT1
                 &kp LC(A)                                         // LT2
                 &kp LC(Z)                                         // LT3
                 &kp LC(Y)                                         // LT4
                 &kp LC(R)                                         // LT5
-
-                // Top, right
                 &enc ENC_MODE_RIGHT_NAV_VERTICAL 0                // RT5
                 &enc ENC_MODE_RIGHT_NAV_PAGE HOME                 // RT4
                 &kp PG_DN                                         // RT3
                 &kp PG_UP                                         // RT2
                 &kp END                                           // RT1
                 &kp CAPSLOCK                                      // RT0
-
-                // Middle, left
                 &trans                                            // LM0
                 &kp LGUI                                          // LM1
                 &kp LALT                                          // LM2
                 &kp LCTRL                                         // LM3
                 &kp LSHIFT                                        // LM4
                 &none                                             // LM5
-
-                // Middle, right
                 &none                                             // RM5
                 &kp LEFT                                          // RM4
                 &kp DOWN                                          // RM3
                 &kp UP                                            // RM2
                 &kp RIGHT                                         // RM1
                 &kp K_APPLICATION                                 // RM0
-
-                // Bottom, left
                 &trans                                            // LB0
                 &kp LC(X)                                         // LB1
                 &phtl LC(LS(C)) LC(C)                             // LB2
                 &phtl LC(LS(V)) LC(V)                             // LB3
                 &kp LG(V)                                         // LB4
                 &kp C_AC_BACK                                     // LB5
-
-                // Upper thumbs, left
                 &trans                                            // LU0
                 &trans                                            // LU1
-
-                // Upper thumbs, right
                 &trans                                            // RU1
                 &trans                                            // RU0
-
-                // Bottom, right
                 &none                                             // RB5
                 &kp LC(B)                                         // RB4
                 &kp LC(I)                                         // RB3
                 &kp LC(U)                                         // RB2
                 &none                                             // RB1
                 &trans                                            // RB0
-
-                // Lower thumbs, left
                 &trans                                            // LL0
                 &trans                                            // LL1
                 &trans                                            // LL2
                 &trans                                            // LL3
                 &trans                                            // LL4
-
-                // Lower thumbs, right
                 &trans                                            // RL4
                 &trans                                            // RL3
                 &trans                                            // RL2
                 &trans                                            // RL1
                 &trans                                            // RL0
-
-                // Left Halcyon module (D0 encoder push)
                 &none                                             // LD0
                 &none                                             // LD1
                 &none                                             // LD2
                 &none                                             // LD3
                 &none                                             // LD4
-
-                // Right Halcyon module (D0 encoder push)
                 &none                                             // RD4
                 &none                                             // RD3
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-
-                // EM06 (M0/M3 onboard)
                 &none                                             // M0
                 &trans                                            // M1
                 &trans                                            // M2
@@ -829,91 +705,66 @@
             display-name = "Symbols";
 
             bindings = <
-                // Top, left
                 &mode_toggle SYM                                  // LT0
                 &kp GRAVE                                         // LT1
                 &kp CARET                                         // LT2
                 &kp PIPE                                          // LT3
                 &kp AMPS                                          // LT4
                 &none                                             // LT5
-
-                // Top, right
                 &none                                             // RT5
                 &kp LESS_THAN                                     // RT4
                 &kp GREATER_THAN                                  // RT3
                 &kp LBRC                                          // RT2
                 &kp RBRC                                          // RT1
                 &kp LA(RBKT)                                      // RT0
-
-                // Middle, left
                 &trans                                            // LM0
                 &phtl LGUI FSLH                                   // LM1
                 &phtl LALT STAR                                   // LM2
                 &phtl LCTRL MINUS                                 // LM3
                 &phtl LSHIFT PLUS                                 // LM4
                 &kp TILDE                                         // LM5
-
-                // Middle, right
                 &kp DLLR                                          // RM5
                 &phtr LSHIFT LBKT                                 // RM4
                 &phtr LCTRL RBKT                                  // RM3
                 &phtr LALT LPAR                                   // RM2
                 &phtr LGUI RPAR                                   // RM1
                 &m_amp_c_dot                                      // RM0
-
-                // Bottom, left
                 &trans                                            // LB0
                 &kp BSLH                                          // LB1
                 &kp PRCNT                                         // LB2
                 &kp HASH                                          // LB3
                 &kp EQUAL                                         // LB4
                 &none                                             // LB5
-
-                // Upper thumbs, left
                 &trans                                            // LU0
                 &trans                                            // LU1
-
-                // Upper thumbs, right
                 &trans                                            // RU1
                 &trans                                            // RU0
-
-                // Bottom, right
                 &kp SEMI                                          // RB5
                 &kp QMARK                                         // RB4
                 &kp COMMA                                         // RB3
                 &kp DOT                                           // RB2
                 &kp EXCL                                          // RB1
                 &kp LC(RIGHT)                                     // RB0
-
-                // Lower thumbs, left
                 &trans                                            // LL0
                 &trans                                            // LL1
                 &trans                                            // LL2
                 &trans                                            // LL3
                 &trans                                            // LL4
-
-                // Lower thumbs, right
                 &trans                                            // RL4
                 &trans                                            // RL3
                 &trans                                            // RL2
                 &trans                                            // RL1
                 &trans                                            // RL0
-
-                // Left Halcyon module (D0 encoder push)
                 &none                                             // LD0
                 &none                                             // LD1
                 &none                                             // LD2
                 &none                                             // LD3
                 &none                                             // LD4
-
-                // Right Halcyon module (D0 encoder push)
                 &none                                             // RD4
                 &none                                             // RD3
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-
-                // EM06 (M0/M3 onboard)
                 &none                                             // M0
                 &trans                                            // M1
                 &trans                                            // M2

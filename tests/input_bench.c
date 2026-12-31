@@ -25,6 +25,7 @@ static unsigned digest(struct kyria_motion_result r) {
 }
 static __attribute__((noinline)) unsigned run(int routed, int mixed, int batch) {
     struct resolver state={0};
+    struct kyria_motion gesture={0};
     unsigned sum=0;
     uint64_t t=ns();
     for (int i=0;i<BATCH;i++) {
@@ -36,7 +37,7 @@ static __attribute__((noinline)) unsigned run(int routed, int mixed, int batch) 
                     .kind=KY_EDGE,.at=e.at,.edge={M5,zoom,false}});
             sum+=digest(resolve_input(&state,&layout_routes,e).motion);
         } else {
-            sum+=digest(kyria_motion_update(&state.gesture,zoom,e.frame.x,e.frame.y,
+            sum+=digest(kyria_motion_update(&gesture,zoom,e.frame.x,e.frame.y,
                                          e.frame.wheel,e.frame.pan,e.at));
         }
     }

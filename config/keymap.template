@@ -1,0 +1,358 @@
+// Generated from config/keymap.c and config/combos.c. Edit those files and run scripts/generate_keymap.py.
+#include <behaviors.dtsi>
+
+// Custom dongle behaviour: type live battery levels of both halves.
+#include <dt-bindings/zmk/keys.h>
+// Scale encoder wheel pulses to produce a scroll step during a short rotation tap.
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 50
+#include <dt-bindings/zmk/pointing.h>
+// Scale the right encoder's fast scroll without changing normal scrolling.
+#define FAST_SCROLL_MULTIPLIER 5
+// The controller receives scroll values through its devicetree node.
+
+#define BASE 0
+#define MNUM 1
+#define NUM  2
+#define FUNC 3
+#define NAV  4
+#define SYM  5
+#include "kyria.h"
+#include "layout.generated.dtsi"
+
+// Shared timing parameters (milliseconds).
+// Prior-idle is used only by the home-row modifiers.
+#define HOLD_TAP_TERM_MS 280
+#define HOME_ROW_PRIOR_IDLE_MS 500
+// Deliberate finger-held encoder modes; independent of home-row modifier timing.
+#define ENCODER_HOLD_TERM_MS 250
+
+// Opposite-hand key positions that trigger positional hold-taps.
+// "Left" and "Right" refer to the hand with the hold-tap key.
+#define LEFT_HRM_TRIGGERS \
+     RT5  RT4  RT3  RT2 RT1 RT0 \
+    RM5 RM4 RM3 RM2 RM1 RM0 \
+    RU1 RU0 RB5 RB4 RB3 RB2 RB1 RB0 \
+             RL4 RL3 RL2 RL1 RL0 \
+    RD0 // encoder
+
+#define RIGHT_HRM_TRIGGERS \
+     LT0  LT1  LT2  LT3  LT4  LT5 \
+    LM0 LM1 LM2 LM3 LM4 LM5 \
+    LB0 LB1 LB2 LB3 LB4 LB5 LU0 LU1 \
+             LL0 LL1 LL2 LL3 LL4 \
+    LD0 // encoder
+
+/ {
+    behaviors {
+        mode: temporary_mode {
+            compatible = "zmk,behavior-kyria-mode";
+            #binding-cells = <1>;
+            display-name = "Select mode";
+            timeout-ms = <1000>;
+        };
+        mode_toggle: persistent_mode {
+            compatible = "zmk,behavior-kyria-mode";
+            #binding-cells = <1>;
+            display-name = "Toggle mode";
+            toggle;
+        };
+
+        mouse_control: mouse_control {
+            compatible = "zmk,behavior-mouse-host-pair";
+            #binding-cells = <1>;
+            display-name = "EM06 pairing";
+        };
+        zoom: zoom {
+            compatible = "zmk,behavior-kyria-zoom";
+            #binding-cells = <1>;
+            display-name = "Ctrl wheel";
+        };
+        // These behaviors are implemented on the central dongle.
+        enc: encoder_key {
+            compatible = "zmk,behavior-kyria-encoder-mode";
+            #binding-cells = <2>;
+            display-name = "Encoder key";
+            tapping-term-ms = <ENCODER_HOLD_TERM_MS>;
+        };
+        kyria_encoder_rot: encoder_rotation {
+            compatible = "zmk,behavior-kyria-encoder-action";
+            #sensor-binding-cells = <2>;
+            key-press = <&kp>;
+            mouse-scroll = <&msc>;
+            nav-layer = <NAV>;
+            base-scroll = <ZMK_POINTING_DEFAULT_SCRL_VAL>;
+            fast-multiplier = <FAST_SCROLL_MULTIPLIER>;
+            tap-ms = <40>;
+        };
+
+        kyria_status: kyria_status {
+            compatible = "zmk,behavior-kyria-status";
+            #binding-cells = <1>;
+            display-name = "Kyria status";
+        };
+
+        // Home-row mods.
+        hml: home_row_mod_left {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Home Row Mod Left";
+
+            flavor = "balanced";
+            tapping-term-ms = <HOLD_TAP_TERM_MS>;
+            require-prior-idle-ms = <HOME_ROW_PRIOR_IDLE_MS>;
+
+            bindings = <&kp>, <&kp>;
+
+            hold-trigger-key-positions = <LEFT_HRM_TRIGGERS>;
+
+            hold-trigger-on-release;
+        };
+
+        hmr: home_row_mod_right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Home Row Mod Right";
+
+            flavor = "balanced";
+            tapping-term-ms = <HOLD_TAP_TERM_MS>;
+            require-prior-idle-ms = <HOME_ROW_PRIOR_IDLE_MS>;
+
+            bindings = <&kp>, <&kp>;
+
+            hold-trigger-key-positions = <RIGHT_HRM_TRIGGERS>;
+
+            hold-trigger-on-release;
+        };
+
+        // Hold-taps
+        phtl: positional_hold_tap_left {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Positional Hold Tap Left";
+
+            flavor = "balanced";
+            tapping-term-ms = <HOLD_TAP_TERM_MS>;
+
+            bindings = <&kp>, <&kp>;
+
+            hold-trigger-key-positions = <LEFT_HRM_TRIGGERS>;
+
+            hold-trigger-on-release;
+        };
+
+        phtr: positional_hold_tap_right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Positional Hold Tap Right";
+
+            flavor = "balanced";
+            tapping-term-ms = <HOLD_TAP_TERM_MS>;
+
+            bindings = <&kp>, <&kp>;
+
+            hold-trigger-key-positions = <RIGHT_HRM_TRIGGERS>;
+
+            hold-trigger-on-release;
+        };
+
+        /*
+         * Ignore rotation for unused encoders / intentionally disabled layers
+         */
+        noop_sensor: noop_sensor {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&none>, <&none>;
+        };
+
+        // Shift-dependent punctuation on the Base layer.
+        dot_qmark: dot_question {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DOT>, <&kp QMARK>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+
+        comma_excl: comma_exclamation {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp COMMA>, <&kp EXCL>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+        };
+    };
+
+    macros {
+        // One action per press, without autorepeat if a button is held.
+        em06_copy: em06_copy {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LC(C)>;
+        };
+        em06_paste: em06_paste {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp LC(V)>;
+        };
+        em06_screenshot: em06_screenshot {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <0>;
+            tap-ms = <30>;
+            bindings = <&kp PRINTSCREEN>;
+        };
+        // Windows Toggle Keys audible feedback; restore the original lock state.
+        num_lock_bell: num_lock_bell {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <100>;
+            tap-ms = <40>;
+            bindings = <&kp KP_NUMLOCK &kp KP_NUMLOCK>;
+        };
+
+        m_amp_c_dot: macro_amp_c_dot {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <60>;
+            tap-ms = <30>;
+            bindings = <&kp AMPS &kp C &kp DOT>;
+        };
+    };
+
+@COMBOS@
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        /*
+         * Each layer's bindings property is one flat 68-position list.
+         * Formatting is purely for humans: one position per line, comments
+         * show physical addresses; the generator checks their order.
+         */
+
+        base_layer {
+            display-name = "Base";
+
+@base@
+
+            sensor-bindings =
+                // Left Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                // Right Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                // Unused left soldered encoder
+                <&noop_sensor>,
+                // Unused right soldered encoder
+                <&noop_sensor>;
+        };
+
+        // Persistent mirrored digits. Temporary selections replace this map.
+        mirror_num_layer {
+            display-name = "Mirror Number";
+@mnum@
+            // No default rotation. Let a held NAV gesture finish on return to MNUM.
+            sensor-bindings = <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                              <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                              <&noop_sensor>, <&noop_sensor>;
+        };
+
+        /*
+         * NUMBERS AND ARITHMETIC
+         * Old Voyager layer 3.
+         */
+        num_layer {
+            display-name = "Number";
+
+@num@
+
+            sensor-bindings =
+                // Left Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                // Right Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                // Unused left soldered encoder
+                <&noop_sensor>,
+                // Unused right soldered encoder
+                <&noop_sensor>;
+
+        };
+
+        /*
+         * FUNCTION
+         * Old Voyager layer 4.
+         *
+         * The two old RGB controls are now &none.
+         */
+        function_layer {
+            display-name = "Function";
+
+@func@
+
+            sensor-bindings =
+                // Left Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                // Right Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                // Unused left soldered encoder
+                <&noop_sensor>,
+                // Unused right soldered encoder
+                <&noop_sensor>;
+
+        };
+
+        /*
+         * NAVIGATION
+         * Old Voyager layer 5.
+         */
+        nav_layer {
+            display-name = "Navigation";
+
+@nav@
+
+            sensor-bindings =
+                // Left Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                // Right Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                // Unused left soldered encoder
+                <&noop_sensor>,
+                // Unused right soldered encoder
+                <&noop_sensor>;
+
+        };
+
+        /*
+         * SYMBOLS
+         * Left: operators. Right: brackets, punctuation and shortcuts.
+         */
+        sym_layer {
+            display-name = "Symbols";
+
+@sym@
+
+            sensor-bindings =
+                // Left Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_LEFT_CW ENC_LEFT_CCW>,
+                // Right Halcyon encoder: dynamic dispatch
+                <&kyria_encoder_rot ENC_RIGHT_CW ENC_RIGHT_CCW>,
+                // Unused left soldered encoder
+                <&noop_sensor>,
+                // Unused right soldered encoder
+                <&noop_sensor>;
+
+        };
+
+
+
+    };
+};
+
+// Arm both one-shot Shift keys without sending a modifier until the next
+// qualifying keypress. Release immediately after that keypress; retain the
+// default 1000 ms timeout.
+&sk {
+    lazy;
+    quick-release;
+};

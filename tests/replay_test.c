@@ -45,6 +45,10 @@ static void raise_zmk_sensor_event(struct zmk_sensor_event e) {
 #include "../src/kyria_replay.c"
 #include "../config/input_routes.h"
 struct resolver kyria_state;
+bool kyria_neutral(void) {
+    for (unsigned p=0;p<KYRIA_POSITION_COUNT;p++) if (kyria_state.held[p]) return false;
+    return true;
+}
 void kyria_sample(enum metric m,uint32_t t) {assert(m==KY_OUTPUT);}
 void kyria_replay_base(void) {}
 int kyria_metrics(char *buf,size_t len) {return snprintf(buf,len,"test");}

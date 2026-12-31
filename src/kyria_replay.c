@@ -48,8 +48,7 @@ static void stop(void) {
 }
 
 static bool neutral(void) {
-    for (unsigned p=0; p<ARRAY_SIZE(owned); p++)
-        if (kyria_state.held[p]) return false;
+    if (!kyria_neutral()) return false;
     return zmk_keymap_highest_layer_active() == 0 &&
            zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_USB;
 }
