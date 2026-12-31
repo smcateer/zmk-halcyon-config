@@ -10,7 +10,7 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
-#include "kyria_encoder_state.h"
+#include "kyria_input.h"
 #include "kyria_modes.h"
 
 #include <zmk/behavior_queue.h>
@@ -90,15 +90,17 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
         return ZMK_BEHAVIOR_TRANSPARENT;
 
     unsigned rotation = ticks > 0 ? binding->param1 : binding->param2;
-    bool start_alt;
-    unsigned mode = encoder_turn(&kyria_encoders, rotation >= ENC_RIGHT_CW, &start_alt);
+    struct decision route = kyria_dispatch((struct kyria_input){
+        .kind = KY_TURN, .source = index, .at = event.timestamp,
+        .turn = {rotation >= ENC_RIGHT_CW, ticks}});
+    unsigned mode = route.mode;
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct encoder_config *cfg = dev->config;
     struct output out = select_output(cfg, rotation, mode);
     if (!out.enabled) return ZMK_BEHAVIOR_OPAQUE;
     kyria_mode_action();
 
-    if (start_alt) raise_zmk_keycode_state_changed_from_encoded(LALT, true, event.timestamp);
+    if (route.start_alt) raise_zmk_keycode_state_changed_from_encoded(LALT, true, event.timestamp);
     struct zmk_behavior_binding target = {
         .behavior_dev = out.mouse ? cfg->mouse_scroll_dev : cfg->key_press_dev,
         .param1 = out.code,

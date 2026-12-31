@@ -59,6 +59,8 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 endif()
 
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  zephyr_link_options(-Wl,--wrap=zmk_split_transport_central_peripheral_event_handler)
+  target_sources(app PRIVATE src/kyria_input.c)
   target_sources(app PRIVATE src/behavior_kyria_zoom.c
     src/kyria_modes.c src/behavior_kyria_mode.c)
 endif()
@@ -75,7 +77,7 @@ endif()
 if(CONFIG_ZMK_BLE_MOUSE_HOST)
   target_include_directories(app PRIVATE include)
   target_sources(app PRIVATE src/em06_host.c
-    src/behavior_mouse_host_pair.c src/em06_input.c src/em06_battery.c)
+    src/behavior_mouse_host_pair.c src/em06_input.c src/kyria_output.c src/em06_battery.c)
 endif()
 
 # Preserve standard Zephyr SC bond records in the experimental legacy-HID build.

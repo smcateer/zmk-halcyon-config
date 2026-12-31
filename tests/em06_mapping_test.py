@@ -14,7 +14,7 @@ from generate_layout import load_layout, positions as address_positions
 layout = load_layout(root)
 header = (root / "config/layout.generated.h").read_text()
 keymap = (root / "config/halcyon_kyria.keymap").read_text()
-driver = (root / "src/em06_input.c").read_text()
+driver = (root / "src/em06_adapter.h").read_text()
 
 # Physical addressing is independent of HID button-bit order and ZMK MB codes.
 positions = {name: int(pos) for name, pos in
@@ -23,10 +23,9 @@ assert positions == {f"M{i}": 60 + i for i in range(8)}
 hid_map = re.search(r"mouse_positions\[\]\s*=\s*\{([^}]+)\}", driver)
 assert hid_map
 assert [positions[name.strip()] for name in hid_map[1].split(",")] == [66, 64, 65, 62, 61]
-# The middle tap and side-button modifier paths bypass the ordinary bit map.
-assert "position_event(M5, true, r->timestamp)" in driver
-assert "position_event(M5, false, r->timestamp)" in driver
-assert "position_event(M7, mods != 0, timestamp)" in driver
+assert "side[] = {M7}" in driver
+assert "r->modifiers & 1" in driver
+assert ".zoom_hold = M5" in (root / "config/input_routes.h").read_text()
 
 expected = ["&none", "&em06_copy", "&em06_paste", "&none",
             "&mkp MB2", "&mkp MB3", "&mkp MB1", "&mode_toggle MNUM"]

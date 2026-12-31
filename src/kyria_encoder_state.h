@@ -43,4 +43,3 @@ static inline enum release_action encoder_release(struct encoder_state *state, u
     return now - key.pressed_at < term ? TAP : SILENT;
 }
 
-extern struct encoder_state kyria_encoders;

@@ -5,23 +5,22 @@
 #include <zmk/behavior.h>
 #include <zmk/events/keycode_state_changed.h>
 #include <dt-bindings/zmk/keys.h>
-#include "kyria_encoder_state.h"
+#include "kyria_input.h"
 
-struct encoder_state kyria_encoders;
 
 static int on_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
     unsigned mode = binding->param1;
-    if (!mode || mode >= ARRAY_SIZE(kyria_encoders.keys)) return -EINVAL;
-    kyria_encoders.keys[mode] = (struct encoder_key){.down = true, .pressed_at = event.timestamp};
+    if (!mode || mode >= ARRAY_SIZE(kyria_state.encoders.keys)) return -EINVAL;
+    kyria_state.encoders.keys[mode] = (struct encoder_key){.down = true, .pressed_at = event.timestamp};
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
 static int on_released(struct zmk_behavior_binding *binding,
                        struct zmk_behavior_binding_event event) {
     unsigned mode = binding->param1;
-    if (!mode || mode >= ARRAY_SIZE(kyria_encoders.keys)) return -EINVAL;
-    enum release_action action = encoder_release(&kyria_encoders, mode, event.timestamp,
+    if (!mode || mode >= ARRAY_SIZE(kyria_state.encoders.keys)) return -EINVAL;
+    enum release_action action = encoder_release(&kyria_state.encoders, mode, event.timestamp,
                                                  DT_INST_PROP(0, tapping_term_ms));
     if (action == RELEASE_ALT) {
         raise_zmk_keycode_state_changed_from_encoded(LALT, false, event.timestamp);
