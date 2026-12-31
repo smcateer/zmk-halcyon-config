@@ -33,7 +33,7 @@ Target p99 below 1 ms before transport for ordinary decisions, no lost edges or 
 
 ![Inputs and output paths](images/input.svg)
 
-The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...e905dcf17c422118f406ab5bd38a13c55a3d09d9) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The [current pin](../config/west.yml) also includes hold-tap deadline changes. The [280 ms replay case](hardware-tests.md#2027-01-01-test-results) still fails. The original branch still pins the original fork. The current upstream [pointing Kconfig](https://github.com/zmkfirmware/zmk/blob/main/app/src/pointing/Kconfig) still selects the thread priority override unconditionally.
+The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...460d01e78f340e7d1b73d2ef9ba4e87607a80c0d) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The [current pin](../config/west.yml) also includes hold-tap deadline changes. The fork now excludes self-release from positional checks. See the [regression tests and hardware check](programming.md#test-on-the-dongle). The original branch still pins the original fork. The current upstream [pointing Kconfig](https://github.com/zmkfirmware/zmk/blob/main/app/src/pointing/Kconfig) still selects the thread priority override unconditionally.
 
 [Physical events](../src/kyria_input.h) carry a source and dongle uptime in milliseconds. An edge has an address, state and cancellation flag. A turn has a side and signed count. A frame carries signed x, y, wheel and pan together. Source is a split slot for edges from a half, a sensor index for turns and ZMK's local source for the EM06. Pairing order doesn't determine handedness.
 
@@ -51,9 +51,9 @@ Order within each FIFO is arrival order. Across FIFOs the worker which runs firs
 
 On split disconnect the slot epoch changes. Cleanup releases delivered positions before processing new samples. Old queued events for that slot are skipped. Overflow drops the split backlog and releases both slots. Held keys may need releasing and pressing again. The EM06 retains its own epoch, purge and disconnect-on-overflow policy. An item already being processed can finish. Ordinary ZMK releases can complete a pending tap, including after a disconnect. Already accepted macros and detents can finish too. No guarantee of delivery after endpoint failure. The special cleanup for a pending zoom never clicks.
 
-[Configuration](../config/input_routes.h) selects the deferred gesture address and two optional held effects. For example, set `precision_hold` to `LT5` for half-speed motion with signed remainders or `fast_hold` to `M4` for fast right scroll. Both keep the original key binding. Adjacent encoder holds take priority. Both examples are off. The [keymap](../config/halcyon_kyria.keymap) still owns layer bindings, combos and encoder assignments. Ordinary pointer travel leaves excursions alone. Enabled encoder actions and pressed keycodes consume them as before.
+The [C maps](../config/keymap.c) select [callbacks and temporary overrides](../config/interactions.c). `M5` captures the ball and both scroll axes until release. Encoder holds use the same override lookup. See [programming](programming.md) for precedence and how to change a binding.
 
-For another device, allocate distinct positions in [layout.json](../config/layout.json), regenerate the layout, map the device's reports to the same edges and frames, and provide disconnect cleanup. A replacement ball can use all eight positions. For another transformation, add a route and a replay test, then change the relevant case in the resolver. Preserve the source divisor when converting scroll units. A second simultaneous ball would need separate gesture and fractional state.
+For another device, allocate distinct positions in [layout.json](../config/layout.json), regenerate the layout, map the device's reports to the same edges and frames, and provide disconnect cleanup. A replacement ball can use all eight positions. For another transformation, write a callback, bind it in the map and add a replay test. Preserve the source divisor when converting scroll units. A second simultaneous ball would need separate gesture and fractional state.
 
 ## Reproducing the tests
 
@@ -70,6 +70,8 @@ cc -O2 -std=c11 tests/input_bench.c -o /tmp/input-bench
 Set `ZMK_APP` to the pinned fork's app directory to include the one-slot queue test. The [test workflow](../.github/workflows/em06-test.yml) also covers the descriptor, buttons, diagrams, modes, status cancellation, bonds and migration. The mock clock advances by event timestamp. The tests exercise the C resolver, both ingress workers, queue recovery, timing histograms and USB error counters. They don't emulate the complete ZMK listener chain or RF transport.
 
 ### Host timings
+
+These historical figures predate programmable maps. Repeat the benchmark above to measure the current resolver.
 
 One x86-64 Linux run with GCC 14.2, -O2. Nanoseconds per frame, percentiles of 2,000 batch means of 1,024 frames each. The baseline calls the original gesture calculation. The routed run adds physical decisions, including zoom edges on a quarter-duty-cycle workload. Each pair checks the same output checksum. Both exclude decode, timing probes, ZMK, Bluetooth and USB.
 

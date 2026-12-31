@@ -14,7 +14,7 @@ I'm largely not across the details of how all this hangs together. I've got a ra
 
 The two queues share a worker thread. Each takes one item at a time, so a keypress can get through while there’s still a backlog of ball movement. Each queue preserves its own arrival order. A slow USB write can still hold up both.
 
-The [resolver](../src/kyria_input.h) knows which positions are physically down, even while ZMK is deciding whether a home row key is a tap or a hold. That’s how a key on one device can affect movement on another. The [routes](../config/input_routes.h) enable `M5` zoom. The precision and fast-scroll examples are switched off. The [keymap](../config/halcyon_kyria.keymap) still decides what an ordinary keypress means.
+The [resolver](../src/kyria_input.h) knows which positions are physically down, even while ZMK is deciding whether a home row key is a tap or a hold. That’s how a key on one device can affect movement on another. The [personal map](../config/keymap.c) assigns `M5` a temporary override for the ball, wheel and pan. [Programming the map](programming.md) covers how to change these assignments.
 
 See [input ordering and recovery](unified.md#ordering-and-failure) and [how to test the setup](hardware-tests.md).
 
@@ -62,7 +62,7 @@ So I've stuck with the assignments above: five mouse button signals and one keyb
 
 The [layout definition](../config/layout.json) is the authoritative description of the 68 positions, their addresses, matrix coordinates and geometry. The first 60 are the original Halcyon transform at the pinned SplitKB revision. The eight EM06 positions use a synthetic sixth matrix row; no hardware scanner scans that row. The [EM06 adapter](../src/em06_adapter.h) maps HID signals to those positions before [resolution](unified.md).
 
-The [generator](../scripts/generate_layout.py) produces the address constants, the shared devicetree overlay, the geometry for Keymap Editor, the address SVG and the comment diagram in the keymap. The [keymap](../config/halcyon_kyria.keymap) is still hand-editable, with one binding per address and the bindings in layout order. After editing the layout definition run `python scripts/generate_layout.py`, then `python scripts/render_kyria.py`. CI checks generated definitions and binding order.
+The [generator](../scripts/generate_layout.py) produces the address constants, the shared devicetree overlay, the geometry for Keymap Editor, the address SVG and the comment diagram in the keymap. After editing the physical layout run `python3 scripts/generate_layout.py`, `python3 scripts/generate_keymap.py` and `python3 scripts/render_kyria.py` in order. The ZMK keymap is generated from the C bindings.
 
 The full combined layout is chosen on all three builds. The original 50-key alternative remains available in Studio, with an explicit map that preserves hidden EM06 positions rather than remapping them to keyboard positions. The module inputs are not scanned in that alternative layout; use **Kyria + EM06** for the full setup.
 
@@ -74,7 +74,7 @@ The [first go](https://github.com/smcateer/zmk-halcyon-config/commit/2718300527f
 
 ### Getting paired without forgetting the keyboard
 
-The pinned [ZMK fork](https://github.com/smcateer/zmk/tree/e905dcf17c422118f406ab5bd38a13c55a3d09d9) permits a legacy encrypted pairing path for this EM06. L2 encryption with a 16-byte key is required. Legacy Just Works is less resistant to passive interception during pairing than LE Secure Connections. Pair only in a trusted environment. The ordinary callback rejects fresh pairing without the Secure Connections AuthReq bit on other links. This is not proof that all other connections actually negotiate Secure Connections.
+The pinned [ZMK fork](https://github.com/smcateer/zmk/tree/460d01e78f340e7d1b73d2ef9ba4e87607a80c0d) permits a legacy encrypted pairing path for this EM06. L2 encryption with a 16-byte key is required. Legacy Just Works is less resistant to passive interception during pairing than LE Secure Connections. Pair only in a trusted environment. The ordinary callback rejects fresh pairing without the Secure Connections AuthReq bit on other links. This is not proof that all other connections actually negotiate Secure Connections.
 
 [Allowing legacy pairing](https://github.com/smcateer/zmk-halcyon-config/commit/3d30236c525323f66dbe79853671c766b099a887) had a fairly spectacular side effect. Changing what Zephyr had to store for a Bluetooth key changed the size of the record. The existing keyboard bonds were now the wrong size and an early build deleted them. So in the process of trying to connect my mouse I'd managed to disconnect my keyboard.
 
@@ -110,7 +110,7 @@ If the computer only understands whole clicks I hang on to the remainder. If the
 
 Both wheel axes retain half the original scroll sensitivity. The dongle enables `CONFIG_ZMK_POINTING_SMOOTH_SCROLLING` and exposes the standard HID Resolution Multiplier feature. Feature values 0–15 represent multipliers 1–16. Raw EM06 wheel/pan counts are converted in the pointing listener into half-detents at the selected host's negotiated resolution. At multiplier 16, each incoming count becomes eight HID counts. At multiplier 1, signed remainder accumulation produces a conventional tick every two counts. Separate accumulators handle direction reversals and reset on multiplier, endpoint or EM06 report-epoch changes. Encoder scrolling retains whole-detent speed. Zoom is independent of this conversion.
 
-The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) corrects the pinned listener's scaling, starts feature values at zero until negotiated, sets the USB feature report ID and resets USB feature state on reset/disconnect. The same patch instruments USB waits and completions for the [timing report](unified.md#measuring-the-dongle). The outbound descriptor changes. The inbound EM06 descriptor does not. Hosts may cache descriptors. Unplug/replug USB, or re-pair the computer-side BLE profile if necessary. Actual visual smoothness depends on OS and application support.
+The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) corrects the pinned listener's scaling, starts feature values at zero until negotiated, sets the USB feature report ID and resets USB feature state on reset/disconnect. Separate hooks in the pinned fork instrument USB waits and completions for the [timing report](unified.md#measuring-the-dongle). The outbound descriptor changes. The inbound EM06 descriptor does not. Hosts may cache descriptors. Unplug/replug USB, or re-pair the computer-side BLE profile if necessary. Actual visual smoothness depends on OS and application support.
 
 </details>
 
@@ -152,7 +152,7 @@ After a zero or failed read, the dongle retries after 5 seconds and again 30 sec
 | Example | Where to look |
 | --- | --- |
 | Tap <kbd>NAV</kbd> and then <kbd>NUM</kbd> | [Mode transitions](../src/kyria_modes.c) decide which excursion survives. The [ZMK behaviour](../src/behavior_kyria_mode.c) applies the result and runs the timer. |
-| Hold `LT5` and turn the dial | [Press and release](../src/behavior_kyria_encoder_mode.c) and [rotation](../src/behavior_kyria_encoder_action.c) share [gesture state](../src/kyria_encoder_state.h). |
+| Hold `LT5` and turn the dial | [Press and release](../src/behavior_kyria_encoder_mode.c) and [rotation](../src/behavior_kyria_encoder_action.c) use [held maps](../config/interactions.c) through the [resolver](../src/kyria_input.c). |
 | Press `M1` and `M2` together | The EM06 input code supplies two positions. The keymap’s combo turns them into <kbd>Print Screen</kbd>. |
 | Hold `M5` and roll the ball | Movement becomes discrete [zoom steps](../src/behavior_kyria_zoom.c). NUM uses the same code. |
 | Tap <kbd>FUNC</kbd> then `LT2` | [Status keys](../src/behavior_kyria_status.c) select a [report](../src/kyria_status.c). The [typing engine](../src/kyria_text.c) handles timing and cancellation. |

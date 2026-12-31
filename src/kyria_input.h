@@ -1,4 +1,5 @@
 #pragma once
+#include "kyria_modes.h"
 #include <stddef.h>
 #include "kyria_encoder_state.h"
 #include "kyria_motion.h"
@@ -77,7 +78,7 @@ static inline int64_t held_for(const struct context *c, unsigned p) {
 }
 static inline void tap_key(struct context *c, uint32_t code) { c->out->tap_code=code; }
 static inline void hold_key(struct context *c, uint32_t code) {
-    if (c->owner || (c->event.kind==KY_EDGE && c->event.edge.down)) {
+    if (c->event.kind==KY_EDGE ? c->event.edge.down : c->owner!=NULL) {
         c->out->hold_code=code;
         c->out->key_owner=c->event.kind==KY_EDGE ? c->address : c->owner->position;
     }
@@ -146,7 +147,7 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
         } else {
             struct interaction *i=find_owner(s,p);
             if (i && !i->via_zmk) {
-                enum release_action a=map_finish(s,p,e.at,i->map->term);
+                enum release_action a=map_finish(s,p,e.at,i->map->term ? i->map->term : ENCODER_HOLD_TERM_MS);
                 if (!e.edge.cancel && a==TAP) d.edge=KY_TAP;
                 d.end_alt=a==RELEASE_ALT;
             } else if (s->release[p]) {

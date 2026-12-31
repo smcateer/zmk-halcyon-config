@@ -132,7 +132,7 @@ The 1.11 s gap occurred between two movement reports. Its position in the first 
 
 ### Automatic replay
 
-The diagnostic suite passed 31 of 36 cases. All five failures were at 280 ms. All eight home-row keys tapped in every round at that setting, despite the expected modifier output. The 279 and 281 ms cases passed, as did the encoder cases at 249, 250 and 251 ms. The exact 280 ms boundary remains open. After a timing change, regenerate the suite with `python3 scripts/replay_diagnostics.py --only boundaries --rounds 10 > diagnostics.json` and run the replay command above. Check all 60 cases and inspect actual durations for any failures.
+The diagnostic suite passed 31 of 36 cases. All five failures were at 280 ms. All eight home-row keys tapped in every round at that setting, despite the expected modifier output. The 279 and 281 ms cases passed, as did the encoder cases at 249, 250 and 251 ms. These results predate the [positional self-release fix](programming.md#test-on-the-dongle). After a timing change, regenerate the suite with `python3 scripts/replay_diagnostics.py --only boundaries --rounds 10 > diagnostics.json` and run the replay command above. Check all 60 cases and inspect actual durations for any failures.
 
 | Motion Hz | Extra key reports | Last Linux output (ms from first) | Injections over 1 ms late |
 |---:|---:|---:|---:|
@@ -147,4 +147,4 @@ All six cases delivered the expected events. Firmware counters showed zero drops
 
 ### Returning to daily use
 
-Finish or abort replay and let the runner exit. Double-tap the dongle reset button, then copy **kyria-dongle.uf2** from the same firmware ZIP to the bootloader drive. Leave the halves and bonds alone. This restores Studio and keeps the unified input implementation. Check typing, pointer movement and scrolling, or repeat the guided test above. The ordinary image from this build still has the unresolved 280 ms behaviour.
+Finish or abort replay and let the runner exit. Double-tap the dongle reset button, then copy **kyria-dongle.uf2** from the same firmware ZIP to the bootloader drive. Leave the halves and bonds alone. This restores Studio and keeps the unified input implementation. Check typing, pointer movement and scrolling, or repeat the guided test above. The January reference image at `7377f24` predates the 280 ms fix.

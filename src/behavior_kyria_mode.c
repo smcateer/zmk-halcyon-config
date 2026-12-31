@@ -103,3 +103,10 @@ void kyria_replay_base(void) {
     k_mutex_unlock(&mode_lock);
 }
 #endif
+
+struct kyria_modes kyria_mode_snapshot(void) {
+    k_mutex_lock(&mode_lock, K_FOREVER);
+    struct kyria_modes result = state;
+    k_mutex_unlock(&mode_lock);
+    return result;
+}

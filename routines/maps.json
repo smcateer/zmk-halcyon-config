@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Home row at the deadline",
+    "inputs": [[0,"down","LM3"],[280,"up","LM3"]],
+    "expected": [["down","KEY_LEFTCTRL"],["up","KEY_LEFTCTRL"]]
+  },
+  {
+    "name": "Release a deferred B without turning",
+    "inputs": [[0,"down","LT5"],[90,"up","LT5"]],
+    "expected": [["down","KEY_B"],["up","KEY_B"]]
+  },
+  {
+    "name": "Turning the other dial leaves L armed",
+    "inputs": [[0,"down","RT4"],[40,"turn","left",1],[200,"up","RT4"]],
+    "expected": [["down","KEY_LEFTCTRL"],["down","KEY_LEFTMETA"],["down","KEY_RIGHT"],["up","KEY_RIGHT"],["up","KEY_LEFTCTRL"],["up","KEY_LEFTMETA"],["down","KEY_L"],["up","KEY_L"]]
+  },
+  {
+    "name": "Alt owner survives two detents and releases once",
+    "inputs": [[0,"down","LT5"],[60,"turn","left",1],[160,"turn","left",1],[300,"up","LT5"]],
+    "expected": [["down","KEY_LEFTALT"],["down","KEY_TAB"],["up","KEY_TAB"],["down","KEY_TAB"],["up","KEY_TAB"],["up","KEY_LEFTALT"]]
+  },
+  {
+    "name": "Zoom consumes travel and wheel then restores pointer",
+    "inputs": [[0,"down","M5"],[30,"move",1,-48],[50,"scroll",2,0],[90,"move",0,-48],[150,"up","M5"],[240,"move",12,0]],
+    "expected": [["down","KEY_LEFTCTRL"],["wheel",1],["up","KEY_LEFTCTRL"],["move",12,0]]
+  },
+  {
+    "name": "NAV page override then ordinary right arrow",
+    "inputs": [[0,"down","LL4"],[60,"down","RT4"],[120,"turn","right",1],[230,"up","RT4"],[310,"turn","right",1],[440,"up","LL4"]],
+    "expected": [["down","KEY_PAGEDOWN"],["up","KEY_PAGEDOWN"],["down","KEY_RIGHT"],["up","KEY_RIGHT"]]
+  }
+]

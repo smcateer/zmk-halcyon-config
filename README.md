@@ -56,6 +56,8 @@ The addresses, matrix positions and geometry are defined in [layout.json](config
 
 ## Keymap
 
-[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fexperimental-unified-input%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
+Edit the [personal C map](config/keymap.c) and [interactions](config/interactions.c). The [programming guide](docs/programming.md) explains how to regenerate the Studio bindings and test a change.
+
+[ZMK keymap](./config/halcyon_kyria.keymap) · [Interactive view of the experiment](https://customkeymap.com/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fsmcateer%2Fzmk-halcyon-config%2Fprogrammable-input%2Fconfig%2Fhalcyon_kyria.keymap&view=single&layer=0)
 
 ![Kyria and EM06 keymap: all layers, including M0–M7](./diagrams/halcyon_kyria.svg)

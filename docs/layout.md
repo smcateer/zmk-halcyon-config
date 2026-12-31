@@ -21,7 +21,7 @@ The only thing still I find frustrating about APTMAK is that there are quite a f
 
 ## Home row modifiers
 
-When home row modifiers are enabled by the prior-idle rule, the intended hold threshold is 280 ms. In [replay testing](hardware-tests.md#2027-01-01-test-results), 280 ms still gave a tap and 281 ms gave a hold.
+When home row modifiers are enabled by the prior-idle rule, the intended hold threshold is 280 ms. In [replay testing](hardware-tests.md#2027-01-01-test-results), the earlier firmware tapped at 280 ms and held at 281 ms. The [self-release fix](programming.md#test-on-the-dongle) passes the native regression test. Repeat it on hardware after flashing.
 
 Take away the bottom row of a conventional keyboard and you've got to find somewhere to put <kbd>Ctrl</kbd>, <kbd>Shift</kbd>, <kbd>Alt</kbd>, &c. I have them on the home row, in the same order on both hands counting in from the outside.
 

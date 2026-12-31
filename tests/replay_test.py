@@ -9,6 +9,7 @@ sys.path.insert(0,str(root/"scripts"))
 import replay
 
 cases = replay.load(root/"routines/replay.json")
+cases += replay.load(root/"routines/maps.json")
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
     stress = path/"stress.json"

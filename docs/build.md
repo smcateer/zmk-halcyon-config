@@ -2,6 +2,8 @@
 
 ## Getting the firmware
 
+After changing bindings, regenerate the ZMK keymap as described in [Programming the map](programming.md). CI rejects stale generated bindings. For an existing 68-position setup only the dongle needs updating for this change.
+
 I build with [GitHub Actions](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml). Choose a successful run for the branch and commit you want and download its firmware artifact. The [build matrix](../build.yaml) produces four images for three devices. Save a known working build before changing anything.
 
 ## Which device needs flashing?

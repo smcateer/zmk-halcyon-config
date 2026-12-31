@@ -28,3 +28,4 @@ jobs:
           path: pinned-zmk
           sparse-checkout: app/src
       - run: ZMK_APP=pinned-zmk/app python3 tests/hold_boundary.py
+      - run: ZMK_APP=pinned-zmk/app python3 tests/usb_hooks.py

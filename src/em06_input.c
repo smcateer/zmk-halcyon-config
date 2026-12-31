@@ -20,6 +20,7 @@
 #include "em06_adapter.h"
 #include "kyria_time.h"
 #include "kyria_fifo.h"
+#include "kyria_work.h"
 static int64_t pressed_ticks[KYRIA_POSITION_COUNT];
 #include "kyria_replay.h"
 static struct em06_buttons buttons;
@@ -76,7 +77,7 @@ static void rep_work_cb(struct k_work *work) {
         em06_adapt(&buttons, &decoded, ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL, r.timestamp, deliver);
         kyria_end_input();
     }
-    if (k_msgq_num_used_get(&rep_q)) k_work_submit(work);
+    kyria_yield(work, k_msgq_num_used_get(&rep_q) != 0);
 }
 static K_WORK_DEFINE(rep_work, rep_work_cb);
 
@@ -93,8 +94,6 @@ int em06_input_submit(const void *data, uint8_t len, int64_t timestamp, uint32_t
     r.arrived = k_cycle_get_32();
     memcpy(r.buf, data, len);
     int rc = k_msgq_put(&rep_q, &r, K_NO_WAIT);
-    kyria_backlog(k_msgq_num_used_get(&rep_q), rc);
-    if (rc) return -ENOMEM;
-    k_work_submit(&rep_work);
-    return 0;
+    kyria_submit(&rep_work, k_msgq_num_used_get(&rep_q), rc, false);
+    return rc ? -ENOMEM : 0;
 }

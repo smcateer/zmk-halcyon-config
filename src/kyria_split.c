@@ -3,6 +3,7 @@
 #include <zmk/split/transport/central.h>
 #include <zmk/events/sensor_event.h>
 #include "kyria_fifo.h"
+#include "kyria_work.h"
 #include "kyria_input.h"
 #include "kyria_metrics.h"
 
@@ -45,8 +46,7 @@ bool zmk_split_ble_input(uint8_t source, const struct zmk_split_transport_periph
     }
     unsigned depth = queue.count;
     k_spin_unlock(&guard, key);
-    kyria_backlog(depth, slot < 0);
-    k_work_submit(&split_work);
+    kyria_submit(&split_work, depth, slot < 0, slot < 0);
     return true;
 }
 
@@ -93,5 +93,5 @@ static void run(struct k_work *work) {
         }
         kyria_end_input();
     }
-    if (more) k_work_submit(work);
+    kyria_yield(work, more);
 }

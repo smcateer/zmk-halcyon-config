@@ -20,3 +20,6 @@ void modes_expire(struct kyria_modes *s, int64_t now);
 
 // For actions that don't immediately produce keyboard events.
 void kyria_mode_action(void);
+
+// Snapshot on demand for programmable bindings. No lock on plain motion.
+struct kyria_modes kyria_mode_snapshot(void);
