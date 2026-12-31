@@ -1,6 +1,23 @@
 # Guided hardware tests on Linux
 
-Start on Base. Both firmware versions can run the same [routine](../routines/kyria.json). No firmware changes needed.
+Use **kyria-dongle.uf2** for daily use, Studio and guided physical tests. Only [automatic replay](#automatic-replay) needs **kyria-replay.uf2**. Both images support the physical routines. Start on Base and run the commands from the repository root.
+
+## Repeat the physical load test
+
+On Ubuntu, install `python3-evdev` once. Keep the ball still until the first prompt. The timestamp gives each run a fresh output file.
+
+```sh
+sudo apt install python3-evdev
+log="physical-$(date +%Y%m%d-%H%M%S).jsonl"
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out "$log"
+sudo cat "$log"
+```
+
+Check the displayed device names and press <kbd>Enter</kbd>. Roll alone, then repeat while typing V/W, clicking and tapping T, and turning the right encoder. Finish with M5 zoom. Keep rolling for the full interval. If you lose your rhythm, press <kbd>R</kbd> at review to repeat the step. Press <kbd>Enter</kbd> to accept it. Use <kbd>Esc</kbd> during a step to record a missed input and <kbd>Q</kbd> at review to quit.
+
+Compare each step with rolling alone in the same run. See the [January results](#2027-01-01-test-results) for examples and limitations.
+
+## Short functional checks
 
 ```sh
 sudo apt install python3-evdev
@@ -45,10 +62,10 @@ On Ubuntu, run from the checkout root.
 sudo apt install python3-serial python3-evdev
 ls -l /dev/serial/by-id/
 sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --port /dev/ttyACM0 --out trial.jsonl
+sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --port /dev/ttyACM0 --out replay-trial.jsonl
 ```
 
-Substitute the dongle's actual keyboard and pointer interfaces and serial port. Close Studio and any serial monitor. Use a spare text editor as a fallback and avoid sensitive applications. The suite emits real HID events. The runner checks for a common USB parent, opens the serial port exclusively and grabs the two input interfaces. If keyd already holds a grab, release it before testing. Return to Base and release all controls.
+Change the serial port if needed. The keyboard and pointer are detected automatically. Close Studio and any serial monitor. Use a spare text editor as a fallback and avoid sensitive applications. The suite emits real HID events. The runner checks for a common USB parent, opens the serial port exclusively and grabs the two input interfaces. If keyd already holds a grab, release it before testing. Return to Base and release all controls.
 
 Press <kbd>Enter</kbd> at the terminal prompt. Wait for the start message, then tap **`LT3`** (the <kbd>F</kbd> position) once without <kbd>FUNC</kbd>. Outside the armed session it retains its original binding. One tap authorises the whole suite. Leave the ball still. Another tap aborts, as do other physical key or button presses and turns. A missed heartbeat for 750 ms or a closed serial connection stops injection. The dongle releases owned positions and returns to Base. Deferred ZMK actions may still finish. Do not unplug during a shortcut. Reset the dongle if input state looks wrong. Only use the test image with a trusted host and trusted plans.
 
@@ -84,7 +101,7 @@ sudo /usr/bin/python3 scripts/input_gaps.py --replay diagnostics.json --port /de
 sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out physical.jsonl
 ```
 
-The generator runs five rounds of 150 holds in total. At 249 ms the encoder keys should tap. At 250 and 251 ms they should stay silent. At 279 ms the home row should tap. At 280 and 281 ms it should produce modifiers. Use `--only boundaries --rounds 10` for a longer run. Check actual injection times before interpreting failures close to a deadline.
+The generator runs five rounds of 30 holds each (150 total). At 249 ms the encoder keys should tap. At 250 and 251 ms they should stay silent. At 279 ms the home row should tap. At 280 and 281 ms it should produce modifiers. Use `--only boundaries --rounds 10` for a longer run. Check actual injection times before interpreting failures close to a deadline.
 
 Use `--only usb` for the six capacity cases. The previous 1,000 Hz run delivered all 1,020 outputs over about 1,020 ms. To check whether the shared endpoint explains the drift, compare 0, 10 and 20 extra key reports at 1,000 Hz. Compare those with 500, 950 and 980 Hz at 20 extra reports. Increasing delay with extra reports would support that explanation.
 
@@ -93,3 +110,41 @@ Use `--only usb` for the six capacity cases. The previous 1,000 Hz run delivered
 * `report_ids` groups Linux outputs by report. Linux output times and firmware injection times have separate origins. Subtracting them directly cannot establish absolute end-to-end latency.
 
 The physical routine compares rolling alone with rolling during typing, clicks and encoder turns, then checks zoom. It uses the real wireless links. Compare movement gaps across the first four steps. Passing the minimum counts alone cannot rule out stalls.
+
+## 2027-01-01 test results
+
+Kyria and ProtoArc EM06 on Ubuntu, using the experimental unified input branch. The [firmware build](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52927200805) was from `7377f24`. The [runner at 3529935](https://github.com/smcateer/zmk-halcyon-config/tree/352993572016f7910807452641916ed1b0a2c35f) includes automatic interface selection.
+
+### Physical runs
+
+Both runs passed all five minimum-count checks. The largest gaps varied considerably between runs.
+
+| Activity | Run 1 Hz | Worst gap (ms) | Run 2 Hz | Worst gap (ms) |
+|---|---:|---:|---:|---:|
+| Roll alone | 123.95 | 104.993 | 125.05 | 15.434 |
+| V and W | 77.38 | 1109.951 | 125.01 | 15.294 |
+| M6 and T | 119.22 | 119.277 | 102.55 | 345.020 |
+| Right encoder | 124.84 | 23.025 | 125.05 | 15.287 |
+
+In the second run, 46 V presses and 46 W presses coincided with essentially the baseline movement rate. So did 112 wheel reports from the encoder. Zoom produced equal Ctrl and wheel counts in both runs (403 each, then 476 each). Counts alone cannot establish event order.
+
+The 1.11 s gap occurred between two movement reports. Its position in the first run is unknown. Clicking while rolling one-handed was difficult and could explain some of the variation. Neither run establishes a reproducible block. The summary cannot distinguish a physical pause from a stall. If gaps recur, repeat the affected step and the baseline, note any pauses and retain both logs. A useful follow-up is to record each gap's start time and duration alongside key activity.
+
+### Automatic replay
+
+The diagnostic suite passed 31 of 36 cases. All five failures were at 280 ms. All eight home-row keys tapped in every round at that setting, despite the expected modifier output. The 279 and 281 ms cases passed, as did the encoder cases at 249, 250 and 251 ms. The exact 280 ms boundary remains open. After a timing change, regenerate the suite with `python3 scripts/replay_diagnostics.py --only boundaries --rounds 10 > diagnostics.json` and run the replay command above. Check all 60 cases and inspect actual durations for any failures.
+
+| Motion Hz | Extra key reports | Last Linux output (ms from first) | Injections over 1 ms late |
+|---:|---:|---:|---:|
+| 500 | 20 | 997.751 | 0 |
+| 950 | 20 | 997.723 | 0 |
+| 980 | 20 | 999.742 | 0 |
+| 1000 | 0 | 998.946 | 0 |
+| 1000 | 10 | 1008.807 | 832 |
+| 1000 | 20 | 1018.724 | 943 |
+
+All six cases delivered the expected events. Firmware counters showed zero drops and zero USB errors. At 1,000 Hz each additional key report extended the run by about 1 ms. This is consistent with saturating the shared USB path. The physical trackball ran at about 125 Hz. Replay bypasses Bluetooth and cannot establish switch-to-screen latency.
+
+### Returning to daily use
+
+Finish or abort replay and let the runner exit. Double-tap the dongle reset button, then copy **kyria-dongle.uf2** from the same firmware ZIP to the bootloader drive. Leave the halves and bonds alone. This restores Studio and keeps the unified input implementation. Check typing, pointer movement and scrolling, or repeat the guided test above. The ordinary image from this build still has the unresolved 280 ms behaviour.
