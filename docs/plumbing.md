@@ -54,6 +54,17 @@ So, somewhat perversely, if you want the side button to put numbers under your l
 
 [Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#rolling-things)
 
+### Experiments with button assignments
+
+I'd hoped to get eight independent button signals out of the EM06 and deal with their behaviour in ZMK. I set up temporary profiles in ProtoArc Hub and connected the trackball directly to a Linux computer, first using its USB receiver and then over BLE. I used `evtest --grab` on all the EM06 input devices, logging the timestamped key and relative motion events with `tee`. I tried pressing and releasing individual buttons, overlapping presses in both orders, rolling the ball and scrolling with buttons held. This was testing what the trackball sends, without any ZMK processing in the way.
+
+* The five native mouse button assignments work in combination. The BLE mouse report has five button bits, not eight.
+* Mapping additional buttons to keyboard keys didn't get me independent presses. I tried modifiers, letters and function keys. A second keyboard assignment could be suppressed while the first was held. Sometimes the second press arrived as the first was released; a complete press and release could disappear altogether. Different macro configurations in ProtoArc Hub didn't get around this.
+* A single keyboard assignment works in combination with the native mouse buttons, with one rather odd exception. With the current assignments, `M5` and `M7` interfere with one another. In one BLE test the middle-button release arrived almost simultaneously with the <kbd>Ctrl</kbd> press, despite the physical middle button still being held. Holding the two together also blocked ball movement. Changing the side button to <kbd>F9</kbd> made no difference.
+* Other combinations worked, including holding <kbd>Ctrl</kbd>, Left and Forward while rolling the ball, and holding all three of Left, Right and Middle while rolling the ball.
+
+So I've stuck with the assignments above: five mouse button signals and one keyboard signal, with DPI and drag-scroll dealt with on the trackball. I can use the six signals individually but can't rely on all six being independent in combination. The cause of the Middle and side-button interaction hasn't been established.
+
 ## Input positions
 
 The [layout definition](../config/layout.json) is the authoritative description of the 68 positions, their addresses, matrix coordinates and geometry. The first 60 are the original Halcyon transform at the pinned SplitKB revision. The eight EM06 positions use a synthetic sixth matrix row; no hardware scanner scans that row. The BLE host sends position events directly.
