@@ -40,7 +40,7 @@ static inline bool held_at(const struct resolver *s, int p) {
     return p >= 0 && p < KYRIA_POSITION_COUNT && s->held[p];
 }
 
-static inline struct decision resolve_input(struct resolver *s, const struct routes *r,
+static inline struct decision resolve_active(struct resolver *s, const struct routes *r,
                                             struct kyria_input e) {
     struct decision d = {0};
     switch (e.kind) {
@@ -74,6 +74,15 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
         break;
     }
     return d;
+}
+
+// No gesture history changes on unmodified movement. Preserve all four axes.
+static inline struct decision resolve_input(struct resolver *s, const struct routes *r,
+                                           struct kyria_input e) {
+    if (e.kind == KY_FRAME && !held_at(s, r->zoom_hold) && !held_at(s, r->precision_hold))
+        return (struct decision){.motion = {.x = e.frame.x, .y = e.frame.y,
+            .wheel = e.frame.wheel, .pan = e.frame.pan}};
+    return resolve_active(s, r, e);
 }
 
 extern struct resolver kyria_state;

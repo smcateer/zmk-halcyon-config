@@ -2,6 +2,7 @@
 #define DT_DRV_COMPAT zmk_behavior_kyria_encoder_action
 
 #include <stdlib.h>
+#include <errno.h>
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <drivers/behavior.h>
@@ -11,6 +12,7 @@
 #include <dt-bindings/zmk/pointing.h>
 
 #include "kyria_input.h"
+#include "kyria_metrics.h"
 #include "kyria_modes.h"
 
 #include <zmk/behavior_queue.h>
@@ -111,12 +113,9 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
         if (mode == ENC_MODE_LEFT_TAB) {
             zmk_behavior_invoke_binding(&target, event, true);
             zmk_behavior_invoke_binding(&target, event, false);
-        } else {
-            if (zmk_behavior_queue_add(&event, target, true, DT_INST_PROP(0, tap_ms)) < 0) break;
-            if (zmk_behavior_queue_add(&event, target, false, 0) < 0) {
-                zmk_behavior_invoke_binding(&target, event, false);
-                break;
-            }
+        } else if (zmk_behavior_queue_tap(&event, target, DT_INST_PROP(0, tap_ms)) < 0) {
+            kyria_backlog(0, -ENOMEM);
+            break;
         }
     }
     return ZMK_BEHAVIOR_OPAQUE;
