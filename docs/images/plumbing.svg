@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="640" viewBox="0 0 840 640" role="img" aria-labelledby="title desc">
+<title id="title">Kyria and EM06 input paths</title>
+<desc id="desc">Both keyboard halves share a split queue. The trackball has its own queue. The dongle resolves physical state and sends keyboard, encoder and pointer actions to the computer over USB.</desc>
+<rect width="840" height="640" rx="16" fill="#fafbfd"/>
+<rect x="16" y="109" width="808" height="431" rx="18" fill="#edf1f6" stroke="#c6d2df"/>
+<g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<rect x="37" y="17" width="172" height="48" rx="10" fill="#205d9b" stroke="#205d9b"/>
+<text x="123" y="47" font-size="18" fill="white" font-weight="700">Left half</text>
+<rect x="223" y="17" width="172" height="48" rx="10" fill="#205d9b" stroke="#205d9b"/>
+<text x="309" y="47" font-size="18" fill="white" font-weight="700">Right half</text>
+<rect x="445" y="17" width="358" height="48" rx="10" fill="#006f66" stroke="#006f66"/>
+<text x="624" y="47" font-size="18" fill="white" font-weight="700">ProtoArc EM06</text>
+<path d="M123 65V89H309V65" stroke="#205d9b" stroke-width="2" fill="none"/>
+<path d="M216 89V145" stroke="#205d9b" stroke-width="2" fill="none"/>
+<path d="M211 143h10l-5 9Z" fill="#205d9b"/>
+<path d="M624 65V145" stroke="#006f66" stroke-width="2" fill="none"/>
+<path d="M619 143h10l-5 9Z" fill="#006f66"/>
+<text x="243" y="104" font-size="13" fill="#205d9b" font-weight="700">BLE</text>
+<text x="651" y="94" font-size="13" fill="#006f66" font-weight="700">BLE</text>
+<text x="420" y="135" font-size="14" fill="#41596e" font-weight="700">HALCYON USB DONGLE</text>
+<rect x="37" y="152" width="358" height="42" rx="10" fill="white" stroke="#205d9b"/>
+<text x="216" y="179" font-size="17" fill="#205d9b" font-weight="700">Split central</text>
+<path d="M216 194V210" stroke="#205d9b" stroke-width="2" fill="none"/>
+<path d="M211 208h10l-5 9Z" fill="#205d9b"/>
+<rect x="37" y="217" width="358" height="42" rx="10" fill="white" stroke="#205d9b"/>
+<text x="216" y="244" font-size="16" fill="#205d9b" font-weight="400">Split queue  ·  64 entries</text>
+<path d="M216 259V303" stroke="#205d9b" stroke-width="2" fill="none"/>
+<path d="M211 301h10l-5 9Z" fill="#205d9b"/>
+<text x="328" y="285" font-size="15" fill="#205d9b" font-weight="400">Keys and encoder turns</text>
+<rect x="445" y="152" width="358" height="42" rx="10" fill="white" stroke="#006f66"/>
+<text x="624" y="179" font-size="17" fill="#006f66" font-weight="700">Bluetooth HID host</text>
+<path d="M624 194V210" stroke="#006f66" stroke-width="2" fill="none"/>
+<path d="M619 208h10l-5 9Z" fill="#006f66"/>
+<rect x="445" y="217" width="358" height="42" rx="10" fill="white" stroke="#006f66"/>
+<text x="624" y="244" font-size="16" fill="#006f66" font-weight="400">EM06 queue  ·  64 entries</text>
+<path d="M624 259V303" stroke="#006f66" stroke-width="2" fill="none"/>
+<path d="M619 301h10l-5 9Z" fill="#006f66"/>
+<text x="520" y="285" font-size="15" fill="#006f66" font-weight="400">Buttons and motion</text>
+<rect x="37" y="310" width="766" height="66" rx="10" fill="#19364e" stroke="#19364e"/>
+<text x="420" y="337" font-size="20" fill="white" font-weight="700">Shared input resolver</text>
+<text x="420" y="360" font-size="15" fill="#d7e9f4" font-weight="400">Held positions, encoder state and trackball gestures</text>
+<path d="M160 376V397" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M155 395h10l-5 9Z" fill="#51697f"/>
+<rect x="37" y="404" width="246" height="49" rx="10" fill="white" stroke="#9badbe"/>
+<text x="160" y="435" font-size="16" fill="#19364e" font-weight="700">ZMK behaviours</text>
+<path d="M160 453V472" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M155 470h10l-5 9Z" fill="#51697f"/>
+<path d="M420 376V397" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M415 395h10l-5 9Z" fill="#51697f"/>
+<rect x="297" y="404" width="246" height="49" rx="10" fill="white" stroke="#9badbe"/>
+<text x="420" y="435" font-size="16" fill="#19364e" font-weight="700">Encoder actions</text>
+<path d="M420 453V472" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M415 470h10l-5 9Z" fill="#51697f"/>
+<path d="M680 376V397" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M675 395h10l-5 9Z" fill="#51697f"/>
+<rect x="557" y="404" width="246" height="49" rx="10" fill="white" stroke="#9badbe"/>
+<text x="680" y="435" font-size="16" fill="#19364e" font-weight="700">Pointer and zoom</text>
+<path d="M680 453V472" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M675 470h10l-5 9Z" fill="#51697f"/>
+<rect x="37" y="479" width="766" height="43" rx="10" fill="#d5e2ed" stroke="#d5e2ed"/>
+<text x="420" y="507" font-size="17" fill="#19364e" font-weight="700">USB HID reports</text>
+<path d="M420 522V571" stroke="#51697f" stroke-width="2" fill="none"/>
+<path d="M415 569h10l-5 9Z" fill="#51697f"/>
+<text x="450" y="563" font-size="14" fill="#41596e" font-weight="700">USB</text>
+<rect x="301" y="578" width="238" height="46" rx="10" fill="#19364e" stroke="#19364e"/>
+<text x="420" y="607" font-size="18" fill="white" font-weight="700">Computer</text>
+</g>
+</svg>

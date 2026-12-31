@@ -4,25 +4,7 @@ Here I will describe how the underlying plumbing of the setup works - I am not a
 
 ## The big picture
 
-```mermaid
-flowchart TD
-    L[Left half] -->|BLE| S
-    R[Right half] -->|BLE| S
-    M[ProtoArc EM06] -->|BLE| H
-    subgraph D[Halcyon USB dongle]
-        S[Split central] --> SQ[Split queue · 64 entries]
-        H[Bluetooth HID host] --> HQ[EM06 queue · 64 entries]
-        SQ -->|Keys and encoder turns| I[Shared input resolver]
-        HQ -->|Buttons and motion| I
-        I -->|Positions| K[ZMK keymap and behaviours]
-        I -->|Detents| E[Encoder actions]
-        I -->|Movement and zoom| P[Pointer and zoom output]
-        K --> O[USB HID reports]
-        E --> O
-        P --> O
-    end
-    O -->|USB| C[Computer]
-```
+![Kyria halves and EM06 feed separate queues on the dongle, then share an input resolver and USB output.](images/plumbing.svg)
 
 The dongle is the bit doing most of the thinking. The computer gets keyboard and mouse input over USB. As far as it's concerned there's nothing particularly interesting going on.
 
