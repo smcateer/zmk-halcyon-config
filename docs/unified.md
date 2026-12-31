@@ -1,18 +1,18 @@
 # Unified input experiment
 
-Baseline [85fe6b5](https://github.com/smcateer/zmk-halcyon-config/tree/85fe6b5). The job numbers below refer to the dongle. [Pinned ZMK](https://github.com/smcateer/zmk/tree/7a494107eb2da56e42c7514d4d7acb039b980715/app/src) imports [Zephyr](https://github.com/zmkfirmware/zephyr/tree/v4.1.0%2Bzmk-fixes).
+Baseline [85fe6b5](https://github.com/smcateer/zmk-halcyon-config/tree/85fe6b5). The figures in the budget refer to the dongle. [Pinned ZMK](https://github.com/smcateer/zmk/tree/7a494107eb2da56e42c7514d4d7acb039b980715/app/src) imports [Zephyr](https://github.com/zmkfirmware/zephyr/tree/v4.1.0%2Bzmk-fixes).
 
 ## Before
 
 | Input | Path on the dongle |
 | --- | --- |
-| Ordinary down and up | split/bluetooth/central.c differences a bitmap, queues edges, drains on system work. split/central.c stamps uptime. event_manager.c calls listeners inline. keymap.c saves the active layer mask on press and uses it for release. Behaviour raises a keycode, hid_listener.c updates HID and sends. |
+| Ordinary down and up | `split/bluetooth/central.c` compares consecutive bitmaps, queues edges, drains on system work. split/central.c stamps uptime. event_manager.c calls listeners inline. keymap.c saves the active layer mask on press and uses it for release. Behaviour raises a keycode, hid_listener.c updates HID and sends. |
 | Home row, combo | behavior_hold_tap.c and combo.c can capture positions, defer a decision to delayable work and replay. Combo expiry uses the first press time. No sleep waiting for the next key. |
 | Mode | behavior_kyria_mode.c serialises selection, release and keycode consumption under a mutex. Expiry work checks the current deadline again. |
-| Encoder | Same split queue, sensor event, layer bindings, sensor rotate accumulator. At detent time encoder_turn selects an adjacent held key. First task switch takes Alt, release gives it back. Other taps use behavior_queue.c, which may run the first item inline and schedule the rest. |
-| Native buttons, side | GATT notification, epoch and arrival time, 64-entry queue, system work. Bit differences become local positions. Keyboard bit zero becomes M7. M1 and M2 can be captured by screenshot. |
+| Encoder | Same split queue, sensor event, layer bindings, sensor rotate accumulator. At detent time encoder_turn selects an adjacent held key. First task switch takes <kbd>Alt</kbd>, release gives it back. Other taps use behavior_queue.c, which may run the first item inline and schedule the rest. |
+| Native buttons, side | GATT notification, epoch and arrival time, 64-entry queue, system work. Bit differences become local positions. Keyboard bit zero becomes `M7`. `M1` and `M2` can be captured by screenshot. |
 | Ball, wheel and pan | Same worker emits separate relative axes with sync on the last. Zephyr input thread calls the pointing listener, patched for signed half ticks and negotiated resolution. An unchecked failed enqueue can separate an axis from sync. |
-| Middle | Decoder withholds M5, accumulates travel and signed vertical counts. It emits a tap on release or calls the synchronous zoom behaviour shared with NUM. This can overtake earlier queued motion. |
+| Middle | Decoder withholds `M5`, accumulates travel and signed vertical counts. It emits a tap on release or calls the synchronous zoom behaviour shared with NUM. This can overtake earlier queued motion. |
 | Disconnect | Split synthesises releases from its bitmap. EM06 invalidates the epoch, purges, schedules releases and clears pending middle. Its host already disconnects on overflow. Split queue puts ignore failure. |
 
 ## Choice
@@ -33,12 +33,12 @@ Target p99 below 1 ms before transport for ordinary decisions, no lost edges or 
 
 ![Inputs and output paths](images/input.svg)
 
-The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...37005e670fee3ea758fb35f87aa7680a122cdf3c) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The original branch still pins the original fork.
+The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...37005e670fee3ea758fb35f87aa7680a122cdf3c) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The original branch still pins the original fork. The current upstream [pointing Kconfig](https://github.com/zmkfirmware/zmk/blob/main/app/src/pointing/Kconfig) still selects the thread priority override unconditionally.
 
 [Physical events](../src/kyria_input.h) carry a source and dongle uptime in milliseconds. An edge has an address, state and cancellation flag. A turn has a side and signed count. A frame carries signed x, y, wheel and pan together. Source is a split slot for edges from a half, a sensor index for turns and ZMK's local source for the EM06. Pairing order doesn't determine handedness.
 
 * Press `LT2` on Base. The [split adapter](../src/kyria_split.c) gets the edge before the old queue. The worker records the address as held and forwards the edge to ZMK. Release uses the saved layer mask, even if a thumb has changed mode. Live editing a binding in Studio while it's down is outside that guarantee.
-* Roll the ball. The [host](../src/em06_host.c) validates the notification. The [adapter](../src/em06_adapter.h) differences the buttons in HID order (`M6`, `M4`, `M5`, `M2`, `M1`) then sends one frame. A separate keyboard report supplies `M7`. A release with motion applies the **new** button state to the motion. The adapter knows nothing about zoom.
+* Roll the ball. The [host](../src/em06_host.c) validates the notification. The [adapter](../src/em06_adapter.h) compares the buttons with their previous states in HID order (`M6`, `M4`, `M5`, `M2`, `M1`) then sends one frame. A separate keyboard report supplies `M7`. A release with motion applies the **new** button state to the motion. The adapter knows nothing about zoom.
 * Plain frames pass straight to [output](../src/kyria_output.c), including simultaneous wheel and pan. The last nonzero axis synchronises the report. Zephyr now invokes the pointing listener inline. This removes the old 16-message handoff, where even a request to block from system work became a nonblocking put. No coalescing. Existing resolution, half-detent arithmetic and the four-step zoom cap remain.
 * With `M5` down, the resolver defers the tap, suppresses ordinary movement and uses the existing 12-count travel threshold and 96-count signed zoom accumulator. Release before 280 ms and below 12 counts sends both tap edges at release time. A lost connection cancels the tap. Each zoom step takes a reference to left <kbd>Ctrl</kbd>, submits keyboard, wheel and keyboard in order, and gives back just that reference. A failed initial keyboard submission skips the wheel. A pending hold-tap can no longer capture the temporary modifier. Zoom explicitly consumes an excursion. It bypasses keycode listeners, including sticky-key logic, for the temporary modifier.
 * Hold `LT5` on Base. Its binding arms the left encoder. The ZMK sensor accumulator converts raw samples into detents. The resolver selects the held action and consumes the pending tap. The first turn starts <kbd>Alt</kbd>, each step sends <kbd>Tab</kbd> or its reverse, release ends the hold. Ordinary queued detents keep the existing 40 ms tap duration. A full queue used to be able to accept a press and refuse its release. The fork reserves both together.
@@ -65,7 +65,7 @@ cc -O2 -std=c11 tests/input_bench.c -o /tmp/input-bench
 /tmp/input-bench
 ```
 
-Set `ZMK_APP` to the pinned fork's app directory to include the one-slot queue test. The [test workflow](../.github/workflows/em06-test.yml) also covers the descriptor, buttons, diagrams, modes, status cancellation, bonds and migration. The mock clock advances by event timestamp. The tests exercise the C resolver and split worker. They don't emulate the complete ZMK listener chain or RF transport.
+Set `ZMK_APP` to the pinned fork's app directory to include the one-slot queue test. The [test workflow](../.github/workflows/em06-test.yml) also covers the descriptor, buttons, diagrams, modes, status cancellation, bonds and migration. The mock clock advances by event timestamp. The tests exercise the C resolver, both ingress workers, queue recovery, timing histograms and USB error counters. They don't emulate the complete ZMK listener chain or RF transport.
 
 ### Host timings
 
@@ -94,3 +94,17 @@ sudo timeout 30s stdbuf -oL evtest /dev/input/eventN | python3 scripts/input_gap
 5. The timing rows show count, p50, p95, p99 and maximum in microseconds. `ballQ` and `splitQ` cover submission to service. `route` times the common decision only. `edge` includes synchronous ZMK listeners, `frame` includes pointing or zoom, and `usb` covers keyboard and mouse submission including ready waits. These overlap. They exclude deferred completion, host receipt and time before BLE delivery. Percentiles are histogram upper bounds capped at the observed maximum. The 32768 Hz clock resolves about 30.5 µs. A zero means the sample fit between ticks. Status typing itself adds USB samples to later readings.
 6. Separately check drag across mode changes, wheel and pan reversals, `M1`+`M2`, `M7`, short and aborted `M5`, zoom while physically holding <kbd>Ctrl</kbd>, typing during zoom, <kbd>Alt</kbd> release, status interruption, a held button at power-off, reconnect, sleep and battery reporting. The known `M5`+`M7` hardware conflict still applies.
 7. Roll back by copying the saved baseline dongle image in bootloader mode. No settings reset. Build any revision with [Build ZMK firmware](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml) on its branch, or use the linked successful run for a specific commit.
+
+## Verification record
+
+[Build 261](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289446) at `3c4d230` produced the three firmware images. [Host regression tests](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289016) passed. The subsequent EM06 queue and metrics test additions also passed locally with UBSan, along with the optional one-slot test against the pinned fork. Firmware sources unchanged since that build.
+
+| Target | Baseline flash B | Experimental flash B | Baseline RAM B | Experimental RAM B |
+|---|---:|---:|---:|---:|
+| Left | 204788 | 204788 | 38432 | 38432 |
+| Right | 204752 | 204752 | 38408 | 38408 |
+| Dongle | 330184 | 332740 | 121126 | 123366 |
+
+The [dongle log](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52897289446/job/163763725105) confirms synchronous input, stack initialisation and a 3072 B system work stack. Net cost including diagnostics is 2556 B flash and 2240 B RAM. The original idle sleep timeout warning on the dongle, USB warning on the halves and upstream deprecation warnings remain. No power settings changed.
+
+I'd trial this on the dongle. The cost is an extra branch of ZMK, two queue policies and more code overall. In return the device adapter has no layout decisions, whole reports remain ordered and changing a held effect is a small configuration edit. The sub-millisecond target, stack margin, power use, feel under load and recovery with actual paired devices remain unverified. Collect the readings above before deciding whether to adopt it. In particular watch the tail of the queue waits during four-step zoom bursts. Twelve USB submissions in one report can still hold up the next worker.
