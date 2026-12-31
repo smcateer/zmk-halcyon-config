@@ -9,6 +9,7 @@
 #include <zmk/matrix.h>
 #include "../config/kyria.h"
 #include "kyria_output.h"
+#include "kyria_metrics.h"
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
 #include <string.h>
@@ -29,6 +30,7 @@ uint32_t em06_scroll_epoch(void) {
 struct raw_rep {
     atomic_val_t epoch;
     int64_t timestamp;
+    uint32_t arrived;
     uint8_t len;
     uint8_t buf[8];
 };
@@ -39,8 +41,12 @@ BUILD_ASSERT(ZMK_KEYMAP_LEN == KYRIA_POSITION_COUNT, "Expected combined Kyria/EM
 
 static uint32_t current_epoch;
 static void deliver(struct kyria_input e) {
+    uint32_t start = k_cycle_get_32();
     struct decision d = kyria_dispatch(e);
-    if (e.kind == KY_FRAME) kyria_output_frame(d.motion, current_epoch);
+    if (e.kind == KY_FRAME) {
+        kyria_output_frame(d.motion, current_epoch);
+        kyria_sample(KY_OUTPUT, start);
+    }
 }
 
 static void rep_work_cb(struct k_work *work) {
@@ -51,6 +57,7 @@ static void rep_work_cb(struct k_work *work) {
         kyria_output_reset();
     }
     if (k_msgq_get(&rep_q, &r, K_NO_WAIT)) return;
+    kyria_sample(KY_WAIT, r.arrived);
     struct em06_report decoded;
     current_epoch = r.epoch;
     if (!atomic_get(&release_pending) && r.epoch == atomic_get(&report_epoch) &&
@@ -70,8 +77,11 @@ void em06_input_reset(void) {
 int em06_input_submit(const void *data, uint8_t len, int64_t timestamp, uint32_t epoch) {
     struct raw_rep r = {.epoch = (atomic_val_t)epoch, .timestamp = timestamp, .len = len};
     if (len > sizeof(r.buf)) return -EINVAL;
+    r.arrived = k_cycle_get_32();
     memcpy(r.buf, data, len);
-    if (k_msgq_put(&rep_q, &r, K_NO_WAIT)) return -ENOMEM;
+    int rc = k_msgq_put(&rep_q, &r, K_NO_WAIT);
+    kyria_backlog(k_msgq_num_used_get(&rep_q), rc);
+    if (rc) return -ENOMEM;
     k_work_submit(&rep_work);
     return 0;
 }

@@ -5,7 +5,9 @@
 #include <zmk/behavior.h>
 #include <zmk/endpoints.h>
 #include <zmk/hid.h>
-#include <zmk/events/keycode_state_changed.h>
+#include <dt-bindings/zmk/hid_usage_pages.h>
+#include "kyria_chord.h"
+#include "kyria_modes.h"
 #include <dt-bindings/zmk/keys.h>
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 #include <zmk/pointing/resolution_multipliers.h>
@@ -13,21 +15,33 @@
 #include "../config/kyria.h"
 #include "kyria_zoom.h"
 
-// Send the wheel synchronously between the two modifier events. An asynchronous
-// input_report_rel could arrive after Ctrl-up. Preserve held mouse buttons.
+static void control(bool acquire) {
+    // HID modifier bit zero is left Ctrl. ZMK counts explicit owners.
+    if (acquire) zmk_hid_register_mod(0);
+    else zmk_hid_unregister_mod(0);
+}
+
+static int keyboard(void) {
+    return zmk_endpoint_send_report(HID_USAGE_KEY);
+}
+
+static void wheel(int detent) {
+    struct zmk_hid_mouse_report *report = zmk_hid_get_mouse_report();
+    struct zmk_hid_mouse_report_body saved = report->body;
+    zmk_hid_mouse_movement_set(0, 0);
+    zmk_hid_mouse_scroll_set(0, detent);
+    zmk_endpoint_send_mouse_report();
+    report->body = saved;
+}
+
 void kyria_zoom_step(int direction) {
+    static const struct chord_ops ops = {control, keyboard, wheel};
     int detent = 1;
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
     detent += zmk_pointing_resolution_multipliers_get_current_profile().wheel;
 #endif
-    raise_zmk_keycode_state_changed_from_encoded(LCTRL, true, k_uptime_get());
-    struct zmk_hid_mouse_report *report = zmk_hid_get_mouse_report();
-    struct zmk_hid_mouse_report_body saved = report->body;
-    zmk_hid_mouse_movement_set(0, 0);
-    zmk_hid_mouse_scroll_set(0, direction * detent);
-    zmk_endpoint_send_mouse_report();
-    report->body = saved;
-    raise_zmk_keycode_state_changed_from_encoded(LCTRL, false, k_uptime_get());
+    kyria_mode_action();
+    zoom_chord(&ops, direction * detent);
 }
 
 static int press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {

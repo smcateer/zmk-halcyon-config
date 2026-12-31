@@ -3,6 +3,7 @@
 #include <zephyr/sys/printk.h>
 #include <zmk/split/central.h>
 #include "kyria_status.h"
+#include "kyria_metrics.h"
 #include "kyria_build_info.h"
 #include "em06_status.h"
 
@@ -86,10 +87,15 @@ int kyria_format_status(unsigned type, uint8_t source, char *out, size_t capacit
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
     struct battery_line m = battery_line(em06_get_battery().percentage);
 #endif
-    return snprintk(out, capacity, firmware_template, KYRIA_BUILD_BRANCH, KYRIA_BUILD_COMMIT,
+    int n = snprintk(out, capacity, firmware_template, KYRIA_BUILD_BRANCH, KYRIA_BUILD_COMMIT,
                     KYRIA_BUILD_TIME, l.bar, l.pct, r.bar, r.pct
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
                     , m.bar, m.pct
 #endif
     );
+#ifdef CONFIG_ZMK_BLE_MOUSE_HOST
+    if (n > 0 && (size_t)n < capacity)
+        n += kyria_metrics(out+n, capacity-n);
+#endif
+    return n;
 }

@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import sys
 
-PIN = "7a494107eb2da56e42c7514d4d7acb039b980715"
+PIN = "8bee9309edd2d9a68d073905090ed3229dd68069"
 app = pathlib.Path(sys.argv[1]).resolve()
 
 
