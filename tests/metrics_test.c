@@ -32,6 +32,18 @@ int main(void) {
     assert(__wrap_zmk_usb_hid_send_mouse_report()==-1);
     kyria_backlog(12,0);
     kyria_backlog(1,-1);
+    uint32_t done = UINT32_MAX;
+    clock_value = 100;
+    kyria_begin_input(50, &done);
+    kyria_usb_write(90);
+    kyria_end_input();
+    clock_value = 500;
+    kyria_usb_done();
+    assert(done == 450);
+    kyria_usb_write(500);
+    kyria_usb_cancel();
+    kyria_usb_done();
+    assert(stats[KY_LATENCY].count == 1 && stats[KY_TX].count == 1);
     char buf[400];
     int n=kyria_metrics(buf,sizeof buf);
     assert(n>0 && n==(int)strlen(buf));

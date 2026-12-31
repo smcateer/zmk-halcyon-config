@@ -6,6 +6,9 @@
 #include "kyria_input.h"
 #include "kyria_metrics.h"
 
+#include "kyria_time.h"
+static int64_t pressed_ticks[KYRIA_POSITION_COUNT];
+
 #define SOURCES CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
 BUILD_ASSERT(SOURCES > 0 && SOURCES < 32);
 
@@ -29,7 +32,7 @@ static K_WORK_DEFINE(split_work, run);
 bool zmk_split_ble_input(uint8_t source, const struct zmk_split_transport_peripheral_event *ev) {
     if (source >= SOURCES) return false;
     uint32_t start = k_cycle_get_32();
-    int64_t at = k_uptime_get();
+    int64_t at = k_uptime_ticks();
     k_spinlock_key_t key = k_spin_lock(&guard);
     int slot = 0;
     if (!ev) {
@@ -53,7 +56,7 @@ static void edge(unsigned source, unsigned p, bool down, bool cancel, int64_t at
 #ifdef CONFIG_KYRIA_REPLAY
     if (replay_physical(p, down)) return;
 #endif
-    kyria_dispatch((struct kyria_input){.kind = KY_EDGE, .source = source, .at = at,
+    kyria_dispatch((struct kyria_input){.kind = KY_EDGE, .source = source, .at = edge_time(pressed_ticks, p, down, at),
         .edge = {p, down, cancel}});
 }
 
@@ -71,15 +74,16 @@ static void run(struct k_work *work) {
     for (unsigned src = 0; src < SOURCES; src++) {
         if (!(reset & BIT(src))) continue;
         for (unsigned p = 0; p < KYRIA_POSITION_COUNT; p++)
-            if (delivered[src][p]) edge(src, p, false, true, k_uptime_get());
+            if (delivered[src][p]) edge(src, p, false, true, k_uptime_ticks());
     }
     if (valid) {
+        kyria_begin_input(s.arrived, NULL);
         kyria_sample(KY_SPLIT_WAIT, s.arrived);
         if (s.event.type == ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT) {
 #ifdef CONFIG_KYRIA_REPLAY
             replay_physical(KYRIA_POSITION_COUNT, true);
 #endif
-            struct zmk_sensor_event sensor = {.timestamp = s.at, .channel_data_size = 1,
+            struct zmk_sensor_event sensor = {.timestamp = k_ticks_to_ms_floor64(s.at), .channel_data_size = 1,
                 .sensor_index = s.event.data.sensor_event.sensor_index};
             sensor.channel_data[0] = s.event.data.sensor_event.channel_data;
             raise_zmk_sensor_event(sensor);
@@ -87,6 +91,7 @@ static void run(struct k_work *work) {
             edge(s.source, s.event.data.key_position_event.position,
                  s.event.data.key_position_event.pressed, false, s.at);
         }
+        kyria_end_input();
     }
     if (more) k_work_submit(work);
 }

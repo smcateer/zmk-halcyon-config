@@ -86,3 +86,6 @@ int main(void) {
     assert(clicks==1);
     puts("EM06 one-report scheduling, overflow, reset, stale reports and reconnect passed");
 }
+
+void kyria_begin_input(uint32_t t,uint32_t *p) { (void)t; (void)p; }
+void kyria_end_input(void) {}

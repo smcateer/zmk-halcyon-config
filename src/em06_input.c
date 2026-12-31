@@ -66,7 +66,11 @@ static void rep_work_cb(struct k_work *work) {
     current_epoch = r.epoch;
     if (!atomic_get(&release_pending) && r.epoch == atomic_get(&report_epoch) &&
         em06_decode(r.buf, r.len, &decoded))
+    {
+        kyria_begin_input(r.arrived, NULL);
         em06_adapt(&buttons, &decoded, ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL, r.timestamp, deliver);
+        kyria_end_input();
+    }
     if (k_msgq_num_used_get(&rep_q)) k_work_submit(work);
 }
 static K_WORK_DEFINE(rep_work, rep_work_cb);

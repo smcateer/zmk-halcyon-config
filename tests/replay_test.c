@@ -20,6 +20,8 @@
 #define k_ticks_to_us_floor32(t) ((t)*1000)
 #define k_uptime_get() now
 #define k_uptime_ticks() now
+#define k_ticks_to_ms_floor64(t) (t)
+#define k_cycle_get_32() now
 #define zmk_keymap_highest_layer_active() 0
 #define zmk_endpoint_get_selected() endpoint
 #define em06_scroll_epoch() 0
@@ -43,6 +45,7 @@ static void raise_zmk_sensor_event(struct zmk_sensor_event e) {
 #include "../src/kyria_replay.c"
 #include "../config/input_routes.h"
 struct resolver kyria_state;
+void kyria_sample(enum metric m,uint32_t t) {assert(m==KY_OUTPUT);}
 void kyria_replay_base(void) {}
 int kyria_metrics(char *buf,size_t len) {return snprintf(buf,len,"test");}
 struct decision kyria_dispatch(struct kyria_input in) {
@@ -97,3 +100,6 @@ int main(void) {
     }
     puts("Scheduler, physical start, manual abort, heartbeat and USB loss passed");
 }
+
+void kyria_begin_input(uint32_t t,uint32_t *p) { (void)t; (void)p; }
+void kyria_end_input(void) {}

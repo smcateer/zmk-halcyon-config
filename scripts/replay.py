@@ -84,6 +84,8 @@ class Capture:
         self.devices, self.c = devices, codes
         self.relative = defaultdict(dict)
         self.events = []
+        self.keys = defaultdict(list)
+        self.report = 0
 
     def read(self, wait):
         c = self.c
@@ -95,31 +97,53 @@ class Capture:
                     name = c.keys.get(e.code, str(e.code))
                     if isinstance(name, (tuple, list)):
                         name = next((n for n in name if n != "BTN_MOUSE"), name[0])
-                    self.events.append((t, ["down" if e.value else "up", name]))
+                    self.keys[d.fd].append((t, ["down" if e.value else "up", name]))
                 elif e.type == c.EV_REL:
                     axes[e.code] = axes.get(e.code, 0) + e.value
                 elif e.type == c.EV_SYN and e.code == c.SYN_DROPPED:
                     raise OSError("Linux input overflow")
                 elif e.type == c.EV_SYN and e.code == c.SYN_REPORT:
+                    self.report += 1
+                    self.events.extend((stamp, event, self.report)
+                                       for stamp,event in self.keys.pop(d.fd, []))
                     if 0 in axes or 1 in axes:
-                        self.events.append((t, ["move", axes.get(0, 0), axes.get(1, 0)]))
+                        self.events.append((t, ["move", axes.get(0, 0), axes.get(1, 0)], self.report))
                     for axis, low, high in (("wheel", 8, 11), ("pan", 6, 12)):
                         # Linux high-resolution wheel units are 1/120 detent.
                         value = axes.get(high, 120*axes.get(low, 0))
                         if value:
-                            self.events.append((t, [axis, value/120]))
+                            self.events.append((t, [axis, value/120], self.report))
                     axes.clear()
+
+
+def equivalent(expected, observed, groups):
+    # Only reorder adjacent, independent changes of the same polarity
+    # within one evdev report. Never move a release across a press or axis.
+    if len(expected) != len(observed):
+        return False
+    i = 0
+    while i < len(observed):
+        j = i+1
+        op = observed[i][0]
+        if op in ("up","down"):
+            while j < len(observed) and groups[j] == groups[i] and observed[j][0] == op:
+                j += 1
+        if sorted(expected[i:j]) != sorted(observed[i:j]):
+            return False
+        i = j
+    return True
 
 
 def assess(case, events, actual):
     events = sorted(events, key=lambda x: x[0])
-    observed = [e for _, e in events]
+    observed = [row[1] for row in events]
+    groups = [row[2] if len(row)>2 else i for i,row in enumerate(events)]
     late = [us - row[0]*1000 for row, us in zip(case["inputs"], actual)]
     ordered = sorted(late)
     timing = {str(p): ordered[math.ceil(len(ordered)*p/100)-1] for p in (50,95,99,100)}
-    ok = observed == case["expected"] and len(actual) == len(case["inputs"])
+    ok = equivalent(case["expected"], observed, groups) and len(actual) == len(case["inputs"])
     return dict(name=case["name"], passed=ok, expected=case["expected"], observed=observed,
-                output_ms=[round((t-events[0][0])*1000, 3) for t,_ in events],
+                report_ids=groups, output_ms=[round((row[0]-events[0][0])*1000, 3) for row in events],
                 inputs=case["inputs"], actual_us=actual, lateness_us=timing)
 
 
@@ -147,8 +171,12 @@ def run_case(link, capture, case):
         if done is not None and now-done >= .45:
             break
     capture.read(0)
-    actual = [int(link.ask(f"@{i}", None)) for i in range(len(rows))]
-    return assess(case, capture.events, actual)
+    stamps = [list(map(int,link.ask(f"@{i}", None).split())) for i in range(len(rows))]
+    result = assess(case, capture.events, [row[0] for row in stamps])
+    result["usb_completion_us"] = [row[1] if len(row)>1 and row[1]!=4294967295 else None
+                                   for row in stamps]
+    result["over_1ms"] = sum(t[0]-r[0]*1000 > 1000 for t,r in zip(stamps,rows))
+    return result
 
 
 def usb_parent(kind, path):
@@ -197,7 +225,11 @@ def main():
         time.sleep(.25)
         port.reset_input_buffer()
         link = Link(port)
-        link.ask("HELLO", "KYRIA1")
+        version = link.ask("HELLO", None)
+        if version not in ("KYRIA1","KYRIA2"):
+            raise OSError("Unexpected replay protocol")
+        if version == "KYRIA1":
+            print("Legacy firmware. USB completion timing unavailable.")
         link.ask("STOP")
         out = stack.enter_context(open(args.out, "x", opener=lambda p,f: os.open(p,f,0o600)))
         for d in devices:
@@ -217,6 +249,9 @@ def main():
                 print(case["name"], flush=True)
                 result = run_case(link, capture, case)
                 print("PASS" if result["passed"] else "FAIL", "lateness µs", result["lateness_us"])
+                result["protocol"] = version
+                if result["over_1ms"]:
+                    print(result["over_1ms"], "injections over 1 ms late")
                 failures += not result["passed"]
                 out.write(json.dumps(result)+"\n")
                 out.flush()

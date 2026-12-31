@@ -41,7 +41,7 @@ class Test(unittest.TestCase):
             with patch.object(replay, "select", return_value=([dev], [], [])):
                 capture = replay.Capture([dev], codes)
                 capture.read(0)
-                self.assertEqual(capture.events, [(1, ["down", "BTN_LEFT"])])
+                self.assertEqual(capture.keys[1], [(1, ["down", "BTN_LEFT"])])
 
     def test_order(self):
         for gap, expected in [(.099, "pass"), (.1, "pass"), (.101, "fail")]:

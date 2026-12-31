@@ -13,7 +13,8 @@ static int k_spin_lock(struct k_spinlock *s) { assert(!s->locked++); return 0; }
 static void k_spin_unlock(struct k_spinlock *s,int key) { assert(!key && s->locked--); }
 static void k_work_submit(struct k_work *w) { w->pending=1; }
 static int64_t now;
-static int64_t k_uptime_get(void) { return now; }
+#define k_ticks_to_ms_floor64(t) (t)
+static int64_t k_uptime_ticks(void) { return now; }
 static uint32_t k_cycle_get_32(void) { return now; }
 enum { KEY, ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT };
 struct zmk_split_transport_peripheral_event {
@@ -84,3 +85,6 @@ int main(void) {
     assert(edges==2006 && !queue.count && !queue.reset);
     puts("Split overflow, cleanup, stale sensor/edge, reconnect and wraparound passed");
 }
+
+void kyria_begin_input(uint32_t t,uint32_t *p) { (void)t; (void)p; }
+void kyria_end_input(void) {}

@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import sys
 
-PIN = "37005e670fee3ea758fb35f87aa7680a122cdf3c"
+PIN = "e905dcf17c422118f406ab5bd38a13c55a3d09d9"
 app = pathlib.Path(sys.argv[1]).resolve()
 
 
@@ -63,6 +63,21 @@ def profiles(s):
 
 
 def usb_hid(s):
+    s = replace(s, "static void in_ready_cb(const struct device *dev) { k_sem_give(&hid_sem); }",
+                """extern void kyria_usb_write(uint32_t waiting);
+extern void kyria_usb_done(void);
+extern void kyria_usb_cancel(void);
+static void in_ready_cb(const struct device *dev) {
+    kyria_usb_done();
+    k_sem_give(&hid_sem);
+}""")
+    s = replace(s, "        k_sem_take(&hid_sem, K_MSEC(30));",
+                """        ; /* a declaration follows this case label */
+        uint32_t waiting = k_cycle_get_32();
+        k_sem_take(&hid_sem, K_MSEC(30));
+        kyria_usb_write(waiting);""")
+    s = replace(s, "            k_sem_give(&hid_sem);",
+                "            kyria_usb_cancel();\n            k_sem_give(&hid_sem);")
     return replace(s, "            res_feature_report.body.wheel_res = mult.wheel;",
                    "            res_feature_report.report_id = ZMK_HID_REPORT_ID_MOUSE;\n"
                    "            res_feature_report.body.wheel_res = mult.wheel;")

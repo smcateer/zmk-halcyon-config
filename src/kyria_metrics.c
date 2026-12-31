@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include "kyria_metrics.h"
@@ -40,7 +41,7 @@ static unsigned percentile(const struct histogram *h, unsigned pct) {
 }
 
 int kyria_metrics(char *out, size_t size) {
-    static const char *names[] = {"ballQ","splitQ","route","edge","frame","usb"};
+    static const char *names[] = {"ballQ","splitQ","route","edge","frame","usb","usbWait","usbTX","inputUSB"};
     size_t free_bytes = 0;
     k_thread_stack_space_get(&k_sys_work_q.thread, &free_bytes);
     k_spinlock_key_t key = k_spin_lock(&lock);
@@ -77,4 +78,43 @@ int __wrap_zmk_usb_hid_send_keyboard_report(void) {
 }
 int __wrap_zmk_usb_hid_send_mouse_report(void) {
     return measure_usb(__real_zmk_usb_hid_send_mouse_report);
+}
+
+// One in-flight interrupt transfer, protected by ZMK's HID semaphore.
+// The completion callback runs before the next waiter gets the semaphore.
+struct attribution {
+    uint32_t arrival, sent;
+    uint32_t *completion;
+    bool tagged, active;
+};
+static struct attribution current_input, pending_tx;
+
+void kyria_begin_input(uint32_t arrival, uint32_t *completion) {
+    current_input = (struct attribution){.arrival=arrival, .completion=completion, .tagged=true};
+}
+void kyria_end_input(void) { current_input.tagged=false; }
+
+void kyria_usb_write(uint32_t waiting) {
+    kyria_sample(KY_WAIT_USB, waiting);
+    k_spinlock_key_t key = k_spin_lock(&lock);
+    pending_tx = current_input;
+    pending_tx.sent = k_cycle_get_32();
+    pending_tx.active = true;
+    k_spin_unlock(&lock,key);
+}
+void kyria_usb_cancel(void) {
+    k_spinlock_key_t key = k_spin_lock(&lock);
+    pending_tx.active = false;
+    k_spin_unlock(&lock,key);
+}
+void kyria_usb_done(void) {
+    k_spinlock_key_t key = k_spin_lock(&lock);
+    struct attribution tx = pending_tx;
+    pending_tx.active = false;
+    if (tx.active && tx.tagged && tx.completion)
+        *tx.completion = k_cyc_to_us_ceil32(k_cycle_get_32()-tx.arrival);
+    k_spin_unlock(&lock,key);
+    if (!tx.active) return;
+    kyria_sample(KY_TX, tx.sent);
+    if (tx.tagged) kyria_sample(KY_LATENCY, tx.arrival);
 }
