@@ -14,16 +14,16 @@ These two printouts are the only way I have of looking at the live state of the 
 
 ```text
 KYRIA
-Branch: kyria-status-refactor
-Commit: 9159ebf
-Built: 2026-12-26 12:03
+Branch: unified-input-layout
+Commit: ee46b56
+Built: 2026-12-28 16:06
 Battery:
-LEFT   [##########--]  86%
-RIGHT  [#########---]  75%
-EM06   [###########-]  90%
+LEFT   [##########--]  84%
+RIGHT  [##########--]  80%
+EM06   [#########---]  75%
 ```
 
-That’s a real sample from the status branch. The build details identify the **dongle** firmware. They tell me nothing about which build I last flashed on either half. The build time is [Melbourne time](https://github.com/smcateer/zmk-halcyon-config/commit/9390d42a278bedaa8b1802c3345e4a7149996b30).
+That’s a real sample from my current branch at the time of writing. The build details identify the **dongle** firmware. They tell me nothing about which build I last flashed on either half. The build time is [Melbourne time](https://github.com/smcateer/zmk-halcyon-config/commit/9390d42a278bedaa8b1802c3345e4a7149996b30).
 
 This started life as two bars showing the state of the coin cells. It turns out that when you're flashing several versions of the firmware in an afternoon it's also quite useful to be able to establish which one you're testing.
 

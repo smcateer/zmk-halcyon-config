@@ -1,8 +1,9 @@
 # Halcyon Kyria + ProtoArc EM06
 
 My ZMK config (and general HID setup documentation). TLDR:
-* [Kyria wireless split ergo colstaggered](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819)
-* [ProtoArc EM06 trackball](https://www.protoarc.com/products/em06-customizable-finger-trackball-mouse). The layout is based around [APTMAK by Apsu](https://github.com/Apsu/aptmak)
+* [Halcyon Kyria from SplitKB](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819) - wireless, column staggered, split, dual encoders
+* [ProtoArc EM06 trackball](https://www.protoarc.com/products/em06-customizable-finger-trackball-mouse)
+* The layout is based around [APTMAK by Apsu](https://github.com/Apsu/aptmak)
 * keyboard and mouse connected to a [wireless central dongle](https://splitkb.com/products/halcyon-wireless-usb-c-dongle?_pos=1&_sid=e85badfc1&_ss=r) running ZMK
 
 ![Halcyon Kyria keyboard half next to the ProtoArc EM06 trackball](./docs/images/kyria-em06.webp)
@@ -10,8 +11,8 @@ My ZMK config (and general HID setup documentation). TLDR:
 ## Design philosophy
 
 * Ergonomics is the central consideration - I spend a fair chunk of my life staring at a screen for work and this is all about making that poor lifestyle choice as healthy as possible
-* Don't look down - almost all keys adjacent to home keys, use layers (or modes) over reaching
-* Layout optimization - obstinate refusal to be subject to the QUERTY accident of history  
+* Don't look down - almost all keys adjacent to home keys, use layers over looking and reaching
+* Layout optimization - obstinate, self-hating refusal to be subject to the QWERTY accident of history  
 * Keep experimenting, keep breaking things ... butter-up and go again
 * Given the choice, I'll take a vibe-coded feature, over coding puritanism and settling for less
 
