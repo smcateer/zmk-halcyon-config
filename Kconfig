@@ -45,3 +45,7 @@ module = ZMK_BLE_MOUSE_HOST
 module-str = EM06 host
 source "subsys/logging/Kconfig.template.log_config"
 endif
+
+config KYRIA_REPLAY
+    bool "Hardware replay over dedicated USB CDC"
+    depends on ZMK_SPLIT_ROLE_CENTRAL && !ZMK_STUDIO

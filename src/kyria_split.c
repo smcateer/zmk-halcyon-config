@@ -1,3 +1,4 @@
+#include "kyria_replay.h"
 #include <zephyr/kernel.h>
 #include <zmk/split/transport/central.h>
 #include <zmk/events/sensor_event.h>
@@ -49,6 +50,9 @@ bool zmk_split_ble_input(uint8_t source, const struct zmk_split_transport_periph
 static void edge(unsigned source, unsigned p, bool down, bool cancel, int64_t at) {
     if (p >= KYRIA_POSITION_COUNT || delivered[source][p] == down) return;
     delivered[source][p] = down;
+#ifdef CONFIG_KYRIA_REPLAY
+    if (replay_physical(p, down)) return;
+#endif
     kyria_dispatch((struct kyria_input){.kind = KY_EDGE, .source = source, .at = at,
         .edge = {p, down, cancel}});
 }
