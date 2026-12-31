@@ -7,10 +7,9 @@ import os
 import re
 import sys
 import time
-from collections import defaultdict
 from contextlib import ExitStack
 from pathlib import Path
-from select import select
+from input_capture import Capture, wait_for_release
 
 ROOT = Path(__file__).resolve().parents[1]
 POSITIONS = {k: int(v) for k, v in re.findall(
@@ -78,43 +77,6 @@ class Link:
         if state in (0, 5):
             raise OSError(f"Replay stopped after {cursor} inputs")
         return state
-
-
-class Capture:
-    def __init__(self, devices, codes):
-        self.devices, self.c = devices, codes
-        self.relative = defaultdict(dict)
-        self.events = []
-        self.keys = defaultdict(list)
-        self.report = 0
-
-    def read(self, wait):
-        c = self.c
-        for d in select(self.devices, [], [], wait)[0]:
-            axes = self.relative[d.fd]
-            for e in d.read():
-                t = e.timestamp()
-                if e.type == c.EV_KEY and e.value in (0, 1):
-                    name = c.keys.get(e.code, str(e.code))
-                    if isinstance(name, (tuple, list)):
-                        name = next((n for n in name if n != "BTN_MOUSE"), name[0])
-                    self.keys[d.fd].append((t, ["down" if e.value else "up", name]))
-                elif e.type == c.EV_REL:
-                    axes[e.code] = axes.get(e.code, 0) + e.value
-                elif e.type == c.EV_SYN and e.code == c.SYN_DROPPED:
-                    raise OSError("Linux input overflow")
-                elif e.type == c.EV_SYN and e.code == c.SYN_REPORT:
-                    self.report += 1
-                    self.events.extend((stamp, event, self.report)
-                                       for stamp,event in self.keys.pop(d.fd, []))
-                    if 0 in axes or 1 in axes:
-                        self.events.append((t, ["move", axes.get(0, 0), axes.get(1, 0)], self.report))
-                    for axis, low, high in (("wheel", 8, 11), ("pan", 6, 12)):
-                        # Linux high-resolution wheel units are 1/120 detent.
-                        value = axes.get(high, 120*axes.get(low, 0))
-                        if value:
-                            self.events.append((t, [axis, value/120], self.report))
-                    axes.clear()
 
 
 def equivalent(expected, observed, groups):
@@ -210,6 +172,7 @@ def main():
                 c.BTN_LEFT in d.capabilities().get(c.EV_KEY, []) for d in devices):
             parser.error("Select both keyboard and pointer")
         input("Confirm these are the replay dongle interfaces. Base mode. Press Enter to grab. ")
+        wait_for_release(devices)
         port = stack.enter_context(serial.Serial(args.port, 115200, timeout=1.5,
                                                 write_timeout=1, exclusive=True))
         port.dtr = True

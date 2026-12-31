@@ -10,6 +10,6 @@ int kyria_metrics(char *out, size_t size);
 // Tag only reports submitted synchronously within an input's dispatch.
 void kyria_begin_input(uint32_t arrival, uint32_t *completion);
 void kyria_end_input(void);
-void kyria_usb_write(uint32_t waiting);
-void kyria_usb_done(void);
-void kyria_usb_cancel(void);
+void zmk_hid_tx_start(uint32_t waiting);
+void zmk_hid_tx_complete(void);
+void zmk_hid_tx_cancel(void);

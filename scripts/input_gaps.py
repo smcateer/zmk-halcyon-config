@@ -10,7 +10,7 @@ import time
 from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
-from select import select
+from input_capture import Reader, wait_for_release
 
 
 def legacy():
@@ -87,60 +87,6 @@ def evaluate(step, events):
                                       for p in (50, 95, 99, 100)}
     result["status"] = "pass" if ok else "fail"
     return result
-
-
-class Reader:
-    def __init__(self, devices, codes):
-        self.devices = devices
-        self.codes = codes
-        self.axes = {d.fd: set() for d in devices}
-        self.held = set()
-
-    def read(self, timeout):
-        c = self.codes
-        batch = []
-        for d in select(self.devices, [], [], timeout)[0]:
-            axes = self.axes[d.fd]
-            for e in d.read():
-                if e.type == c.EV_SYN:
-                    if e.code == c.SYN_DROPPED:
-                        raise OSError("Linux lost input events. Repeat the run.")
-                    if e.code == c.SYN_REPORT:
-                        batch.extend((e.timestamp(), n) for n in sorted(axes))
-                        axes.clear()
-                elif e.type == c.EV_REL and e.value:
-                    if e.code in (c.REL_X, c.REL_Y):
-                        axes.add("MOVE")
-                    elif e.code in (8, 11):
-                        axes.add("WHEEL")
-                    elif e.code in (6, 12):
-                        axes.add("PAN")
-                elif e.type == c.EV_KEY:
-                    key = (d.fd, e.code)
-                    if e.value == 0:
-                        self.held.discard(key)
-                    elif e.value == 1:
-                        self.held.add(key)
-                        name = c.keys.get(e.code, f"KEY_{e.code}")
-                        if isinstance(name, (tuple, list)):
-                            name = next((n for n in name if n != "BTN_MOUSE"), name[0])
-                        batch.append((e.timestamp(), name))
-        return sorted(batch, key=lambda pair: pair[0])
-
-
-def wait_for_release(devices):
-    # Grabbing between Enter down and up can leave desktop autorepeat running.
-    deadline = time.monotonic() + 10
-    quiet_since = None
-    while time.monotonic() < deadline:
-        if any(device.active_keys() for device in devices):
-            quiet_since = None
-        elif quiet_since is None:
-            quiet_since = time.monotonic()
-        elif time.monotonic() - quiet_since >= .15:
-            return
-        time.sleep(.01)
-    raise TimeoutError("Controls still held. Devices were not grabbed.")
 
 
 def attempt(reader, step):

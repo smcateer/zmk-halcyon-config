@@ -18,6 +18,9 @@
 #include "em06_internal.h"
 
 #include "em06_adapter.h"
+#include "kyria_time.h"
+#include "kyria_fifo.h"
+static int64_t pressed_ticks[KYRIA_POSITION_COUNT];
 #include "kyria_replay.h"
 static struct em06_buttons buttons;
 static atomic_t release_pending;
@@ -36,12 +39,14 @@ struct raw_rep {
     uint8_t buf[8];
 };
 
-K_MSGQ_DEFINE(rep_q, sizeof(struct raw_rep), 64, 4);
+K_MSGQ_DEFINE(rep_q, sizeof(struct raw_rep), KY_CAPACITY, 4);
 
 BUILD_ASSERT(ZMK_KEYMAP_LEN == KYRIA_POSITION_COUNT, "Expected combined Kyria/EM06 layout");
 
 static uint32_t current_epoch;
 static void deliver(struct kyria_input e) {
+    e.at = e.kind == KY_EDGE ? edge_time(pressed_ticks, e.edge.position, e.edge.down, e.at)
+                             : k_ticks_to_ms_floor64(e.at);
 #ifdef CONFIG_KYRIA_REPLAY
     if (e.kind == KY_EDGE) replay_physical(e.edge.position, e.edge.down);
 #endif
@@ -57,7 +62,7 @@ static void rep_work_cb(struct k_work *work) {
     // One complete report per turn. Give split, timeout and status work a turn.
     struct raw_rep r;
     if (atomic_cas(&release_pending, 1, 0)) {
-        em06_adapt(&buttons, NULL, ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL, k_uptime_get(), deliver);
+        em06_adapt(&buttons, NULL, ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL, k_uptime_ticks(), deliver);
         kyria_output_reset();
     }
     if (k_msgq_get(&rep_q, &r, K_NO_WAIT)) return;

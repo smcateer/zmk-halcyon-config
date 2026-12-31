@@ -29,12 +29,12 @@ static void emit_zoom(int steps, uint32_t epoch) {
 static int vertical, horizontal;
 void kyria_output_reset(void) { vertical = horizontal = 0; }
 
-void kyria_output_frame(struct em06_motion_result m, uint32_t epoch) {
+void kyria_output_frame(struct kyria_motion_result m, uint32_t epoch) {
     if (epoch != em06_scroll_epoch()) return;
     if (m.zoom_steps) emit_zoom(m.zoom_steps, epoch);
 #if !IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-    m.wheel = em06_scale_half(m.wheel, &vertical);
-    m.pan = em06_scale_half(m.pan, &horizontal);
+    m.wheel = kyria_scale_half(m.wheel, &vertical);
+    m.pan = kyria_scale_half(m.pan, &horizontal);
 #endif
     emit_motion(m.x, m.y, m.wheel, m.pan);
 }

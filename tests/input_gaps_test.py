@@ -10,6 +10,7 @@ from contextlib import redirect_stdout
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
+import input_capture
 
 plan = g.load_plan(root / "routines/kyria.json")
 
@@ -32,16 +33,16 @@ class Test(unittest.TestCase):
     def test_left_alias(self):
         import replay
         from types import SimpleNamespace as NS
-        codes = NS(EV_KEY=1, EV_REL=2, EV_SYN=0, keys={})
+        codes = NS(EV_KEY=1, EV_REL=2, EV_SYN=0, SYN_REPORT=0, SYN_DROPPED=3, keys={})
         for alias in (("BTN_LEFT", "BTN_MOUSE"), ["BTN_MOUSE", "BTN_LEFT"], "BTN_LEFT"):
             codes.keys[272] = alias
-            dev = NS(fd=1, read=lambda: [NS(type=1, code=272, value=1, timestamp=lambda: 1)])
-            with patch.object(g, "select", return_value=([dev], [], [])):
+            dev = NS(fd=1, read=lambda: [NS(type=1, code=272, value=1, timestamp=lambda: 1), NS(type=0, code=0, timestamp=lambda: 1)])
+            with patch.object(input_capture, "select", return_value=([dev], [], [])):
                 self.assertEqual(g.Reader([dev], codes).read(0), [(1, "BTN_LEFT")])
-            with patch.object(replay, "select", return_value=([dev], [], [])):
+            with patch.object(input_capture, "select", return_value=([dev], [], [])):
                 capture = replay.Capture([dev], codes)
                 capture.read(0)
-                self.assertEqual(capture.keys[1], [(1, ["down", "BTN_LEFT"])])
+                self.assertEqual(capture.events, [(1, ["down", "BTN_LEFT"], 1)])
 
     def test_order(self):
         for gap, expected in [(.099, "pass"), (.1, "pass"), (.101, "fail")]:

@@ -1,6 +1,6 @@
 #include <assert.h>
 #include "../src/em06_report.h"
-#include "../src/em06_motion.h"
+#include "../src/kyria_motion.h"
 #include "../include/zmk/kyria_scroll.h"
 int main(void) {
     struct em06_report r;
@@ -37,9 +37,9 @@ int main(void) {
     const uint8_t consumer[]={0x83,1};
     assert(em06_decode(consumer,sizeof(consumer),&r) && r.kind==EM06_CONSUMER);
     assert(!em06_decode(consumer,1,&r));
-    struct em06_motion m = {0};
-    struct em06_motion_result a;
-    a = em06_motion_update(&m, false, 7, -5, 1, -1, 0);
+    struct kyria_motion m = {0};
+    struct kyria_motion_result a;
+    a = kyria_motion_update(&m, false, 7, -5, 1, -1, 0);
     assert(a.x == 7 && a.y == -5 && a.wheel == 1 && a.pan == -1 && a.zoom_steps == 0);
     struct kyria_scroll_axis v = {0}, h = {0};
     // A full-resolution host gets half a detent per input count, on both axes.
@@ -63,42 +63,42 @@ int main(void) {
     assert(kyria_scroll_scale(&v, -2, 1, 16, 2, 1) == -32);
     assert(kyria_scroll_scale(&v, INT32_MAX, 1, 16, 2, 1) == INT16_MAX);
     int legacy_remainder = 0;
-    assert(em06_scale_half(1, &legacy_remainder) == 0);
-    assert(em06_scale_half(-1, &legacy_remainder) == 0);
-    assert(em06_scale_half(-1, &legacy_remainder) == 0);
-    assert(em06_scale_half(-1, &legacy_remainder) == -1);
-    a = em06_motion_update(&m, true, 0, 0, 0, 0, 40);
+    assert(kyria_scale_half(1, &legacy_remainder) == 0);
+    assert(kyria_scale_half(-1, &legacy_remainder) == 0);
+    assert(kyria_scale_half(-1, &legacy_remainder) == 0);
+    assert(kyria_scale_half(-1, &legacy_remainder) == -1);
+    a = kyria_motion_update(&m, true, 0, 0, 0, 0, 40);
     assert(!a.middle_tap && !a.zoom_steps);
-    a = em06_motion_update(&m, false, 0, 0, 0, 0, 100);
+    a = kyria_motion_update(&m, false, 0, 0, 0, 0, 100);
     assert(a.middle_tap && !a.zoom_steps);
-    a = em06_motion_update(&m, true, 0, -48, 0, 0, 200);
+    a = kyria_motion_update(&m, true, 0, -48, 0, 0, 200);
     assert(a.zoom_steps == 0 && a.y == 0 && a.wheel == 0);
-    a = em06_motion_update(&m, true, 0, -48, 0, 0, 210);
+    a = kyria_motion_update(&m, true, 0, -48, 0, 0, 210);
     assert(a.zoom_steps == 1 && a.y == 0 && a.wheel == 0);
-    a = em06_motion_update(&m, true, 10, 192, 0, 0, 220);
+    a = kyria_motion_update(&m, true, 10, 192, 0, 0, 220);
     assert(a.zoom_steps == -2 && a.x == 0 && a.wheel == 0);
-    a = em06_motion_update(&m, true, 0, -48, 0, 0, 221);
+    a = kyria_motion_update(&m, true, 0, -48, 0, 0, 221);
     assert(!a.zoom_steps);
-    a = em06_motion_update(&m, true, 0, 48, 0, 0, 222);
+    a = kyria_motion_update(&m, true, 0, 48, 0, 0, 222);
     assert(!a.zoom_steps && m.zoom_y == 0);
-    a = em06_motion_update(&m, true, 0, 0, 0, 0, 223);
+    a = kyria_motion_update(&m, true, 0, 0, 0, 0, 223);
     assert(!a.zoom_steps);
-    a = em06_motion_update(&m, false, 0, 0, 1, 0, 230);
+    a = kyria_motion_update(&m, false, 0, 0, 1, 0, 230);
     assert(!a.middle_tap && !a.zoom_steps && a.wheel == 1);
-    a = em06_motion_update(&m, true, 0, 0, 0, 0, 300);
-    a = em06_motion_update(&m, false, 0, 0, 0, 0, 600);
+    a = kyria_motion_update(&m, true, 0, 0, 0, 0, 300);
+    a = kyria_motion_update(&m, false, 0, 0, 0, 0, 600);
     assert(!a.middle_tap);
-    a = em06_motion_update(&m, true, 0, -96, 0, 0, 700);
+    a = kyria_motion_update(&m, true, 0, -96, 0, 0, 700);
     assert(a.zoom_steps == 1);
-    em06_motion_reset(&m);
-    a = em06_motion_update(&m, false, 0, 0, 0, 0, 701);
+    kyria_motion_reset(&m);
+    a = kyria_motion_update(&m, false, 0, 0, 0, 0, 701);
     assert(!a.middle_tap && !a.zoom_steps);
-    a = em06_motion_update(&m, true, 20, 0, 0, 0, 800);
+    a = kyria_motion_update(&m, true, 20, 0, 0, 0, 800);
     assert(!a.zoom_steps && a.x == 0);
-    a = em06_motion_update(&m, false, 0, 0, 0, 0, 810);
+    a = kyria_motion_update(&m, false, 0, 0, 0, 0, 810);
     assert(!a.middle_tap);
-    a = em06_motion_update(&m, true, 0, -32767, 0, 0, 900);
-    assert(a.zoom_steps == EM06_ZOOM_MAX_STEPS_PER_REPORT);
-    em06_motion_reset(&m);
+    a = kyria_motion_update(&m, true, 0, -32767, 0, 0, 900);
+    assert(a.zoom_steps == KYRIA_ZOOM_MAX_STEPS_PER_REPORT);
+    kyria_motion_reset(&m);
     return 0;
 }

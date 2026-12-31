@@ -1,6 +1,6 @@
 #pragma once
 #include "kyria_encoder_state.h"
-#include "em06_motion.h"
+#include "kyria_motion.h"
 
 // One displacement frame retains the sync boundary of simultaneous axes.
 enum input_kind { KY_EDGE, KY_FRAME, KY_TURN };
@@ -23,7 +23,7 @@ struct routes {
 
 struct resolver {
     bool held[KYRIA_POSITION_COUNT];
-    struct em06_motion gesture;
+    struct kyria_motion gesture;
     int residual_x, residual_y;
     struct encoder_state encoders;
 };
@@ -31,7 +31,7 @@ struct resolver {
 enum edge_action { KY_IGNORE, KY_FORWARD, KY_TAP };
 struct decision {
     enum edge_action edge;
-    struct em06_motion_result motion;
+    struct kyria_motion_result motion;
     unsigned mode;
     bool start_alt;
 };
@@ -52,18 +52,18 @@ static inline struct decision resolve_active(struct resolver *s, const struct ro
         if ((int)p != r->zoom_hold) {
             d.edge = KY_FORWARD;
         } else if (e.edge.cancel) {
-            em06_motion_reset(&s->gesture);
-        } else if (em06_motion_update(&s->gesture, e.edge.down, 0, 0, 0, 0, e.at).middle_tap) {
+            kyria_motion_reset(&s->gesture);
+        } else if (kyria_motion_update(&s->gesture, e.edge.down, 0, 0, 0, 0, e.at).middle_tap) {
             d.edge = KY_TAP;
         }
         break;
     }
     case KY_FRAME:
-        d.motion = em06_motion_update(&s->gesture, held_at(s, r->zoom_hold),
+        d.motion = kyria_motion_update(&s->gesture, held_at(s, r->zoom_hold),
             e.frame.x, e.frame.y, e.frame.wheel, e.frame.pan, e.at);
         if (held_at(s, r->precision_hold)) {
-            d.motion.x = em06_scale_half(d.motion.x, &s->residual_x);
-            d.motion.y = em06_scale_half(d.motion.y, &s->residual_y);
+            d.motion.x = kyria_scale_half(d.motion.x, &s->residual_x);
+            d.motion.y = kyria_scale_half(d.motion.y, &s->residual_y);
         }
         break;
     case KY_TURN:

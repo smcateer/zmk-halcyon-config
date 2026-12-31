@@ -80,6 +80,7 @@ int __wrap_zmk_usb_hid_send_mouse_report(void) {
     return measure_usb(__real_zmk_usb_hid_send_mouse_report);
 }
 
+#if defined(CONFIG_KYRIA_USB_PROFILE) || !defined(__ZEPHYR__)
 // One in-flight interrupt transfer, protected by ZMK's HID semaphore.
 // The completion callback runs before the next waiter gets the semaphore.
 struct attribution {
@@ -94,7 +95,7 @@ void kyria_begin_input(uint32_t arrival, uint32_t *completion) {
 }
 void kyria_end_input(void) { current_input.tagged=false; }
 
-void kyria_usb_write(uint32_t waiting) {
+void zmk_hid_tx_start(uint32_t waiting) {
     kyria_sample(KY_WAIT_USB, waiting);
     k_spinlock_key_t key = k_spin_lock(&lock);
     pending_tx = current_input;
@@ -102,12 +103,12 @@ void kyria_usb_write(uint32_t waiting) {
     pending_tx.active = true;
     k_spin_unlock(&lock,key);
 }
-void kyria_usb_cancel(void) {
+void zmk_hid_tx_cancel(void) {
     k_spinlock_key_t key = k_spin_lock(&lock);
     pending_tx.active = false;
     k_spin_unlock(&lock,key);
 }
-void kyria_usb_done(void) {
+void zmk_hid_tx_complete(void) {
     k_spinlock_key_t key = k_spin_lock(&lock);
     struct attribution tx = pending_tx;
     pending_tx.active = false;
@@ -118,3 +119,10 @@ void kyria_usb_done(void) {
     kyria_sample(KY_TX, tx.sent);
     if (tx.tagged) kyria_sample(KY_LATENCY, tx.arrival);
 }
+#else
+void kyria_begin_input(uint32_t arrival, uint32_t *completion) {
+    (void)arrival;
+    (void)completion;
+}
+void kyria_end_input(void) {}
+#endif

@@ -182,7 +182,7 @@ static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *
     }
 
     uint32_t epoch = em06_scroll_epoch();
-    int64_t timestamp = k_uptime_get();
+    int64_t timestamp = k_uptime_ticks();
     atomic_inc(&diag_rx);
     diag_last_len = length;
     if (length == 7) atomic_inc(&diag_mouse);

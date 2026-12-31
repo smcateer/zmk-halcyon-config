@@ -29,7 +29,8 @@ static void k_work_submit(struct k_work *w) { w->pending=true; }
 #define k_msgq_num_used_get(q) (*(q))
 #define k_msgq_get(q,r,t) ((*(q)) ? (*(r)=items[0],items[0]=items[1],--*(q),0) : -1)
 #define k_msgq_put(q,r,t) ((*(q))==2 ? -1 : (items[(*(q))++]=*(r),0))
-#define k_uptime_get() 500
+#define k_uptime_ticks() 500
+#define k_ticks_to_ms_floor64(t) (t)
 #define k_cycle_get_32() 100
 #include "../src/em06_input.c"
 #include "../config/input_routes.h"
@@ -43,7 +44,7 @@ struct decision kyria_dispatch(struct kyria_input e) {
     clicks+=d.edge==KY_TAP;
     return d;
 }
-void kyria_output_frame(struct em06_motion_result m,uint32_t epoch) {
+void kyria_output_frame(struct kyria_motion_result m,uint32_t epoch) {
     assert(epoch==em06_scroll_epoch());
     frames++;
     zoom+=m.zoom_steps;

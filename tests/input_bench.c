@@ -20,7 +20,7 @@ static int cmp(const void *a,const void *b) {
     uint64_t x=*(const uint64_t *)a,y=*(const uint64_t *)b;
     return (x>y)-(x<y);
 }
-static unsigned digest(struct em06_motion_result r) {
+static unsigned digest(struct kyria_motion_result r) {
     return r.x*17+r.y*3+r.pan*5+r.wheel*7+r.zoom_steps*11;
 }
 static __attribute__((noinline)) unsigned run(int routed, int mixed, int batch) {
@@ -36,7 +36,7 @@ static __attribute__((noinline)) unsigned run(int routed, int mixed, int batch) 
                     .kind=KY_EDGE,.at=e.at,.edge={M5,zoom,false}});
             sum+=digest(resolve_input(&state,&layout_routes,e).motion);
         } else {
-            sum+=digest(em06_motion_update(&state.gesture,zoom,e.frame.x,e.frame.y,
+            sum+=digest(kyria_motion_update(&state.gesture,zoom,e.frame.x,e.frame.y,
                                          e.frame.wheel,e.frame.pan,e.at));
         }
     }

@@ -20,3 +20,10 @@ jobs:
       - run: cc -std=c11 -Wall -Wextra -Werror tests/edge_clock_test.c -o /tmp/clock-test && /tmp/clock-test
       - run: cc -std=c11 -Wall -Wextra -Werror tests/encoder_test.c -o /tmp/encoder-test && /tmp/encoder-test
       - run: cc -std=c11 -Wall -Wextra -Werror tests/modes_test.c src/kyria_modes.c -o /tmp/modes-test && /tmp/modes-test
+      - uses: actions/checkout@v4
+        with:
+          repository: smcateer/zmk
+          ref: 39ad8f4cea61c798192276f6e05021d0307d5777
+          path: pinned-zmk
+          sparse-checkout: app/src
+      - run: ZMK_APP=pinned-zmk/app python3 tests/hold_boundary.py

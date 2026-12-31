@@ -53,7 +53,7 @@ struct decision kyria_dispatch(struct kyria_input in) {
     clicks+=d.edge==KY_TAP;
     return d;
 }
-void kyria_output_frame(struct em06_motion_result m,uint32_t epoch) {
+void kyria_output_frame(struct kyria_motion_result m,uint32_t epoch) {
     zoom+=m.zoom_steps;
 }
 static void arm(void) {

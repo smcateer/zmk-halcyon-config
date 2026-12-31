@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 import sys
 
-PIN = "e905dcf17c422118f406ab5bd38a13c55a3d09d9"
+PIN = "39ad8f4cea61c798192276f6e05021d0307d5777"
 app = pathlib.Path(sys.argv[1]).resolve()
 
 
@@ -62,25 +62,6 @@ def profiles(s):
     return replace(s, ".hor_wheel = 15,", ".hor_wheel = 0,")
 
 
-def usb_hid(s):
-    s = replace(s, "static void in_ready_cb(const struct device *dev) { k_sem_give(&hid_sem); }",
-                """extern void kyria_usb_write(uint32_t waiting);
-extern void kyria_usb_done(void);
-extern void kyria_usb_cancel(void);
-static void in_ready_cb(const struct device *dev) {
-    kyria_usb_done();
-    k_sem_give(&hid_sem);
-}""")
-    s = replace(s, "        k_sem_take(&hid_sem, K_MSEC(30));",
-                """        ; /* a declaration follows this case label */
-        uint32_t waiting = k_cycle_get_32();
-        k_sem_take(&hid_sem, K_MSEC(30));
-        kyria_usb_write(waiting);""")
-    s = replace(s, "            k_sem_give(&hid_sem);",
-                "            kyria_usb_cancel();\n            k_sem_give(&hid_sem);")
-    return scroll_report(s)
-
-
 def scroll_report(s):
     return replace(s, "            res_feature_report.body.wheel_res = mult.wheel;",
                    "            res_feature_report.report_id = ZMK_HID_REPORT_ID_MOUSE;\n"
@@ -106,7 +87,7 @@ def usb(s):
 patches = [
     ("src/pointing/input_listener.c", "cd18f791e44c7fb0814adce906667b03eb3e653e", listener),
     ("src/pointing/resolution_multipliers.c", "fa7984623d873237c8da0f4c7c6200cc5368c63d", profiles),
-    ("src/usb_hid.c", "9adc7db809252d2f1dfa8f4d8ec8d1d4d97fc834", usb_hid),
+    ("src/usb_hid.c", "cb34e065520cf4931b8fcc17738e14cf3cc8ae7f", scroll_report),
     ("src/usb.c", "cf76341eee2cba541c58c122910e794458ab3cab", usb),
 ]
 changes = []
@@ -119,9 +100,7 @@ for rel, sha, transform in patches:
     modified = transform(original.decode()).encode()
     target = app / rel
     current = target.read_bytes()
-    # West caches may contain the previous scroll-only patch.
-    previous = scroll_report(original.decode()).encode() if transform is usb_hid else original
-    if current not in (original, previous, modified):
+    if current not in (original, modified):
         raise SystemExit(f"Unexpected local ZMK source {rel}; refusing to patch")
     changes.append((target, current, modified))
 for target, current, modified in changes:
