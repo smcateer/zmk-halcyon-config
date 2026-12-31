@@ -25,7 +25,7 @@ RIGHT  [##########--]  80%
 EM06   [#########---]  75%
 ```
 
-That’s a real sample from my current branch at the time of writing. The build details identify the **dongle** firmware. They tell me nothing about which build I last flashed on either half. The build time is [Melbourne time](https://github.com/smcateer/zmk-halcyon-config/commit/9390d42a278bedaa8b1802c3345e4a7149996b30).
+That’s a real sample from my current branch at the time of writing. The build details identify the **dongle** firmware. They tell me nothing about [which build I last flashed on either half](https://github.com/smcateer/zmk-halcyon-config/issues/40). The build time is [Melbourne time](https://github.com/smcateer/zmk-halcyon-config/commit/9390d42a278bedaa8b1802c3345e4a7149996b30).
 
 This started life as two bars showing the state of the coin cells. It turns out that when you're flashing several versions of the firmware in an afternoon it's also quite useful to be able to establish which one you're testing.
 
@@ -101,7 +101,7 @@ An error or disconnect code can hang around after recovery. Both examples have `
 
 * `Pct: -1` or `--%` means I haven't got a usable reading.
 * A confirmed 0% on the EM06 is an actual zero. The [retry logic](plumbing.md#battery-monitoring) gives the mouse a couple of opportunities to reconsider.
-* `Source: uuid Age: 424s` means the last confirmed value was read by UUID just over seven minutes ago. It doesn't tell me the level was measured again when I pressed the key.
+* `Source: uuid Age: 424s` means the last confirmed value was read by UUID just over seven minutes ago. It doesn't tell me the level was measured again when I pressed the key. The 21-second and 424-second samples above show the age increasing, but don't establish that the [scheduled 15-minute refresh](https://github.com/smcateer/zmk-halcyon-config/issues/41) works without a reconnect.
 
 ## How the keyboard types
 
@@ -117,8 +117,6 @@ On `9159ebf` I repeatedly pressed <kbd>FUNC</kbd> then `LT1`, switched between t
 
 Spamming <kbd>FUNC</kbd>+`LT1` produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
 
-Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify both reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the 15-minute refresh.
-
-I’d particularly like to see the age drop after the scheduled refresh without a reconnect. The 21-second and 424-second samples show the age increasing. Neither demonstrates a 15-minute refresh.
+Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify both reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the reconnect.
 
 [Plumbing](plumbing.md) · [Flashing and pairing](build.md)

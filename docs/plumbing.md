@@ -56,7 +56,7 @@ I'd hoped to get eight independent button signals out of the EM06 and deal with 
 * A single keyboard assignment works in combination with the native mouse buttons, with one rather odd exception. With the current assignments, `M5` and `M7` interfere with one another. In one BLE test the middle-button release arrived almost simultaneously with the <kbd>Ctrl</kbd> press, despite the physical middle button still being held. Holding the two together also blocked ball movement. Changing the side button to <kbd>F9</kbd> made no difference.
 * Other combinations worked, including holding <kbd>Ctrl</kbd>, Left and Forward while rolling the ball, and holding all three of Left, Right and Middle while rolling the ball.
 
-So I've stuck with the assignments above: five mouse button signals and one keyboard signal, with DPI and drag-scroll dealt with on the trackball. I can use the six signals individually but can't rely on all six being independent in combination. The cause of the Middle and side-button interaction hasn't been established.
+So I've stuck with the assignments above: five mouse button signals and one keyboard signal, with DPI and drag-scroll dealt with on the trackball. I can use the six signals individually but can't rely on all six being independent in combination. The cause of the [middle and side-button interaction](https://github.com/smcateer/zmk-halcyon-config/issues/42) hasn't been established.
 
 ## Input positions
 
@@ -127,13 +127,9 @@ One of the attractions of a dongle is that the device maintaining all these conn
 
 I [extended the sleep timeout](https://github.com/smcateer/zmk-halcyon-config/commit/0fd8102f7888334ad9ad33d92490eab31e84f828) because I was losing several seconds waiting for the keyboard to wake. Idle and deep sleep are different. The two hours is the configured timeout for builds with sleep enabled. A timeout in a config file doesn’t tell me what a particular half is actually running.
 
-I spent some time wondering why changing it made so little difference. I’d been flashing the dongle. [Flash the halves](build.md) to change their sleep behaviour. If a half is asleep I press a physical key on it. Turning an encoder hasn’t reliably woken mine.
+I spent some time wondering why changing it made so little difference. I’d been flashing the dongle. [Flash the halves](build.md) to change their sleep behaviour. If a half is asleep I press a physical key on it. Turning an encoder hasn’t reliably woken mine. The halves appear to wake independently, but I haven't [verified this under controlled conditions](https://github.com/smcateer/zmk-halcyon-config/issues/37).
 
 The dongle waits for both halves to be connected before trying to reconnect to a bonded EM06. Otherwise the trackball and the keyboard halves can be competing for a connection. If the mouse suddenly loses power it can take a little while for the dongle to notice. When it does, it releases outstanding buttons and discards reports from the old connection.
-
-### Something I'd like to check properly
-
-Flash both halves with the same configuration. Keep using just the left for longer than the sleep timeout, then try a key on the right and record how long it takes to respond. Repeat the other way round. I’ve seen the halves appear to wake independently and would like to verify that under controlled conditions. In a separate run I’d try rotating the dial before pressing a key.
 
 ## Battery monitoring
 
