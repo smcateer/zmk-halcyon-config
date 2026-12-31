@@ -10,6 +10,8 @@ These two printouts are the only way I have of looking at the live state of the 
 2. Release any modifiers. Tap <kbd>FUNC</kbd> (`LL1`) then `LT1` for the build and batteries, or <kbd>FUNC</kbd> then `LT2` for the trackball.
 3. If you've seen enough, start typing. A keypress interrupts either report. A button press the dongle sees will do the same. Moving the ball won't.
 
+On the experimental branch, `LT1` also prints [queue and timing statistics](unified.md#measuring-the-dongle) after the battery bars.
+
 ## What did I just flash?
 
 ```text

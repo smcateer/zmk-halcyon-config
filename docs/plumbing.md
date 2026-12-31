@@ -67,7 +67,7 @@ So I've stuck with the assignments above: five mouse button signals and one keyb
 
 ## Input positions
 
-The [layout definition](../config/layout.json) is the authoritative description of the 68 positions, their addresses, matrix coordinates and geometry. The first 60 are the original Halcyon transform at the pinned SplitKB revision. The eight EM06 positions use a synthetic sixth matrix row; no hardware scanner scans that row. The BLE host sends position events directly.
+The [layout definition](../config/layout.json) is the authoritative description of the 68 positions, their addresses, matrix coordinates and geometry. The first 60 are the original Halcyon transform at the pinned SplitKB revision. The eight EM06 positions use a synthetic sixth matrix row; no hardware scanner scans that row. The [EM06 adapter](../src/em06_adapter.h) maps HID signals to those positions before [resolution](unified.md).
 
 The [generator](../scripts/generate_layout.py) produces the address constants, the shared devicetree overlay, the geometry for Keymap Editor, the address SVG and the comment diagram in the keymap. The [keymap](../config/halcyon_kyria.keymap) is still hand-editable, with one binding per address and the bindings in layout order. After editing the layout definition run `python scripts/generate_layout.py`, then `python scripts/render_kyria.py`. CI checks generated definitions and binding order.
 
@@ -81,7 +81,7 @@ The [first go](https://github.com/smcateer/zmk-halcyon-config/commit/2718300527f
 
 ### Getting paired without forgetting the keyboard
 
-The pinned [ZMK fork](https://github.com/smcateer/zmk/tree/7a494107eb2da56e42c7514d4d7acb039b980715) permits a legacy encrypted pairing path for this EM06. L2 encryption with a 16-byte key is required. Legacy Just Works is less resistant to passive interception during pairing than LE Secure Connections. Pair only in a trusted environment. The ordinary callback rejects fresh pairing without the Secure Connections AuthReq bit on other links. This is not proof that all other connections actually negotiate Secure Connections.
+The pinned [ZMK fork](https://github.com/smcateer/zmk/tree/37005e670fee3ea758fb35f87aa7680a122cdf3c) permits a legacy encrypted pairing path for this EM06. L2 encryption with a 16-byte key is required. Legacy Just Works is less resistant to passive interception during pairing than LE Secure Connections. Pair only in a trusted environment. The ordinary callback rejects fresh pairing without the Secure Connections AuthReq bit on other links. This is not proof that all other connections actually negotiate Secure Connections.
 
 [Allowing legacy pairing](https://github.com/smcateer/zmk-halcyon-config/commit/3d30236c525323f66dbe79853671c766b099a887) had a fairly spectacular side effect. Changing what Zephyr had to store for a Bluetooth key changed the size of the record. The existing keyboard bonds were now the wrong size and an early build deleted them. So in the process of trying to connect my mouse I'd managed to disconnect my keyboard.
 
@@ -121,7 +121,7 @@ The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) correc
 
 </details>
 
-Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While `M5` is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a <kbd>Ctrl</kbd>+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). <kbd>Ctrl</kbd> comes straight back up after each step. There's still a brief opportunity for a simultaneous keystroke to coincide with it.
+Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While `M5` is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a <kbd>Ctrl</kbd>+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). <kbd>Ctrl</kbd> comes straight back up after each step. The dongle takes its own reference to the modifier and completes the three submissions in one work item. This preserves a physically held <kbd>Ctrl</kbd>.
 
 ## Power and sleep
 
@@ -169,7 +169,7 @@ The [transition logic](../src/kyria_modes.c) is independent of ZMK. The [behavio
 The EM06 code is split up roughly as follows.
 
 * [em06_host.c](../src/em06_host.c) manages connections, pairing, HID discovery, validation and diagnostics.
-* [em06_input.c](../src/em06_input.c) queues validated reports and injects button, pointer and gesture events. An epoch change discards stale reports and releases outstanding buttons.
+* [em06_input.c](../src/em06_input.c) queues validated reports and passes them to the adapter. An epoch change discards stale reports and releases outstanding buttons.
 * [em06_battery.c](../src/em06_battery.c) owns the optional battery service client and checks link readiness through the host.
 
 The [input refactor](https://github.com/smcateer/zmk-halcyon-config/commit/e4b9172c12567c44553d1ebddad95560d1f5fbe4) pulled report handling and battery work out of the host. The [status refactor](https://github.com/smcateer/zmk-halcyon-config/commit/151bc1b3e564e316117bfe39fe7b844b10088097) then made the reports consume snapshots. That matters when I’m debugging a battery problem. Printing a report doesn’t kick off another read and change what I’m trying to observe.

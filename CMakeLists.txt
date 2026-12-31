@@ -59,7 +59,7 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 endif()
 
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  zephyr_link_options(-Wl,--wrap=zmk_usb_hid_send_keyboard_report -Wl,--wrap=zmk_usb_hid_send_mouse_report)
+  target_link_options(zephyr_interface INTERFACE -Wl,--wrap=zmk_usb_hid_send_keyboard_report -Wl,--wrap=zmk_usb_hid_send_mouse_report)
   target_sources(app PRIVATE src/kyria_input.c src/kyria_split.c src/kyria_metrics.c)
   target_sources(app PRIVATE src/behavior_kyria_zoom.c
     src/kyria_modes.c src/behavior_kyria_mode.c)

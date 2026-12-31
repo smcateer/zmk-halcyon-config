@@ -28,3 +28,69 @@ Keep ZMK for timed keys, bindings, layer snapshots, Studio, sensors and HID. Put
 [Baseline job 163756449892](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52895135956/job/163756449892) reports 330184 B flash and 121126 B RAM. Its .config shows system work priority -1, stack 2048 B, input priority 0 with 16 messages, low priority work 10, split central queue 5, behaviour queue 768. Split requests 6 units (7.5 ms), EM06 9–12 (11.25–15 ms), about 133 and 67–89 connection opportunities/s. Several notifications can arrive together. Actual report rates and negotiated intervals need hardware. USB poll interval 1 ms. usb_hid.c can wait 30 ms on the ready semaphore per write. Even a zero-cost decision can't guarantee sub-ms completion of three writes.
 
 Target p99 below 1 ms before transport for ordinary decisions, no lost edges or samples in normal use. Preserve sample boundaries, acceleration, direction reversals and fractional counts. Measure congestion separately.
+
+## What changed
+
+![Inputs and output paths](images/input.svg)
+
+The [fork diff](https://github.com/smcateer/zmk/compare/7a494107eb2da56e42c7514d4d7acb039b980715...37005e670fee3ea758fb35f87aa7680a122cdf3c) is deliberately small. It gives the application first refusal on split positions, sensors and disconnects. It allows Zephyr's synchronous input mode by only selecting the thread priority setting in threaded mode. It also allows a complete encoder tap to occupy one behaviour queue entry. The original queue API remains available. The original branch still pins the original fork.
+
+[Physical events](../src/kyria_input.h) carry a source and dongle uptime in milliseconds. An edge has an address, state and cancellation flag. A turn has a side and signed count. A frame carries signed x, y, wheel and pan together. Source is a split slot for edges from a half, a sensor index for turns and ZMK's local source for the EM06. Pairing order doesn't determine handedness.
+
+* Press `LT2` on Base. The [split adapter](../src/kyria_split.c) gets the edge before the old queue. The worker records the address as held and forwards the edge to ZMK. Release uses the saved layer mask, even if a thumb has changed mode. Live editing a binding in Studio while it's down is outside that guarantee.
+* Roll the ball. The [host](../src/em06_host.c) validates the notification. The [adapter](../src/em06_adapter.h) differences the buttons in HID order (`M6`, `M4`, `M5`, `M2`, `M1`) then sends one frame. A separate keyboard report supplies `M7`. A release with motion applies the **new** button state to the motion. The adapter knows nothing about zoom.
+* Plain frames pass straight to [output](../src/kyria_output.c), including simultaneous wheel and pan. The last nonzero axis synchronises the report. Zephyr now invokes the pointing listener inline. This removes the old 16-message handoff, where even a request to block from system work became a nonblocking put. No coalescing. Existing resolution, half-detent arithmetic and the four-step zoom cap remain.
+* With `M5` down, the resolver defers the tap, suppresses ordinary movement and uses the existing 12-count travel threshold and 96-count signed zoom accumulator. Release before 280 ms and below 12 counts sends both tap edges at release time. A lost connection cancels the tap. Each zoom step takes a reference to left <kbd>Ctrl</kbd>, submits keyboard, wheel and keyboard in order, and gives back just that reference. A failed initial keyboard submission skips the wheel. A pending hold-tap can no longer capture the temporary modifier. Zoom explicitly consumes an excursion. It bypasses keycode listeners, including sticky-key logic, for the temporary modifier.
+* Hold `LT5` on Base. Its binding arms the left encoder. The ZMK sensor accumulator converts raw samples into detents. The resolver selects the held action and consumes the pending tap. The first turn starts <kbd>Alt</kbd>, each step sends <kbd>Tab</kbd> or its reverse, release ends the hold. Ordinary queued detents keep the existing 40 ms tap duration. A full queue used to be able to accept a press and refuse its release. The fork reserves both together.
+
+## Ordering and failure
+
+Two independent 64-entry FIFOs share the system workqueue. Each worker takes one item and resubmits at the tail if needed. BLE callbacks copy and schedule. They never wait for HID. A steady stream from one producer can't fill the other's queue. A slow USB write can still delay both. There's no lock held over behaviour dispatch or USB I/O.
+
+Order within each FIFO is arrival order. Across FIFOs the worker which runs first wins, including ties. This deliberately allows a new edge to pass a backlog of old frames. We don't sort by clocks on independent devices. Within a report all button changes precede displacement. Split timestamps are now taken before queueing, which can affect borderline taps. Timers run in workqueue order, with ZMK's captured timestamps and the mode deadline recheck. Physical state updates before delayed ZMK decisions. Only the physical adapters enter the resolver. Replayed positions and generated keycodes can't feed it again.
+
+On split disconnect the slot epoch changes. Cleanup releases delivered positions before processing new samples. Old queued events for that slot are skipped. Overflow drops the split backlog and releases both slots. Held keys may need releasing and pressing again. The EM06 retains its own epoch, purge and disconnect-on-overflow policy. An item already being processed can finish. Ordinary ZMK releases can complete a pending tap, including after a disconnect. Already accepted macros and detents can finish too. No guarantee of delivery after endpoint failure. The special cleanup for a pending zoom never clicks.
+
+[Configuration](../config/input_routes.h) selects the deferred gesture address and two optional held effects. For example, set `precision_hold` to `LT5` for half-speed motion with signed remainders or `fast_hold` to `M4` for fast right scroll. Both keep the original key binding. Adjacent encoder holds take priority. Both examples are off. The [keymap](../config/halcyon_kyria.keymap) still owns layer bindings, combos and encoder assignments. Ordinary pointer travel leaves excursions alone. Enabled encoder actions and pressed keycodes consume them as before.
+
+For another device, allocate distinct positions in [layout.json](../config/layout.json), regenerate the layout, map the device's reports to the same edges and frames, and provide disconnect cleanup. A replacement ball can use all eight positions. For another transformation, add a route and a replay test, then change the relevant case in the resolver. Preserve the source divisor when converting scroll units. A second simultaneous ball would need separate gesture and fractional state.
+
+## Reproducing the tests
+
+From a checkout of this branch with a C compiler and Python 3, run
+
+```sh
+python3 tests/unified_test.py
+cc -O2 -std=c11 tests/input_bench.c -o /tmp/input-bench
+/tmp/input-bench
+```
+
+Set `ZMK_APP` to the pinned fork's app directory to include the one-slot queue test. The [test workflow](../.github/workflows/em06-test.yml) also covers the descriptor, buttons, diagrams, modes, status cancellation, bonds and migration. The mock clock advances by event timestamp. The tests exercise the C resolver and split worker. They don't emulate the complete ZMK listener chain or RF transport.
+
+### Host timings
+
+One x86-64 Linux run with GCC 14.2, -O2. Nanoseconds per frame, percentiles of 2,000 batch means of 1,024 frames each. The baseline calls the original gesture calculation. The routed run adds physical decisions, including zoom edges on a quarter-duty-cycle workload. Each pair checks the same output checksum. Both exclude decode, timing probes, ZMK, Bluetooth and USB.
+
+| Workload | Median | p95 | p99 | Maximum |
+|---|---:|---:|---:|---:|
+| Plain, original | 2.05 | 2.38 | 3.74 | 650.53 |
+| Plain, routed | 1.88 | 2.04 | 25.71 | 291.13 |
+| Zoom mix, original | 2.89 | 3.11 | 48.31 | 1234.75 |
+| Zoom mix, routed | 2.50 | 2.81 | 37.19 | 255.33 |
+
+The first routed implementation took 11.46 ns median on plain frames. Bypassing gesture processing when no relevant hold is active removed that difference here. Host scheduling and compiler inlining dominate these tiny numbers. They establish no latency bound on the microcontroller.
+
+## Measuring the dongle
+
+1. Keep the [working firmware](https://github.com/smcateer/zmk-halcyon-config/actions/runs/52895135956). With the 68-position firmware already installed, compare only `kyria-dongle.uf2`. Double-tap reset on the dongle and copy the UF2 to its boot drive. Leave the halves, bonds, Studio settings and ProtoArc profile alone. For an earlier layout see [build and rollback](build.md).
+2. On Linux identify the dongle's pointer interface with `sudo evtest`. In a terminal run the following for each build. Replace eventN. Keep the ball rolling continuously for 30 seconds, then repeat while typing, turning both encoders and changing modes. Keep deliberate pauses and zoom out of these gap tests.
+
+```sh
+sudo timeout 30s stdbuf -oL evtest /dev/input/eventN | python3 scripts/input_gaps.py
+```
+
+3. Compare frame rate and gap percentiles over several runs. This measures Linux delivery spacing. Stopping the ball, RF conditions and hand speed all affect it. For a cleaner comparison keep DPI, USB port and host fixed.
+4. On the experimental build, tap <kbd>FUNC</kbd> then `LT1` in a blank editor after each run. Save the output. Reboot between workloads for fresh cumulative statistics. `Q` is the larger observed queue depth, `Drop` counts failed admissions, including refused encoder taps, and `USBerr` counts failed keyboard or mouse USB calls. One overflow can discard multiple events. `Free` is unused system work stack in bytes from Zephyr's fill pattern.
+5. The timing rows show count, p50, p95, p99 and maximum in microseconds. `ballQ` and `splitQ` cover submission to service. `route` times the common decision only. `edge` includes synchronous ZMK listeners, `frame` includes pointing or zoom, and `usb` covers keyboard and mouse submission including ready waits. These overlap. They exclude deferred completion, host receipt and time before BLE delivery. Percentiles are histogram upper bounds capped at the observed maximum. The 32768 Hz clock resolves about 30.5 µs. A zero means the sample fit between ticks. Status typing itself adds USB samples to later readings.
+6. Separately check drag across mode changes, wheel and pan reversals, `M1`+`M2`, `M7`, short and aborted `M5`, zoom while physically holding <kbd>Ctrl</kbd>, typing during zoom, <kbd>Alt</kbd> release, status interruption, a held button at power-off, reconnect, sleep and battery reporting. The known `M5`+`M7` hardware conflict still applies.
+7. Roll back by copying the saved baseline dongle image in bootloader mode. No settings reset. Build any revision with [Build ZMK firmware](https://github.com/smcateer/zmk-halcyon-config/actions/workflows/build.yml) on its branch, or use the linked successful run for a specific commit.

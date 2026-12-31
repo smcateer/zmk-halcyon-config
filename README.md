@@ -1,5 +1,7 @@
 # Halcyon Kyria + ProtoArc EM06
 
+[Experimental input architecture, timings and hardware checks](docs/unified.md)
+
 My ZMK config (and general HID setup documentation). TLDR:
 * [Halcyon Kyria from SplitKB](https://splitkb.com/collections/keyboard-kits/products/halcyon-kyria?variant=50385483497819) - wireless, column staggered, split, dual encoders
 * [ProtoArc EM06 trackball](https://www.protoarc.com/products/em06-customizable-finger-trackball-mouse)
