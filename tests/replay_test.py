@@ -30,3 +30,13 @@ with tempfile.TemporaryDirectory() as tmp:
                     "-o",exe],check=True)
     subprocess.run([exe],check=True)
 print(len(cases),"plans compiled and comparison checks passed")
+
+from replay_diagnostics import boundaries, capacity
+for case in [*boundaries(5), *capacity()]:
+    assert len(replay.compile_case(case)) <= 1024
+release = [["up","KEY_RIGHT"],["up","KEY_LEFTCTRL"],["up","KEY_LEFTMETA"]]
+actual = release[1:] + release[:1]
+assert replay.equivalent(release,actual,[1,1,1])
+assert not replay.equivalent(release,actual,[1,1,2])
+assert not replay.equivalent(release,actual[:-1]+[actual[0]],[1,1,1])
+assert not replay.equivalent([["up","A"],["down","B"]],[["down","B"],["up","A"]],[1,1])

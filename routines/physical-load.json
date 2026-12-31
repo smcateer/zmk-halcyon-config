@@ -1,0 +1,7 @@
+[
+  {"prompt":"Roll continuously for 10 s. Keep a steady speed and avoid the buttons.","seconds":10,"minimum":{"MOVE":100}},
+  {"prompt":"Keep rolling for 10 s while alternating LT1 (V) and LT2 (W) rapidly.","seconds":10,"minimum":{"MOVE":100,"KEY_V":10,"KEY_W":10}},
+  {"prompt":"Keep rolling for 10 s while repeatedly clicking M6 and tapping LM3 (T).","seconds":10,"minimum":{"MOVE":100,"KEY_T":10,"BTN_LEFT":10}},
+  {"prompt":"Keep rolling for 10 s while turning the right encoder back and forth.","seconds":10,"minimum":{"MOVE":100,"WHEEL":5}},
+  {"prompt":"Hold M5 and roll up and down to zoom repeatedly for 5 s.","seconds":5,"minimum":{"WHEEL":3,"KEY_LEFTCTRL":1}}
+]

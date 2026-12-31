@@ -61,7 +61,7 @@ The top-level JSON array contains cases with a name, inputs and expected outputs
 * `[0,"down","M5"]` and `[100,"up","M5"]` go through the resolver.
 * `[30,"move",0,-96]` injects signed x and y. `[40,"scroll",2,0]` sends vertical then horizontal source counts.
 * `[50,"turn","left",1]` sends one detent through the ZMK sensor path. Use -1 for the opposite direction.
-* Expected output is an exact ordered list. Use Linux key names, including releases. Wheel and pan use conventional detents, with high-resolution reports preferred. Autorepeat is ignored. Timing is diagnostic and does not decide pass/fail. USB events on different interfaces may arrive in a different order.
+* Expected output is ordered. Within one Linux SYN_REPORT frame, independent presses may swap order, as may independent releases. The comparison preserves press versus release order and duplicate counts. Use Linux key names, including releases. Wheel and pan use conventional detents, with high-resolution reports preferred. Autorepeat is ignored. Timing is diagnostic and does not decide pass/fail. USB events on different interfaces may arrive in a different order.
 
 ```sh
 python3 scripts/input_gaps.py --replay routines/replay.json --check
@@ -73,3 +73,23 @@ python3 tests/replay_test.py
 Run the longer suite with the same command as above, replacing the plan and output filenames. It probes 279–281 ms home-row holds, 249–251 ms encoder taps, detents around release, all press/release orders for M4–M6, 125/500/1000 Hz motion plus typing, a seeded burst and 2000 NAV excursions. It can take several minutes. Compare actual injection times when a boundary test fails. Scheduled intervals are targets. Injection uses the system workqueue and shares time with synchronous USB submissions. Stress failures and Linux report combining are possible.
 
 This exercises the resolver, behaviour engine and host path. It bypasses the radios, physical switches and ingress queues. Run the mock overflow tests with `python3 tests/unified_test.py` and the guided routine for physical checks, especially the EM06 middle/side conflict. Reflash the ordinary image for everyday use.
+
+## Checking the timing changes
+
+Flash the new replay image and use the device paths identified above. Start replay with LT3 when prompted. After replay, run the second command involving input_gaps for a separate physical check.
+
+```sh
+python3 scripts/replay_diagnostics.py > diagnostics.json
+sudo /usr/bin/python3 scripts/input_gaps.py --replay diagnostics.json /dev/input/event7 /dev/input/event8 --port /dev/ttyACM0 --out diagnostics-results.jsonl
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out physical.jsonl /dev/input/event7 /dev/input/event8
+```
+
+The generator runs five rounds of 150 holds in total. At 249 ms the encoder keys should tap. At 250 and 251 ms they should stay silent. At 279 ms the home row should tap. At 280 and 281 ms it should produce modifiers. Use `--only boundaries --rounds 10` for a longer run. Check actual injection times before interpreting failures close to a deadline.
+
+Use `--only usb` for the six capacity cases. The previous 1,000 Hz run delivered all 1,020 outputs over about 1,020 ms. To check whether the shared endpoint explains the drift, compare 0, 10 and 20 extra key reports at 1,000 Hz. Compare those with 500, 950 and 980 Hz at 20 extra reports. Increasing delay with extra reports would support that explanation.
+
+* `over_1ms` counts injections more than 1 ms behind schedule.
+* With KYRIA2, `usb_completion_us` gives the time from each injection to the last immediately associated USB IN completion. A null entry has no linked completion. Deferred actions can escape this measurement.
+* `report_ids` groups Linux outputs by report. Linux output times and firmware injection times have separate origins. Subtracting them directly cannot establish absolute end-to-end latency.
+
+The physical routine compares rolling alone with rolling during typing, clicks and encoder turns, then checks zoom. It uses the real wireless links. Compare movement gaps across the first four steps. Passing the minimum counts alone cannot rule out stalls.

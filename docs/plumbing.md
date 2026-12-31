@@ -81,7 +81,7 @@ The [first go](https://github.com/smcateer/zmk-halcyon-config/commit/2718300527f
 
 ### Getting paired without forgetting the keyboard
 
-The pinned [ZMK fork](https://github.com/smcateer/zmk/tree/37005e670fee3ea758fb35f87aa7680a122cdf3c) permits a legacy encrypted pairing path for this EM06. L2 encryption with a 16-byte key is required. Legacy Just Works is less resistant to passive interception during pairing than LE Secure Connections. Pair only in a trusted environment. The ordinary callback rejects fresh pairing without the Secure Connections AuthReq bit on other links. This is not proof that all other connections actually negotiate Secure Connections.
+The pinned [ZMK fork](https://github.com/smcateer/zmk/tree/e905dcf17c422118f406ab5bd38a13c55a3d09d9) permits a legacy encrypted pairing path for this EM06. L2 encryption with a 16-byte key is required. Legacy Just Works is less resistant to passive interception during pairing than LE Secure Connections. Pair only in a trusted environment. The ordinary callback rejects fresh pairing without the Secure Connections AuthReq bit on other links. This is not proof that all other connections actually negotiate Secure Connections.
 
 [Allowing legacy pairing](https://github.com/smcateer/zmk-halcyon-config/commit/3d30236c525323f66dbe79853671c766b099a887) had a fairly spectacular side effect. Changing what Zephyr had to store for a Bluetooth key changed the size of the record. The existing keyboard bonds were now the wrong size and an early build deleted them. So in the process of trying to connect my mouse I'd managed to disconnect my keyboard.
 

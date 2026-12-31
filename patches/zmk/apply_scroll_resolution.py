@@ -78,6 +78,10 @@ static void in_ready_cb(const struct device *dev) {
         kyria_usb_write(waiting);""")
     s = replace(s, "            k_sem_give(&hid_sem);",
                 "            kyria_usb_cancel();\n            k_sem_give(&hid_sem);")
+    return scroll_report(s)
+
+
+def scroll_report(s):
     return replace(s, "            res_feature_report.body.wheel_res = mult.wheel;",
                    "            res_feature_report.report_id = ZMK_HID_REPORT_ID_MOUSE;\n"
                    "            res_feature_report.body.wheel_res = mult.wheel;")
@@ -115,7 +119,9 @@ for rel, sha, transform in patches:
     modified = transform(original.decode()).encode()
     target = app / rel
     current = target.read_bytes()
-    if current not in (original, modified):
+    # West caches may contain the previous scroll-only patch.
+    previous = scroll_report(original.decode()).encode() if transform is usb_hid else original
+    if current not in (original, previous, modified):
         raise SystemExit(f"Unexpected local ZMK source {rel}; refusing to patch")
     changes.append((target, current, modified))
 for target, current, modified in changes:
