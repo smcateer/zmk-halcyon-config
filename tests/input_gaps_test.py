@@ -6,11 +6,14 @@ import sys
 import unittest
 from unittest.mock import patch
 from contextlib import redirect_stdout
+from datetime import datetime
+from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
 import input_capture
+import result_log
 
 plan = g.load_plan(root / "routines/kyria.json")
 
@@ -30,6 +33,43 @@ class Feed:
 
 
 class Test(unittest.TestCase):
+    def test_result_logs(self):
+        with TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            log_dir = tmp / "logs"
+            with patch.object(result_log, "LOG_DIR", log_dir), patch.object(result_log, "datetime") as clock:
+                clock.now.return_value = datetime(2027, 1, 1, 11, 3, 4, 123456)
+                expected = log_dir / "run-physical-load-20270101-110304-123456.jsonl"
+                with result_log.open_result_log("run", "routines/physical-load.json") as out:
+                    self.assertEqual(Path(out.name), expected)
+                    out.write('{"status":"pass"}\n')
+                self.assertEqual(expected.read_text(), '{"status":"pass"}\n')
+                self.assertEqual(expected.stat().st_mode & 0o777, 0o600)
+                with self.assertRaises(FileExistsError):
+                    result_log.open_result_log("run", "routines/physical-load.json")
+                clock.now.return_value = datetime(2027, 1, 1, 11, 3, 4, 123457)
+                with result_log.open_result_log("run", "routines/physical-load.json") as out:
+                    self.assertNotEqual(Path(out.name), expected)
+                with result_log.open_result_log("replay", "routines/maps.json") as out:
+                    self.assertEqual(Path(out.name), log_dir / "replay-maps-20270101-110304-123457.jsonl")
+                override = tmp / "custom" / "trial.jsonl"
+                with result_log.open_result_log("replay", "routines/maps.json", override) as out:
+                    self.assertEqual(Path(out.name), override)
+                with self.assertRaises(FileExistsError):
+                    result_log.open_result_log("replay", "routines/maps.json", override)
+                self.assertEqual(expected.read_text(), '{"status":"pass"}\n')
+
+    def test_offline_checks_do_not_create_logs(self):
+        import replay
+        with TemporaryDirectory() as tmp:
+            log_dir = Path(tmp) / "logs"
+            with patch.object(result_log, "LOG_DIR", log_dir), redirect_stdout(io.StringIO()):
+                with patch.object(sys, "argv", [g.__file__, "--check", str(root/"routines/kyria.json")]):
+                    self.assertEqual(g.main(), 0)
+                with patch.object(sys, "argv", [replay.__file__, str(root/"routines/replay.json"), "--check"]):
+                    self.assertEqual(replay.main(), 0)
+                self.assertFalse(log_dir.exists())
+
     def test_left_alias(self):
         import replay
         from types import SimpleNamespace as NS

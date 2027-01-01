@@ -72,14 +72,15 @@ The two 64-entry queues share admission accounting and rescheduling. Split overf
 
 ## Test on the dongle
 
-Save the previous working image. On an existing 68-position setup flash only **kyria-replay.uf2**. Close Studio. Run each command separately, check the interfaces, press Enter and tap LT3 when prompted. Keep the ball still during replay. A second LT3 aborts. Use a fresh filename for each run.
+Save the previous working image. On an existing 68-position setup flash only **kyria-replay.uf2**. Close Studio. Run each command separately, check the interfaces, press Enter and tap LT3 when prompted. Keep the ball still during replay. A second LT3 aborts. Each run creates a new timestamped result file in `logs/` by default.
 
 ```sh
 sudo apt install python3-evdev python3-serial
-sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/maps.json --out maps.jsonl
-sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --out smoke.jsonl
-python3 scripts/replay_diagnostics.py > diagnostics.json
-sudo /usr/bin/python3 scripts/input_gaps.py --replay diagnostics.json --out timing.jsonl
+mkdir -p logs
+sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/maps.json
+sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json
+python3 scripts/replay_diagnostics.py > logs/diagnostics.json
+sudo /usr/bin/python3 scripts/input_gaps.py --replay logs/diagnostics.json
 ```
 
 Expect 6 map cases, 10 original cases and 36 diagnostic cases. Check actual hold durations when interpreting a failure. The old release-first path mistook the held key's own release for a second key, forcing a tap under the opposite-hand rule. The fork now handles self-release before recording positional triggers. The native regression runs the relevant fork code with a simulated scheduler. The hardware replay checks the full ZMK path.

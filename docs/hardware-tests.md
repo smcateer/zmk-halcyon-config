@@ -4,14 +4,14 @@ Use **kyria-dongle.uf2** for daily use, Studio and guided physical tests. Only [
 
 ## Repeat the physical load test
 
-On Ubuntu, install `python3-evdev` once. Keep the ball still until the first prompt. The timestamp gives each run a fresh output file.
+On Ubuntu, install `python3-evdev` once. Keep the ball still until the first prompt.
 
 ```sh
 sudo apt install python3-evdev
-log="physical-$(date +%Y%m%d-%H%M%S).jsonl"
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out "$log"
-sudo cat "$log"
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json
 ```
+
+Physical tests and replay automatically save a fresh, timestamped JSONL file in the checkout's `logs/` directory (e.g. `logs/run-physical-load-20270101-110304-123456.jsonl`). The script creates the directory if needed and prints the exact filename before collecting input. Both `logs/` and `*.jsonl` files are ignored by Git. Use `--out logs/trial.jsonl` to specify a name instead; existing files are never overwritten. Run `mkdir -p logs` as your normal user first if you want to manage the local directory without sudo. Report files retain their private permissions (0600).
 
 Check the displayed device names and press <kbd>Enter</kbd>. Roll alone, then repeat while typing V/W, clicking and tapping T, and turning the right encoder. Finish with M5 zoom. Keep rolling for the full interval. If you lose your rhythm, press <kbd>R</kbd> at review to repeat the step. Press <kbd>Enter</kbd> to accept it. Use <kbd>Esc</kbd> during a step to record a missed input and <kbd>Q</kbd> at review to quit.
 
@@ -23,14 +23,14 @@ Compare each step with rolling alone in the same run. See the [January results](
 sudo apt install python3-evdev
 /usr/bin/python3 scripts/input_gaps.py --check routines/kyria.json
 sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/kyria.json --out trial.jsonl
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/kyria.json
 ```
 
 Both modes detect the Halcyon by USB product, interface name or /dev/input/by-id. Replay also matches the serial port. If detection is ambiguous, supply both event paths explicitly immediately after the plan filename. Check the printed names before hitting <kbd>Enter</kbd>. Only select the interfaces you intend to test. The script takes exclusive control of those interfaces while running so clicks and shortcuts don't reach the desktop. A second unselected keyboard can interrupt the foreground process with <kbd>Ctrl</kbd>+<kbd>C</kbd>. With no input a step times out after 20 seconds, then unattended review exits after 30 seconds.
 
 * Follow the prompt. Tap <kbd>Esc</kbd> (`LT0`) if nothing happened or you want to mark a failed attempt.
 * At the result, tap <kbd>Enter</kbd> (`LB0`) to advance, <kbd>R</kbd> to repeat or <kbd>Q</kbd> to exit. Release the controls before continuing. Only the last accepted attempt counts towards the final score.
-* Each attempt is saved immediately as one JSON line, including retries. Use a fresh filename per run. Reports contain observed key names and counts, so avoid typing anything private. With sudo the file belongs to root. Read it with `sudo cat trial.jsonl`. No coordinates or raw event stream are saved.
+* Each attempt is saved immediately as one JSON line, including retries. Reports contain observed key names and counts, so avoid typing anything private. With sudo the file belongs to root. Use `sudo cat` with the filename printed by the script. No coordinates or raw event stream are saved.
 * Exit codes are 0 for all accepted steps passing, 1 for failure or error, and 2 for a manual quit or invalid command line.
 
 ## Writing a routine
@@ -62,14 +62,14 @@ On Ubuntu, run from the checkout root.
 sudo apt install python3-serial python3-evdev
 ls -l /dev/serial/by-id/
 sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --port /dev/ttyACM0 --out replay-trial.jsonl
+sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --port /dev/ttyACM0
 ```
 
 Change the serial port if needed. The keyboard and pointer are detected automatically. Close Studio and any serial monitor. Use a spare text editor as a fallback and avoid sensitive applications. The suite emits real HID events. The runner checks for a common USB parent, opens the serial port exclusively and grabs the two input interfaces. If keyd already holds a grab, release it before testing. Return to Base and release all controls.
 
 Press <kbd>Enter</kbd> at the terminal prompt. Wait for the start message, then tap **`LT3`** (the <kbd>F</kbd> position) once without <kbd>FUNC</kbd>. Outside the armed session it follows the normal keymap (`F` on Base, [firmware status](status.md#what-did-i-just-flash) on FUNC). One tap authorises the whole suite. Leave the ball still. Another tap aborts, as do other physical key or button presses and turns. A missed heartbeat for 750 ms or a closed serial connection stops injection. The dongle releases owned positions and returns to Base. Deferred ZMK actions may still finish. Do not unplug during a shortcut. Reset the dongle if input state looks wrong. Only use the test image with a trusted host and trusted plans.
 
-The runner uploads one case at a time to RAM. No rebuild is needed. It waits 600 ms for typing suppression to expire and captures for another 450 ms after the final injection. Each completed case gets one line in the report, including scheduled events, actual injection offsets in microseconds, lateness percentiles, observed Linux outputs and relative output times. The final line contains cumulative dongle metrics. Use `sudo cat trial.jsonl` or `sudo chown "$USER" trial.jsonl` to retrieve the report. Use a fresh name each run.
+The runner uploads one case at a time to RAM. No rebuild is needed. It waits 600 ms for typing suppression to expire and captures for another 450 ms after the final injection. Each completed case gets one line in the report, including scheduled events, actual injection offsets in microseconds, lateness percentiles, observed Linux outputs and relative output times. The final line contains cumulative dongle metrics. The runner prints the report filename; use `sudo cat` or `sudo chown "$USER"` with that filename to retrieve it.
 
 ### Writing and checking suites
 
@@ -82,12 +82,13 @@ The top-level JSON array contains cases with a name, inputs and expected outputs
 
 ```sh
 python3 scripts/input_gaps.py --replay routines/replay.json --check
-python3 scripts/replay_stress.py > stress.json
-python3 scripts/input_gaps.py --replay stress.json --check
+mkdir -p logs
+python3 scripts/replay_stress.py > logs/stress.json
+python3 scripts/input_gaps.py --replay logs/stress.json --check
 python3 tests/replay_test.py
 ```
 
-Run the longer suite with the same command as above, replacing the plan and output filenames. It probes 279–281 ms home-row holds, 249–251 ms encoder taps, detents around release, all press/release orders for M4–M6, 125/500/1000 Hz motion plus typing, a seeded burst and 2000 NAV excursions. It can take several minutes. Compare actual injection times when a boundary test fails. Scheduled intervals are targets. Injection uses the system workqueue and shares time with synchronous USB submissions. Stress failures and Linux report combining are possible.
+Run the longer suite with the same command as above, replacing the plan with `logs/stress.json`. The plan generators still write JSON to standard output so you can redirect or pipe them as needed. The longer suite probes 279–281 ms home-row holds, 249–251 ms encoder taps, detents around release, all press/release orders for M4–M6, 125/500/1000 Hz motion plus typing, a seeded burst and 2000 NAV excursions. It can take several minutes. Compare actual injection times when a boundary test fails. Scheduled intervals are targets. Injection uses the system workqueue and shares time with synchronous USB submissions. Stress failures and Linux report combining are possible.
 
 This exercises the resolver, behaviour engine and host path. It bypasses the radios, physical switches and ingress queues. Run the mock overflow tests with `python3 tests/unified_test.py` and the guided routine for physical checks, especially the EM06 middle/side conflict. Reflash the ordinary image for everyday use.
 
@@ -96,9 +97,10 @@ This exercises the resolver, behaviour engine and host path. It bypasses the rad
 Flash the new replay image and check the serial port. Start replay with LT3 when prompted. After replay, run the second command involving input_gaps for a separate physical check.
 
 ```sh
-python3 scripts/replay_diagnostics.py > diagnostics.json
-sudo /usr/bin/python3 scripts/input_gaps.py --replay diagnostics.json --port /dev/ttyACM0 --out diagnostics-results.jsonl
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json --out physical.jsonl
+mkdir -p logs
+python3 scripts/replay_diagnostics.py > logs/diagnostics.json
+sudo /usr/bin/python3 scripts/input_gaps.py --replay logs/diagnostics.json --port /dev/ttyACM0
+sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json
 ```
 
 The generator runs five rounds of 30 holds each (150 total). At 249 ms the encoder keys should tap. At 250 and 251 ms they should stay silent. At 279 ms the home row should tap. At 280 and 281 ms it should produce modifiers. Use `--only boundaries --rounds 10` for a longer run. Check actual injection times before interpreting failures close to a deadline.
@@ -132,7 +134,7 @@ The 1.11 s gap occurred between two movement reports. Its position in the first 
 
 ### Automatic replay
 
-The diagnostic suite passed 31 of 36 cases. All five failures were at 280 ms. All eight home-row keys tapped in every round at that setting, despite the expected modifier output. The 279 and 281 ms cases passed, as did the encoder cases at 249, 250 and 251 ms. These results predate the [positional self-release fix](programming.md#test-on-the-dongle). After a timing change, regenerate the suite with `python3 scripts/replay_diagnostics.py --only boundaries --rounds 10 > diagnostics.json` and run the replay command above. Check all 60 cases and inspect actual durations for any failures.
+The diagnostic suite passed 31 of 36 cases. All five failures were at 280 ms. All eight home-row keys tapped in every round at that setting, despite the expected modifier output. The 279 and 281 ms cases passed, as did the encoder cases at 249, 250 and 251 ms. These results predate the [positional self-release fix](programming.md#test-on-the-dongle). After a timing change, regenerate the suite with `python3 scripts/replay_diagnostics.py --only boundaries --rounds 10 > logs/diagnostics.json` and run the replay command above. Check all 60 cases and inspect actual durations for any failures.
 
 | Motion Hz | Extra key reports | Last Linux output (ms from first) | Injections over 1 ms late |
 |---:|---:|---:|---:|

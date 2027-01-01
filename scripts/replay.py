@@ -3,13 +3,13 @@ from halcyon_devices import discover_halcyon, usb_parent
 import argparse
 import json
 import math
-import os
 import re
 import sys
 import time
 from contextlib import ExitStack
 from pathlib import Path
 from input_capture import Capture, wait_for_release
+from result_log import open_result_log
 
 ROOT = Path(__file__).resolve().parents[1]
 POSITIONS = {k: int(v) for k, v in re.findall(
@@ -147,7 +147,7 @@ def main():
     parser.add_argument("suite", type=Path)
     parser.add_argument("devices", nargs="*")
     parser.add_argument("--port", default="/dev/ttyACM0")
-    parser.add_argument("--out", default="replay-results.jsonl")
+    parser.add_argument("--out", type=Path, help="result file (default: logs/replay-PLAN-TIMESTAMP.jsonl)")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cases = load(args.suite)
@@ -185,7 +185,8 @@ def main():
         if version == "KYRIA1":
             print("Legacy firmware. USB completion timing unavailable.")
         link.ask("STOP")
-        out = stack.enter_context(open(args.out, "x", opener=lambda p,f: os.open(p,f,0o600)))
+        out = stack.enter_context(open_result_log("replay", args.suite, args.out))
+        print(f"Saving results to {out.name}", flush=True)
         for d in devices:
             d.grab()
             stack.callback(d.ungrab)
@@ -220,7 +221,7 @@ def main():
         finally:
             link.ask("STOP")
             time.sleep(.5)
-        print(f"{len(cases)-failures}/{len(cases)} passed. {args.out}")
+        print(f"{len(cases)-failures}/{len(cases)} passed. {out.name}")
         return int(bool(failures))
 
 

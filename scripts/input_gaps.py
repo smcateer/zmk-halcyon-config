@@ -3,7 +3,6 @@ import math
 import re
 import sys
 
-import os
 import argparse
 import json
 import time
@@ -11,6 +10,7 @@ from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
 from input_capture import Reader, wait_for_release
+from result_log import open_result_log
 
 
 def legacy():
@@ -168,7 +168,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="list Linux input interfaces")
     parser.add_argument("--check", metavar="PLAN", help="preview instructions offline")
     parser.add_argument("--run", metavar="PLAN", help="run a JSON routine")
-    parser.add_argument("--out", default="input-results.jsonl")
+    parser.add_argument("--out", type=Path, help="result file (default: logs/run-PLAN-TIMESTAMP.jsonl)")
     parser.add_argument("devices", nargs="*", help="optional event paths (default: detect Halcyon)")
     args = parser.parse_args()
     if not sys.argv[1:]:
@@ -204,8 +204,8 @@ def main():
         print("Selected devices will be grabbed exclusively. Reports include key names.")
         input("Release all buttons. Press Enter to start or Ctrl+C to cancel. ")
         wait_for_release(devices)
-        out = stack.enter_context(open(args.out, "x", encoding="utf8",
-                                       opener=lambda path, flags: os.open(path, flags, 0o600)))
+        out = stack.enter_context(open_result_log("run", args.run, args.out))
+        print(f"Saving results to {out.name}", flush=True)
         for device in devices:
             device.grab()
             stack.callback(device.ungrab)
