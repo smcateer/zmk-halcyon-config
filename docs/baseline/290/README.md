@@ -1,5 +1,7 @@
 # Build 290 · rollback manifest
 
+[Behaviour inventory](behaviour.md) · [All six maps](bindings.tsv) · [Migration plan](../../kyria-engine.md)
+
 Use [firmware.zip](firmware.zip) from this directory for rollback. This is the original 805,579-byte Actions archive. Git retains it after the [Actions artifact](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243/artifacts/18392868686) expires on 2027-04-01 at 09:27:30 UTC. The source tag predates this directory, so extract the archive **before** changing branches.
 
 ## Restore the normal dongle

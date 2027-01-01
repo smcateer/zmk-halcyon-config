@@ -1,0 +1,439 @@
+map	address	position	origin	effective_binding	zmk_position_binding
+BASE	LT0	0	direct	phtl(LG(L), ESC)	&phtl LG(L) ESC
+BASE	LT1	1	direct	key(V)	&kp V
+BASE	LT2	2	direct	key(W)	&kp W
+BASE	LT3	3	direct	key(F)	&kp F
+BASE	LT4	4	direct	encoder_hold(P, tabs)	&enc ENC_MODE_LEFT_CTRL_TAB P
+BASE	LT5	5	direct	encoder_hold(B, apps)	&enc ENC_MODE_LEFT_TAB B
+BASE	RT5	6	direct	encoder_hold(J, horizontal)	&enc ENC_MODE_RIGHT_HORIZONTAL_SCROLL J
+BASE	RT4	7	direct	encoder_hold(L, fast)	&enc ENC_MODE_RIGHT_FAST_SCROLL L
+BASE	RT3	8	direct	key(U)	&kp U
+BASE	RT2	9	direct	key(Y)	&kp Y
+BASE	RT1	10	direct	key(SQT)	&kp SQT
+BASE	RT0	11	direct	zmk(&caps_word)	&caps_word
+BASE	LM0	12	direct	key(TAB)	&kp TAB
+BASE	LM1	13	direct	hml(LGUI, R)	&hml LGUI R
+BASE	LM2	14	direct	hml(LALT, S)	&hml LALT S
+BASE	LM3	15	direct	hml(LCTRL, T)	&hml LCTRL T
+BASE	LM4	16	direct	hml(LSHIFT, H)	&hml LSHIFT H
+BASE	LM5	17	direct	key(K)	&kp K
+BASE	RM5	18	direct	key(X)	&kp X
+BASE	RM4	19	direct	hmr(LSHIFT, N)	&hmr LSHIFT N
+BASE	RM3	20	direct	hmr(LCTRL, A)	&hmr LCTRL A
+BASE	RM2	21	direct	hmr(LALT, I)	&hmr LALT I
+BASE	RM1	22	direct	hmr(LGUI, O)	&hmr LGUI O
+BASE	RM0	23	direct	key(MINUS)	&kp MINUS
+BASE	LB0	24	direct	key(ENTER)	&kp ENTER
+BASE	LB1	25	direct	sk(LSHIFT)	&sk LSHIFT
+BASE	LB2	26	direct	key(C)	&kp C
+BASE	LB3	27	direct	key(G)	&kp G
+BASE	LB4	28	direct	key(D)	&kp D
+BASE	LB5	29	direct	key(Q)	&kp Q
+BASE	LU0	30	direct	key(DEL)	&kp DEL
+BASE	LU1	31	direct	mode_toggle(BASE)	&mode_toggle BASE
+BASE	RU1	32	direct	key(COLON)	&kp COLON
+BASE	RU0	33	direct	key(AT)	&kp AT
+BASE	RB5	34	direct	key(Z)	&kp Z
+BASE	RB4	35	direct	key(M)	&kp M
+BASE	RB3	36	direct	zmk(&comma_excl)	&comma_excl
+BASE	RB2	37	direct	zmk(&dot_qmark)	&dot_qmark
+BASE	RB1	38	direct	sk(LSHIFT)	&sk LSHIFT
+BASE	RB0	39	direct	key(LGUI)	&kp LGUI
+BASE	LL0	40	direct	key(LC(ENTER))	&kp LC(ENTER)
+BASE	LL1	41	direct	mode(FUNC)	&mode FUNC
+BASE	LL2	42	direct	mode(NUM)	&mode NUM
+BASE	LL3	43	direct	key(E)	&kp E
+BASE	LL4	44	direct	mode(NAV)	&mode NAV
+BASE	RL4	45	direct	mode(SYM)	&mode SYM
+BASE	RL3	46	direct	key(SPACE)	&kp SPACE
+BASE	RL2	47	direct	key(BACKSPACE)	&kp BACKSPACE
+BASE	RL1	48	unassigned	none()	&none
+BASE	RL0	49	unassigned	none()	&none
+BASE	LD0	50	direct	key(LG(TAB))	&kp LG(TAB)
+BASE	LD1	51	unassigned	none()	&none
+BASE	LD2	52	unassigned	none()	&none
+BASE	LD3	53	unassigned	none()	&none
+BASE	LD4	54	unassigned	none()	&none
+BASE	RD4	55	unassigned	none()	&none
+BASE	RD3	56	unassigned	none()	&none
+BASE	RD2	57	unassigned	none()	&none
+BASE	RD1	58	unassigned	none()	&none
+BASE	RD0	59	unassigned	none()	&none
+BASE	M0	60	direct	toggle_map(precise)	&none
+BASE	M1	61	direct	zmk(&em06_copy)	&em06_copy
+BASE	M2	62	direct	zmk(&em06_paste)	&em06_paste
+BASE	M3	63	direct	hold_lock(drag_scroll)	&none
+BASE	M4	64	direct	mouse(MB2)	&mkp MB2
+BASE	M5	65	direct	tap_or_hold(mouse(MB3), drag_zoom)	&mkp MB3
+BASE	M6	66	direct	mouse(MB1)	&mkp MB1
+BASE	M7	67	direct	mode_toggle(MNUM)	&mode_toggle MNUM
+BASE	EL	-	direct	action(workspaces)	-
+BASE	ER	-	direct	action(scroll_vertical)	-
+BASE	BALL	-	direct	action(pointer)	-
+BASE	WHEEL	-	direct	action(wheel_vertical)	-
+BASE	PAN	-	direct	action(wheel_horizontal)	-
+MNUM	LT0	0	inherited	phtl(LG(L), ESC)	&trans
+MNUM	LT1	1	disabled	none()	&none
+MNUM	LT2	2	direct	key(N9)	&kp N9
+MNUM	LT3	3	direct	key(N8)	&kp N8
+MNUM	LT4	4	direct	key(N7)	&kp N7
+MNUM	LT5	5	direct	phtl(LA(F4), C_AL_CALC)	&phtl LA(F4) C_AL_CALC
+MNUM	RT5	6	disabled	none()	&none
+MNUM	RT4	7	disabled	none()	&none
+MNUM	RT3	8	disabled	none()	&none
+MNUM	RT2	9	disabled	none()	&none
+MNUM	RT1	10	disabled	none()	&none
+MNUM	RT0	11	inherited	zmk(&caps_word)	&trans
+MNUM	LM0	12	inherited	key(TAB)	&trans
+MNUM	LM1	13	direct	phtl(LGUI, N0)	&phtl LGUI N0
+MNUM	LM2	14	direct	phtl(LALT, N6)	&phtl LALT N6
+MNUM	LM3	15	direct	phtl(LCTRL, N5)	&phtl LCTRL N5
+MNUM	LM4	16	direct	phtl(LSHIFT, N4)	&phtl LSHIFT N4
+MNUM	LM5	17	disabled	none()	&none
+MNUM	RM5	18	disabled	none()	&none
+MNUM	RM4	19	disabled	none()	&none
+MNUM	RM3	20	disabled	none()	&none
+MNUM	RM2	21	disabled	none()	&none
+MNUM	RM1	22	disabled	none()	&none
+MNUM	RM0	23	inherited	key(MINUS)	&trans
+MNUM	LB0	24	inherited	key(ENTER)	&trans
+MNUM	LB1	25	direct	key(DOT)	&kp DOT
+MNUM	LB2	26	direct	key(N3)	&kp N3
+MNUM	LB3	27	direct	key(N2)	&kp N2
+MNUM	LB4	28	direct	key(N1)	&kp N1
+MNUM	LB5	29	disabled	none()	&none
+MNUM	LU0	30	inherited	key(DEL)	&trans
+MNUM	LU1	31	inherited	mode_toggle(BASE)	&trans
+MNUM	RU1	32	inherited	key(COLON)	&trans
+MNUM	RU0	33	inherited	key(AT)	&trans
+MNUM	RB5	34	disabled	none()	&none
+MNUM	RB4	35	disabled	none()	&none
+MNUM	RB3	36	disabled	none()	&none
+MNUM	RB2	37	disabled	none()	&none
+MNUM	RB1	38	disabled	none()	&none
+MNUM	RB0	39	inherited	key(LGUI)	&trans
+MNUM	LL0	40	inherited	key(LC(ENTER))	&trans
+MNUM	LL1	41	inherited	mode(FUNC)	&trans
+MNUM	LL2	42	inherited	mode(NUM)	&trans
+MNUM	LL3	43	inherited	key(E)	&trans
+MNUM	LL4	44	inherited	mode(NAV)	&trans
+MNUM	RL4	45	inherited	mode(SYM)	&trans
+MNUM	RL3	46	inherited	key(SPACE)	&trans
+MNUM	RL2	47	inherited	key(BACKSPACE)	&trans
+MNUM	RL1	48	inherited	none()	&trans
+MNUM	RL0	49	inherited	none()	&trans
+MNUM	LD0	50	disabled	none()	&none
+MNUM	LD1	51	disabled	none()	&none
+MNUM	LD2	52	disabled	none()	&none
+MNUM	LD3	53	disabled	none()	&none
+MNUM	LD4	54	disabled	none()	&none
+MNUM	RD4	55	disabled	none()	&none
+MNUM	RD3	56	disabled	none()	&none
+MNUM	RD2	57	disabled	none()	&none
+MNUM	RD1	58	disabled	none()	&none
+MNUM	RD0	59	disabled	none()	&none
+MNUM	M0	60	inherited	toggle_map(precise)	&trans
+MNUM	M1	61	inherited	zmk(&em06_copy)	&trans
+MNUM	M2	62	inherited	zmk(&em06_paste)	&trans
+MNUM	M3	63	inherited	hold_lock(drag_scroll)	&trans
+MNUM	M4	64	inherited	mouse(MB2)	&trans
+MNUM	M5	65	inherited	tap_or_hold(mouse(MB3), drag_zoom)	&trans
+MNUM	M6	66	inherited	mouse(MB1)	&trans
+MNUM	M7	67	inherited	mode_toggle(MNUM)	&trans
+MNUM	EL	-	disabled	none()	-
+MNUM	ER	-	disabled	none()	-
+MNUM	BALL	-	inherited	action(pointer)	-
+MNUM	WHEEL	-	inherited	action(wheel_vertical)	-
+MNUM	PAN	-	inherited	action(wheel_horizontal)	-
+NUM	LT0	0	direct	mode_toggle(NUM)	&mode_toggle NUM
+NUM	LT1	1	disabled	none()	&none
+NUM	LT2	2	disabled	none()	&none
+NUM	LT3	3	direct	zmk(&zoom ZOOM_OUT)	&zoom ZOOM_OUT
+NUM	LT4	4	direct	zmk(&zoom ZOOM_IN)	&zoom ZOOM_IN
+NUM	LT5	5	disabled	none()	&none
+NUM	RT5	6	direct	phtr(LA(F4), C_AL_CALC)	&phtr LA(F4) C_AL_CALC
+NUM	RT4	7	direct	key(N7)	&kp N7
+NUM	RT3	8	direct	key(N8)	&kp N8
+NUM	RT2	9	direct	key(N9)	&kp N9
+NUM	RT1	10	disabled	none()	&none
+NUM	RT0	11	disabled	none()	&none
+NUM	LM0	12	inherited	key(TAB)	&trans
+NUM	LM1	13	direct	phtl(LGUI, FSLH)	&phtl LGUI FSLH
+NUM	LM2	14	direct	phtl(LALT, STAR)	&phtl LALT STAR
+NUM	LM3	15	direct	phtl(LCTRL, MINUS)	&phtl LCTRL MINUS
+NUM	LM4	16	direct	phtl(LSHIFT, PLUS)	&phtl LSHIFT PLUS
+NUM	LM5	17	disabled	none()	&none
+NUM	RM5	18	disabled	none()	&none
+NUM	RM4	19	direct	phtr(LSHIFT, N4)	&phtr LSHIFT N4
+NUM	RM3	20	direct	phtr(LCTRL, N5)	&phtr LCTRL N5
+NUM	RM2	21	direct	phtr(LALT, N6)	&phtr LALT N6
+NUM	RM1	22	direct	phtr(LGUI, N0)	&phtr LGUI N0
+NUM	RM0	23	disabled	none()	&none
+NUM	LB0	24	inherited	key(ENTER)	&trans
+NUM	LB1	25	disabled	none()	&none
+NUM	LB2	26	disabled	none()	&none
+NUM	LB3	27	disabled	none()	&none
+NUM	LB4	28	direct	key(EQUAL)	&kp EQUAL
+NUM	LB5	29	disabled	none()	&none
+NUM	LU0	30	inherited	key(DEL)	&trans
+NUM	LU1	31	inherited	mode_toggle(BASE)	&trans
+NUM	RU1	32	inherited	key(COLON)	&trans
+NUM	RU0	33	inherited	key(AT)	&trans
+NUM	RB5	34	disabled	none()	&none
+NUM	RB4	35	direct	key(N1)	&kp N1
+NUM	RB3	36	direct	key(N2)	&kp N2
+NUM	RB2	37	direct	key(N3)	&kp N3
+NUM	RB1	38	direct	key(DOT)	&kp DOT
+NUM	RB0	39	inherited	key(LGUI)	&trans
+NUM	LL0	40	inherited	key(LC(ENTER))	&trans
+NUM	LL1	41	inherited	mode(FUNC)	&trans
+NUM	LL2	42	inherited	mode(NUM)	&trans
+NUM	LL3	43	inherited	key(E)	&trans
+NUM	LL4	44	inherited	mode(NAV)	&trans
+NUM	RL4	45	inherited	mode(SYM)	&trans
+NUM	RL3	46	inherited	key(SPACE)	&trans
+NUM	RL2	47	inherited	key(BACKSPACE)	&trans
+NUM	RL1	48	inherited	none()	&trans
+NUM	RL0	49	inherited	none()	&trans
+NUM	LD0	50	disabled	none()	&none
+NUM	LD1	51	disabled	none()	&none
+NUM	LD2	52	disabled	none()	&none
+NUM	LD3	53	disabled	none()	&none
+NUM	LD4	54	disabled	none()	&none
+NUM	RD4	55	disabled	none()	&none
+NUM	RD3	56	disabled	none()	&none
+NUM	RD2	57	disabled	none()	&none
+NUM	RD1	58	disabled	none()	&none
+NUM	RD0	59	disabled	none()	&none
+NUM	M0	60	inherited	toggle_map(precise)	&trans
+NUM	M1	61	inherited	zmk(&em06_copy)	&trans
+NUM	M2	62	inherited	zmk(&em06_paste)	&trans
+NUM	M3	63	inherited	hold_lock(drag_scroll)	&trans
+NUM	M4	64	inherited	mouse(MB2)	&trans
+NUM	M5	65	inherited	tap_or_hold(mouse(MB3), drag_zoom)	&trans
+NUM	M6	66	inherited	mouse(MB1)	&trans
+NUM	M7	67	inherited	mode_toggle(MNUM)	&trans
+NUM	EL	-	disabled	none()	-
+NUM	ER	-	disabled	none()	-
+NUM	BALL	-	inherited	action(pointer)	-
+NUM	WHEEL	-	inherited	action(wheel_vertical)	-
+NUM	PAN	-	inherited	action(wheel_horizontal)	-
+FUNC	LT0	0	direct	mode_toggle(FUNC)	&mode_toggle FUNC
+FUNC	LT1	1	direct	zmk(&kyria_status STATUS_PERFORMANCE)	&kyria_status STATUS_PERFORMANCE
+FUNC	LT2	2	direct	zmk(&kyria_status STATUS_EM06)	&kyria_status STATUS_EM06
+FUNC	LT3	3	direct	zmk(&kyria_status STATUS_FIRMWARE)	&kyria_status STATUS_FIRMWARE
+FUNC	LT4	4	direct	zmk(&kyria_status STATUS_BATTERY)	&kyria_status STATUS_BATTERY
+FUNC	LT5	5	disabled	none()	&none
+FUNC	RT5	6	direct	key(INS)	&kp INS
+FUNC	RT4	7	direct	key(F7)	&kp F7
+FUNC	RT3	8	direct	key(F8)	&kp F8
+FUNC	RT2	9	direct	key(F9)	&kp F9
+FUNC	RT1	10	direct	key(F10)	&kp F10
+FUNC	RT0	11	disabled	none()	&none
+FUNC	LM0	12	inherited	key(TAB)	&trans
+FUNC	LM1	13	direct	key(LGUI)	&kp LGUI
+FUNC	LM2	14	direct	key(LALT)	&kp LALT
+FUNC	LM3	15	direct	key(LCTRL)	&kp LCTRL
+FUNC	LM4	16	direct	key(LEFT_SHIFT)	&kp LEFT_SHIFT
+FUNC	LM5	17	disabled	none()	&none
+FUNC	RM5	18	direct	key(SCROLLLOCK)	&kp SCROLLLOCK
+FUNC	RM4	19	direct	key(F4)	&kp F4
+FUNC	RM3	20	direct	key(F5)	&kp F5
+FUNC	RM2	21	direct	key(F6)	&kp F6
+FUNC	RM1	22	direct	key(F11)	&kp F11
+FUNC	RM0	23	disabled	none()	&none
+FUNC	LB0	24	inherited	key(ENTER)	&trans
+FUNC	LB1	25	direct	zmk(&mouse_control EM06_UNPAIR)	&mouse_control EM06_UNPAIR
+FUNC	LB2	26	direct	zmk(&mouse_control EM06_PAIR)	&mouse_control EM06_PAIR
+FUNC	LB3	27	disabled	none()	&none
+FUNC	LB4	28	disabled	none()	&none
+FUNC	LB5	29	disabled	none()	&none
+FUNC	LU0	30	inherited	key(DEL)	&trans
+FUNC	LU1	31	inherited	mode_toggle(BASE)	&trans
+FUNC	RU1	32	inherited	key(COLON)	&trans
+FUNC	RU0	33	inherited	key(AT)	&trans
+FUNC	RB5	34	disabled	none()	&none
+FUNC	RB4	35	direct	key(F1)	&kp F1
+FUNC	RB3	36	direct	key(F2)	&kp F2
+FUNC	RB2	37	direct	key(F3)	&kp F3
+FUNC	RB1	38	direct	key(F12)	&kp F12
+FUNC	RB0	39	inherited	key(LGUI)	&trans
+FUNC	LL0	40	inherited	key(LC(ENTER))	&trans
+FUNC	LL1	41	inherited	mode(FUNC)	&trans
+FUNC	LL2	42	inherited	mode(NUM)	&trans
+FUNC	LL3	43	inherited	key(E)	&trans
+FUNC	LL4	44	inherited	mode(NAV)	&trans
+FUNC	RL4	45	inherited	mode(SYM)	&trans
+FUNC	RL3	46	inherited	key(SPACE)	&trans
+FUNC	RL2	47	inherited	key(BACKSPACE)	&trans
+FUNC	RL1	48	inherited	none()	&trans
+FUNC	RL0	49	inherited	none()	&trans
+FUNC	LD0	50	disabled	none()	&none
+FUNC	LD1	51	disabled	none()	&none
+FUNC	LD2	52	disabled	none()	&none
+FUNC	LD3	53	disabled	none()	&none
+FUNC	LD4	54	disabled	none()	&none
+FUNC	RD4	55	disabled	none()	&none
+FUNC	RD3	56	disabled	none()	&none
+FUNC	RD2	57	disabled	none()	&none
+FUNC	RD1	58	disabled	none()	&none
+FUNC	RD0	59	disabled	none()	&none
+FUNC	M0	60	inherited	toggle_map(precise)	&trans
+FUNC	M1	61	inherited	zmk(&em06_copy)	&trans
+FUNC	M2	62	inherited	zmk(&em06_paste)	&trans
+FUNC	M3	63	inherited	hold_lock(drag_scroll)	&trans
+FUNC	M4	64	inherited	mouse(MB2)	&trans
+FUNC	M5	65	inherited	tap_or_hold(mouse(MB3), drag_zoom)	&trans
+FUNC	M6	66	inherited	mouse(MB1)	&trans
+FUNC	M7	67	inherited	mode_toggle(MNUM)	&trans
+FUNC	EL	-	disabled	none()	-
+FUNC	ER	-	disabled	none()	-
+FUNC	BALL	-	inherited	action(pointer)	-
+FUNC	WHEEL	-	inherited	action(wheel_vertical)	-
+FUNC	PAN	-	inherited	action(wheel_horizontal)	-
+NAV	LT0	0	direct	mode_toggle(NAV)	&mode_toggle NAV
+NAV	LT1	1	direct	key(PRINTSCREEN)	&kp PRINTSCREEN
+NAV	LT2	2	direct	key(LC(A))	&kp LC(A)
+NAV	LT3	3	direct	key(LC(Z))	&kp LC(Z)
+NAV	LT4	4	direct	key(LC(Y))	&kp LC(Y)
+NAV	LT5	5	direct	key(LC(R))	&kp LC(R)
+NAV	RT5	6	direct	encoder_hold(0, vertical)	&enc ENC_MODE_RIGHT_NAV_VERTICAL 0
+NAV	RT4	7	direct	encoder_hold(HOME, pages)	&enc ENC_MODE_RIGHT_NAV_PAGE HOME
+NAV	RT3	8	direct	key(PG_DN)	&kp PG_DN
+NAV	RT2	9	direct	key(PG_UP)	&kp PG_UP
+NAV	RT1	10	direct	key(END)	&kp END
+NAV	RT0	11	direct	key(CAPSLOCK)	&kp CAPSLOCK
+NAV	LM0	12	inherited	key(TAB)	&trans
+NAV	LM1	13	direct	key(LGUI)	&kp LGUI
+NAV	LM2	14	direct	key(LALT)	&kp LALT
+NAV	LM3	15	direct	key(LCTRL)	&kp LCTRL
+NAV	LM4	16	direct	key(LSHIFT)	&kp LSHIFT
+NAV	LM5	17	disabled	none()	&none
+NAV	RM5	18	disabled	none()	&none
+NAV	RM4	19	direct	key(LEFT)	&kp LEFT
+NAV	RM3	20	direct	key(DOWN)	&kp DOWN
+NAV	RM2	21	direct	key(UP)	&kp UP
+NAV	RM1	22	direct	key(RIGHT)	&kp RIGHT
+NAV	RM0	23	direct	key(K_APPLICATION)	&kp K_APPLICATION
+NAV	LB0	24	inherited	key(ENTER)	&trans
+NAV	LB1	25	direct	key(LC(X))	&kp LC(X)
+NAV	LB2	26	direct	phtl(LC(LS(C)), LC(C))	&phtl LC(LS(C)) LC(C)
+NAV	LB3	27	direct	phtl(LC(LS(V)), LC(V))	&phtl LC(LS(V)) LC(V)
+NAV	LB4	28	direct	key(LG(V))	&kp LG(V)
+NAV	LB5	29	direct	key(C_AC_BACK)	&kp C_AC_BACK
+NAV	LU0	30	inherited	key(DEL)	&trans
+NAV	LU1	31	inherited	mode_toggle(BASE)	&trans
+NAV	RU1	32	inherited	key(COLON)	&trans
+NAV	RU0	33	inherited	key(AT)	&trans
+NAV	RB5	34	disabled	none()	&none
+NAV	RB4	35	direct	key(LC(B))	&kp LC(B)
+NAV	RB3	36	direct	key(LC(I))	&kp LC(I)
+NAV	RB2	37	direct	key(LC(U))	&kp LC(U)
+NAV	RB1	38	disabled	none()	&none
+NAV	RB0	39	inherited	key(LGUI)	&trans
+NAV	LL0	40	inherited	key(LC(ENTER))	&trans
+NAV	LL1	41	inherited	mode(FUNC)	&trans
+NAV	LL2	42	inherited	mode(NUM)	&trans
+NAV	LL3	43	inherited	key(E)	&trans
+NAV	LL4	44	inherited	mode(NAV)	&trans
+NAV	RL4	45	inherited	mode(SYM)	&trans
+NAV	RL3	46	inherited	key(SPACE)	&trans
+NAV	RL2	47	inherited	key(BACKSPACE)	&trans
+NAV	RL1	48	inherited	none()	&trans
+NAV	RL0	49	inherited	none()	&trans
+NAV	LD0	50	disabled	none()	&none
+NAV	LD1	51	disabled	none()	&none
+NAV	LD2	52	disabled	none()	&none
+NAV	LD3	53	disabled	none()	&none
+NAV	LD4	54	disabled	none()	&none
+NAV	RD4	55	disabled	none()	&none
+NAV	RD3	56	disabled	none()	&none
+NAV	RD2	57	disabled	none()	&none
+NAV	RD1	58	disabled	none()	&none
+NAV	RD0	59	disabled	none()	&none
+NAV	M0	60	inherited	toggle_map(precise)	&trans
+NAV	M1	61	inherited	zmk(&em06_copy)	&trans
+NAV	M2	62	inherited	zmk(&em06_paste)	&trans
+NAV	M3	63	inherited	hold_lock(drag_scroll)	&trans
+NAV	M4	64	inherited	mouse(MB2)	&trans
+NAV	M5	65	inherited	tap_or_hold(mouse(MB3), drag_zoom)	&trans
+NAV	M6	66	inherited	mouse(MB1)	&trans
+NAV	M7	67	inherited	mode_toggle(MNUM)	&trans
+NAV	EL	-	disabled	none()	-
+NAV	ER	-	direct	action(arrows)	-
+NAV	BALL	-	inherited	action(pointer)	-
+NAV	WHEEL	-	inherited	action(wheel_vertical)	-
+NAV	PAN	-	inherited	action(wheel_horizontal)	-
+SYM	LT0	0	direct	mode_toggle(SYM)	&mode_toggle SYM
+SYM	LT1	1	direct	key(GRAVE)	&kp GRAVE
+SYM	LT2	2	direct	key(CARET)	&kp CARET
+SYM	LT3	3	direct	key(PIPE)	&kp PIPE
+SYM	LT4	4	direct	key(AMPS)	&kp AMPS
+SYM	LT5	5	disabled	none()	&none
+SYM	RT5	6	disabled	none()	&none
+SYM	RT4	7	direct	key(LESS_THAN)	&kp LESS_THAN
+SYM	RT3	8	direct	key(GREATER_THAN)	&kp GREATER_THAN
+SYM	RT2	9	direct	key(LBRC)	&kp LBRC
+SYM	RT1	10	direct	key(RBRC)	&kp RBRC
+SYM	RT0	11	direct	key(LA(RBKT))	&kp LA(RBKT)
+SYM	LM0	12	inherited	key(TAB)	&trans
+SYM	LM1	13	direct	phtl(LGUI, FSLH)	&phtl LGUI FSLH
+SYM	LM2	14	direct	phtl(LALT, STAR)	&phtl LALT STAR
+SYM	LM3	15	direct	phtl(LCTRL, MINUS)	&phtl LCTRL MINUS
+SYM	LM4	16	direct	phtl(LSHIFT, PLUS)	&phtl LSHIFT PLUS
+SYM	LM5	17	direct	key(TILDE)	&kp TILDE
+SYM	RM5	18	direct	key(DLLR)	&kp DLLR
+SYM	RM4	19	direct	phtr(LSHIFT, LBKT)	&phtr LSHIFT LBKT
+SYM	RM3	20	direct	phtr(LCTRL, RBKT)	&phtr LCTRL RBKT
+SYM	RM2	21	direct	phtr(LALT, LPAR)	&phtr LALT LPAR
+SYM	RM1	22	direct	phtr(LGUI, RPAR)	&phtr LGUI RPAR
+SYM	RM0	23	direct	zmk(&m_amp_c_dot)	&m_amp_c_dot
+SYM	LB0	24	inherited	key(ENTER)	&trans
+SYM	LB1	25	direct	key(BSLH)	&kp BSLH
+SYM	LB2	26	direct	key(PRCNT)	&kp PRCNT
+SYM	LB3	27	direct	key(HASH)	&kp HASH
+SYM	LB4	28	direct	key(EQUAL)	&kp EQUAL
+SYM	LB5	29	disabled	none()	&none
+SYM	LU0	30	inherited	key(DEL)	&trans
+SYM	LU1	31	inherited	mode_toggle(BASE)	&trans
+SYM	RU1	32	inherited	key(COLON)	&trans
+SYM	RU0	33	inherited	key(AT)	&trans
+SYM	RB5	34	direct	key(SEMI)	&kp SEMI
+SYM	RB4	35	direct	key(QMARK)	&kp QMARK
+SYM	RB3	36	direct	key(COMMA)	&kp COMMA
+SYM	RB2	37	direct	key(DOT)	&kp DOT
+SYM	RB1	38	direct	key(EXCL)	&kp EXCL
+SYM	RB0	39	direct	key(LC(RIGHT))	&kp LC(RIGHT)
+SYM	LL0	40	inherited	key(LC(ENTER))	&trans
+SYM	LL1	41	inherited	mode(FUNC)	&trans
+SYM	LL2	42	inherited	mode(NUM)	&trans
+SYM	LL3	43	inherited	key(E)	&trans
+SYM	LL4	44	inherited	mode(NAV)	&trans
+SYM	RL4	45	inherited	mode(SYM)	&trans
+SYM	RL3	46	inherited	key(SPACE)	&trans
+SYM	RL2	47	inherited	key(BACKSPACE)	&trans
+SYM	RL1	48	inherited	none()	&trans
+SYM	RL0	49	inherited	none()	&trans
+SYM	LD0	50	disabled	none()	&none
+SYM	LD1	51	disabled	none()	&none
+SYM	LD2	52	disabled	none()	&none
+SYM	LD3	53	disabled	none()	&none
+SYM	LD4	54	disabled	none()	&none
+SYM	RD4	55	disabled	none()	&none
+SYM	RD3	56	disabled	none()	&none
+SYM	RD2	57	disabled	none()	&none
+SYM	RD1	58	disabled	none()	&none
+SYM	RD0	59	disabled	none()	&none
+SYM	M0	60	inherited	toggle_map(precise)	&trans
+SYM	M1	61	inherited	zmk(&em06_copy)	&trans
+SYM	M2	62	inherited	zmk(&em06_paste)	&trans
+SYM	M3	63	inherited	hold_lock(drag_scroll)	&trans
+SYM	M4	64	inherited	mouse(MB2)	&trans
+SYM	M5	65	inherited	tap_or_hold(mouse(MB3), drag_zoom)	&trans
+SYM	M6	66	inherited	mouse(MB1)	&trans
+SYM	M7	67	inherited	mode_toggle(MNUM)	&trans
+SYM	EL	-	disabled	none()	-
+SYM	ER	-	disabled	none()	-
+SYM	BALL	-	inherited	action(pointer)	-
+SYM	WHEEL	-	inherited	action(wheel_vertical)	-
+SYM	PAN	-	inherited	action(wheel_horizontal)	-
