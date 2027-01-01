@@ -98,7 +98,7 @@ def source_diagram(layout):
             assert len(row)<=x, (y,row,x,t)
             row=row.ljust(x)+t
         out.append("// "+row.rstrip())
-    out += ["// M0 and M3 are onboard EM06 actions; LD1–4 and RD1–4 are available module inputs.",
+    out += ["// LD1–4 and RD1–4 are available module inputs.",
             "// END GENERATED POSITION DIAGRAM"]
     return "\n".join(out)
 
@@ -112,7 +112,7 @@ def addresses_svg(layout):
     out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height:g}" role="img" aria-labelledby="title desc">',
          f'<!-- {NOTICE} -->', '<title id="title">Kyria and EM06 key addresses</title>',
          '<desc id="desc">All 68 addresses, including the eight spare Halcyon module inputs and the EM06.</desc>',
-         '<style>text{font-family:Consolas,monospace;font-size:14px;text-anchor:middle;dominant-baseline:central;fill:#d1d6db}.key{fill:#3f4750;stroke:#60666c;stroke-width:1}.module{fill:#222b35;stroke:#60666c;stroke-dasharray:3 3}.onboard{stroke-dasharray:3 3}.ball{fill:#59636e}</style>',
+         '<style>text{font-family:Consolas,monospace;font-size:14px;text-anchor:middle;dominant-baseline:central;fill:#d1d6db}.key{fill:#3f4750;stroke:#60666c;stroke-width:1}.module{fill:#222b35;stroke:#60666c;stroke-dasharray:3 3}.ball{fill:#59636e}</style>',
          f'<rect width="{width:g}" height="{height:g}" fill="#0e1117"/>']
     ball=layout["ball"]
     out.append(f'<ellipse class="ball" cx="{pad+(ball["x"]+ball["w"]/2)*unit:g}" cy="{pad+(ball["y"]+ball["h"]/2)*unit:g}" rx="{ball["w"]*unit/2:g}" ry="{ball["h"]*unit/2:g}"/>')

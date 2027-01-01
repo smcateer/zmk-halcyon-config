@@ -40,7 +40,7 @@ static inline int16_t em06_s16(const uint8_t *p) {
 static inline bool em06_decode(const uint8_t *p, size_t n, struct em06_report *out) {
     memset(out, 0, sizeof(*out));
     if (n == 7) {
-        out->kind = EM06_MOUSE; out->buttons = p[0] & 31;
+        out->kind = EM06_MOUSE; out->buttons = p[0]; // B6–B8 occupy the advertised padding bits.
         out->x = em06_s16(p+1); out->y = em06_s16(p+3);
         out->wheel = (int8_t)p[5]; out->pan = (int8_t)p[6];
     } else if (n == 8) {

@@ -141,8 +141,6 @@ text.key.tl {
   opacity: 0.8;
 }
 
-/* EM06 onboard controls are not remappable firmware positions. */
-rect.key.onboard { stroke-dasharray: 3 3; }
 rect.key.module { stroke-dasharray: 3 3; fill: #222b35; }
 /* Decorative ball: circular, with no outline or key legends. */
 rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: none; }
@@ -479,10 +477,10 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="-24" class="key shifted"><tspan style="font-size: 88%">↻ Wheel↓</tspan></text>
 <text x="-24" y="-24" class="key tl">RD0</text>
 </g>
-<g transform="translate(1064, 28)" class="key onboard keypos-60">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">DPI</text>
-<text x="-24" y="-24" class="key onboard tl">M0</text>
+<g transform="translate(1064, 28)" class="key keypos-60">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Precise</text>
+<text x="-24" y="-24" class="key tl">M0</text>
 </g>
 <g transform="translate(1120, 28)" class="key keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
@@ -494,12 +492,12 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key tap">Paste</text>
 <text x="-24" y="-24" class="key tl">M2</text>
 </g>
-<g transform="translate(1232, 28)" class="key onboard keypos-63">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">
+<g transform="translate(1232, 28)" class="key keypos-63">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
 </text>
-<text x="-24" y="-24" class="key onboard tl">M3</text>
+<text x="-24" y="-24" class="key tl">M3</text>
 </g>
 <g transform="translate(1232, 196)" class="key keypos-64">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
@@ -854,10 +852,10 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key tap">–</text>
 <text x="-24" y="-24" class="key tl">RD0</text>
 </g>
-<g transform="translate(1064, 28)" class="key onboard keypos-60">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">DPI</text>
-<text x="-24" y="-24" class="key onboard tl">M0</text>
+<g transform="translate(1064, 28)" class="key keypos-60">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Precise</text>
+<text x="-24" y="-24" class="key tl">M0</text>
 </g>
 <g transform="translate(1120, 28)" class="key trans keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -869,12 +867,12 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">M2</text>
 </g>
-<g transform="translate(1232, 28)" class="key onboard keypos-63">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">
+<g transform="translate(1232, 28)" class="key keypos-63">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
 </text>
-<text x="-24" y="-24" class="key onboard tl">M3</text>
+<text x="-24" y="-24" class="key tl">M3</text>
 </g>
 <g transform="translate(1232, 196)" class="key trans keypos-64">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -1239,10 +1237,10 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 </text>
 <text x="-24" y="-24" class="key tl">RD0</text>
 </g>
-<g transform="translate(1064, 28)" class="key onboard keypos-60">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">DPI</text>
-<text x="-24" y="-24" class="key onboard tl">M0</text>
+<g transform="translate(1064, 28)" class="key keypos-60">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Precise</text>
+<text x="-24" y="-24" class="key tl">M0</text>
 </g>
 <g transform="translate(1120, 28)" class="key trans keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -1254,12 +1252,12 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">M2</text>
 </g>
-<g transform="translate(1232, 28)" class="key onboard keypos-63">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">
+<g transform="translate(1232, 28)" class="key keypos-63">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
 </text>
-<text x="-24" y="-24" class="key onboard tl">M3</text>
+<text x="-24" y="-24" class="key tl">M3</text>
 </g>
 <g transform="translate(1232, 196)" class="key trans keypos-64">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -1613,10 +1611,10 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 </text>
 <text x="-24" y="-24" class="key tl">RD0</text>
 </g>
-<g transform="translate(1064, 28)" class="key onboard keypos-60">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">DPI</text>
-<text x="-24" y="-24" class="key onboard tl">M0</text>
+<g transform="translate(1064, 28)" class="key keypos-60">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Precise</text>
+<text x="-24" y="-24" class="key tl">M0</text>
 </g>
 <g transform="translate(1120, 28)" class="key trans keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -1628,12 +1626,12 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">M2</text>
 </g>
-<g transform="translate(1232, 28)" class="key onboard keypos-63">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">
+<g transform="translate(1232, 28)" class="key keypos-63">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
 </text>
-<text x="-24" y="-24" class="key onboard tl">M3</text>
+<text x="-24" y="-24" class="key tl">M3</text>
 </g>
 <g transform="translate(1232, 196)" class="key trans keypos-64">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -1993,10 +1991,10 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="-24" class="key shifted">↻ →</text>
 <text x="-24" y="-24" class="key tl">RD0</text>
 </g>
-<g transform="translate(1064, 28)" class="key onboard keypos-60">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">DPI</text>
-<text x="-24" y="-24" class="key onboard tl">M0</text>
+<g transform="translate(1064, 28)" class="key keypos-60">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Precise</text>
+<text x="-24" y="-24" class="key tl">M0</text>
 </g>
 <g transform="translate(1120, 28)" class="key trans keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -2008,12 +2006,12 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">M2</text>
 </g>
-<g transform="translate(1232, 28)" class="key onboard keypos-63">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">
+<g transform="translate(1232, 28)" class="key keypos-63">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
 </text>
-<text x="-24" y="-24" class="key onboard tl">M3</text>
+<text x="-24" y="-24" class="key tl">M3</text>
 </g>
 <g transform="translate(1232, 196)" class="key trans keypos-64">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -2375,10 +2373,10 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 </text>
 <text x="-24" y="-24" class="key tl">RD0</text>
 </g>
-<g transform="translate(1064, 28)" class="key onboard keypos-60">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">DPI</text>
-<text x="-24" y="-24" class="key onboard tl">M0</text>
+<g transform="translate(1064, 28)" class="key keypos-60">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Precise</text>
+<text x="-24" y="-24" class="key tl">M0</text>
 </g>
 <g transform="translate(1120, 28)" class="key trans keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
@@ -2390,12 +2388,12 @@ rect.key.ball { rx: 50%; ry: 50%; fill: #59636e; fill-opacity: 0.65; stroke: non
 <text x="0" y="0" class="key trans tap">▽</text>
 <text x="-24" y="-24" class="key trans tl">M2</text>
 </g>
-<g transform="translate(1232, 28)" class="key onboard keypos-63">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key onboard"/>
-<text x="0" y="0" class="key onboard tap">
+<g transform="translate(1232, 28)" class="key keypos-63">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
 <tspan x="0" dy="-0.6em">Drag</tspan><tspan x="0" dy="1.2em">scroll</tspan>
 </text>
-<text x="-24" y="-24" class="key onboard tl">M3</text>
+<text x="-24" y="-24" class="key tl">M3</text>
 </g>
 <g transform="translate(1232, 196)" class="key trans keypos-64">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>

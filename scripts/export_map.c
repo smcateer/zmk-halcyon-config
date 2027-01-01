@@ -7,7 +7,7 @@ typedef const char *keymap_t[INPUT_COUNT];
 #define zmk(x) #x
 #define key(x) "&kp " #x
 #define none() "&none"
-#define onboard() "&none"
+#define hold_lock(overlay) "&none"
 #define mouse(x) "&mkp " #x
 #define sk(x) "&sk " #x
 #define mode(x) "&mode " #x

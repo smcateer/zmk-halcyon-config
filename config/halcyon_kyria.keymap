@@ -7,7 +7,7 @@
 // [LB0] [LB1] [LB2] [LB3] [LB4] [LB5] {LU0} {LU1}      {RU1} {RU0} [RB5] [RB4] [RB3] [RB2] [RB1] [RB0]
 //                   {LL0} {LL1} {LL2} {LL3} {LL4}      {RL4} {RL3} {RL2} {RL1} {RL0}                             <M6>     <M5>     <M4>
 //       [LD1] [LD2] [LD3] [LD4]                                                [RD4] [RD3] [RD2] [RD1]
-// M0 and M3 are onboard EM06 actions; LD1–4 and RD1–4 are available module inputs.
+// LD1–4 and RD1–4 are available module inputs.
 // END GENERATED POSITION DIAGRAM
 
 // Generated from config/keymap.c and config/combos.c. Edit those files and run scripts/generate_keymap.py.
@@ -401,10 +401,10 @@
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-                &none                                             // M0
+                &trans                                            // M0
                 &trans                                            // M1
                 &trans                                            // M2
-                &none                                             // M3
+                &trans                                            // M3
                 &trans                                            // M4
                 &trans                                            // M5
                 &trans                                            // M6
@@ -484,10 +484,10 @@
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-                &none                                             // M0
+                &trans                                            // M0
                 &trans                                            // M1
                 &trans                                            // M2
-                &none                                             // M3
+                &trans                                            // M3
                 &trans                                            // M4
                 &trans                                            // M5
                 &trans                                            // M6
@@ -576,10 +576,10 @@
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-                &none                                             // M0
+                &trans                                            // M0
                 &trans                                            // M1
                 &trans                                            // M2
-                &none                                             // M3
+                &trans                                            // M3
                 &trans                                            // M4
                 &trans                                            // M5
                 &trans                                            // M6
@@ -666,10 +666,10 @@
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-                &none                                             // M0
+                &trans                                            // M0
                 &trans                                            // M1
                 &trans                                            // M2
-                &none                                             // M3
+                &trans                                            // M3
                 &trans                                            // M4
                 &trans                                            // M5
                 &trans                                            // M6
@@ -756,10 +756,10 @@
                 &none                                             // RD2
                 &none                                             // RD1
                 &none                                             // RD0
-                &none                                             // M0
+                &trans                                            // M0
                 &trans                                            // M1
                 &trans                                            // M2
-                &none                                             // M3
+                &trans                                            // M3
                 &trans                                            // M4
                 &trans                                            // M5
                 &trans                                            // M6

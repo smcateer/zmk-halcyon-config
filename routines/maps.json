@@ -2,6 +2,26 @@
   "type": "maps",
   "cases": [
     {
+      "name": "Precision hold, signed residuals and release",
+      "inputs": [[0,"down","M0"],[30,"move",3,-3],[60,"move",5,-5],[90,"up","M0"],[150,"move",8,-8]],
+      "expected": [["move",2,-2],["move",8,-8]]
+    },
+    {
+      "name": "Precision double tap locks, single tap unlocks",
+      "inputs": [[0,"down","M0"],[50,"up","M0"],[130,"down","M0"],[180,"up","M0"],[310,"move",16,8],[400,"down","M0"],[450,"up","M0"],[550,"move",16,8]],
+      "expected": [["move",4,2],["move",16,8]]
+    },
+    {
+      "name": "Drag scroll hold, vertical and horizontal",
+      "inputs": [[0,"down","M3"],[30,"move",0,-48],[80,"move",-48,0],[150,"up","M3"],[200,"move",8,4]],
+      "expected": [["wheel",1],["pan",-1],["move",8,4]]
+    },
+    {
+      "name": "Scroll double tap locks, single tap unlocks",
+      "inputs": [[0,"down","M3"],[50,"up","M3"],[130,"down","M3"],[180,"up","M3"],[310,"move",0,48],[400,"down","M3"],[450,"up","M3"],[550,"move",0,48]],
+      "expected": [["wheel",-1],["move",0,48]]
+    },
+    {
       "name": "Home row at the deadline",
       "inputs": [[0,"down","LM3"],[280,"up","LM3"]],
       "expected": [["down","KEY_LEFTCTRL"],["up","KEY_LEFTCTRL"]]

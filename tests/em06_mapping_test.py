@@ -22,9 +22,11 @@ positions = {name: int(pos) for name, pos in
 assert positions == {f"M{i}": 60 + i for i in range(8)}
 hid_map = re.search(r"mouse_positions\[\]\s*=\s*\{([^}]+)\}", driver)
 assert hid_map
-assert [positions[name.strip()] for name in hid_map[1].split(",")] == [66, 64, 65, 62, 61]
-assert "side[] = {M7}" in driver
-assert "r->modifiers & 1" in driver
+assert [positions[name.strip()] for name in hid_map[1].split(",")] == [66, 64, 65, 62, 61, 60, 63, 67]
+assert "r->modifiers" not in driver
+source = (root / "config/keymap.c").read_text()
+assert "[M0] = hold_lock(precise)" in source
+assert "[M3] = hold_lock(drag_scroll)" in source
 assert "[M5] = tap_or_hold(mouse(MB3), drag_zoom)" in (root / "config/keymap.c").read_text()
 
 expected = ["&none", "&em06_copy", "&em06_paste", "&none",
@@ -49,7 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(data["layers"]) == len(LAYERS)
     for keys in data["layers"].values():
         assert [key["tl"] for key in keys[60:68]] == labels
-        assert keys[60]["tap"] == "DPI" and keys[63]["tap"] == "Drag scroll"
+        assert keys[60]["tap"] == "Precise" and keys[63]["tap"] == "Drag scroll"
 
 for path, count in (("docs/images/key-addresses.svg", 1),
                     ("diagrams/halcyon_kyria.svg", len(LAYERS))):

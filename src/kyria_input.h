@@ -5,7 +5,7 @@
 #include "kyria_motion.h"
 
 // One displacement frame retains the sync boundary of simultaneous axes.
-enum input_kind { KY_EDGE, KY_FRAME, KY_TURN };
+enum input_kind { KY_EDGE, KY_FRAME, KY_TURN, KY_CLEAR_LOCK };
 struct kyria_input {
     int64_t at;
     enum input_kind kind;
@@ -47,6 +47,7 @@ typedef struct binding keymap_t[INPUT_COUNT];
 struct overlay {
     keymap_t map;
     unsigned priority, term;
+    bool lockable;
 };
 struct interaction {
     const struct overlay *map;
@@ -63,6 +64,10 @@ struct resolver {
     uint32_t owned_key[KYRIA_POSITION_COUNT];
     struct interaction active[8];
     unsigned count;
+    struct interaction locked;
+    int64_t last_tap;
+    unsigned tap_position;
+    bool pending_tap;
 };
 struct routes { const keymap_t *const *layers; unsigned count; };
 static inline bool held_at(const struct resolver *s, int p) {
@@ -117,6 +122,9 @@ static inline struct binding lookup(struct context *c, const struct routes *r,
         if (i->map->map[address].handle &&
             (!c->owner || i->map->priority >= c->owner->map->priority)) c->owner=i;
     }
+    // A held gesture temporarily overrides the persistent one (e.g. zoom).
+    if (!c->owner && s->locked.map && s->locked.map->map[address].handle)
+        c->owner=&s->locked;
     if (c->owner) return c->owner->map->map[address];
     struct binding b=(*r->layers[c->layer])[address];
     return b.explicit_binding ? b : (*r->layers[0])[address];
@@ -128,14 +136,27 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
                                            struct kyria_input e) {
     struct decision d={0};
     struct context c={s,NULL,e,0,e.layer<r->count ? e.layer : 0,&d};
-    if (e.kind==KY_EDGE) {
+    if (e.kind==KY_CLEAR_LOCK) {
+        s->locked=(struct interaction){0};
+        s->pending_tap=false;
+    } else if (e.kind==KY_EDGE) {
         unsigned p=e.edge.position;
         if (p>=KYRIA_POSITION_COUNT || s->held[p]==e.edge.down) return d;
         s->held[p]=e.edge.down;
         if (e.edge.down) {
             s->pressed_at[p]=e.at;
             struct binding b=lookup(&c,r,s,p);
+            if (s->tap_position!=p) s->pending_tap=false;
             if (b.hold) {
+                if (b.hold->lockable && s->locked.map) {
+                    bool unlocking=s->locked.position==p;
+                    s->locked=(struct interaction){0};
+                    s->pending_tap=false;
+                    if (unlocking) {
+                        s->release[p]=ignore_position;
+                        return d;
+                    }
+                }
                 // Fail closed on exhaustion. Swallow the paired release too.
                 if (!map_arm(s,p,b.hold,e.at,false)) s->release[p]=ignore_position;
                 return d;
@@ -147,6 +168,19 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
         } else {
             struct interaction *i=find_owner(s,p);
             if (i && !i->via_zmk) {
+                if (i->map->lockable) {
+                    bool tap=!e.edge.cancel && !i->used && e.at-i->start<i->map->term;
+                    int64_t gap=i->start-s->last_tap;
+                    if (tap && s->pending_tap && s->tap_position==p && gap>=0 && gap<=KYRIA_DOUBLE_CLICK_MS) {
+                        s->locked=(struct interaction){.position=p,.map=i->map};
+                        tap=false;
+                    }
+                    s->pending_tap=tap;
+                    s->last_tap=e.at;
+                    s->tap_position=p;
+                    map_finish(s,p,e.at,0);
+                    return d;
+                }
                 enum release_action a=map_finish(s,p,e.at,i->map->term ? i->map->term : ENCODER_HOLD_TERM_MS);
                 if (!e.edge.cancel && a==TAP) d.edge=KY_TAP;
                 d.end_alt=a==RELEASE_ALT;
@@ -162,6 +196,7 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
         if (b.handle) b.handle(&c);
         if (c.owner) c.owner->used=true;
     } else if (e.kind==KY_FRAME) {
+        if (e.frame.x || e.frame.y) s->pending_tap=false;
         // One frame, even when simultaneous axes take different routes.
         for (unsigned a=BALL; a<=PAN; a++) {
             if (a==BALL && !e.frame.x && !e.frame.y) continue;

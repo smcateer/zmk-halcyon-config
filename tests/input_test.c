@@ -42,12 +42,12 @@ static unsigned replay(unsigned seed) {
     for (int i=0; i<100000; i++) {
         seed = seed*1664525u + 1013904223u;
         if (!(seed % 131)) em06_adapt(&buttons, NULL, 255, i, record);
-        else mouse(i, seed >> 27, (int)(seed % 11)-5, (int)(seed % 201)-100);
+        else mouse(i, seed >> 24, (int)(seed % 11)-5, (int)(seed % 201)-100);
         hash = hash*31 + (unsigned)zoom + taps + travel;
     }
     em06_adapt(&buttons, NULL, 255, 100001, record);
     for (int p=0; p<KYRIA_POSITION_COUNT; p++) assert(!down[p] && !state.held[p]);
-    assert(!state.count);
+    assert(!state.count && !state.locked.map && !state.pending_tap);
     zoom = taps = travel = 0;
     return hash;
 }
@@ -76,6 +76,8 @@ int main(void) {
     assert(taps==1);
     struct em06_report side = {.kind=EM06_KEYBOARD, .modifiers=3};
     em06_adapt(&buttons, &side, 255, 700, record);
+    assert(!down[M7]); // Keyboard modifiers no longer stand in for M7.
+    mouse(700,128,0,0);
     assert(down[M7]);
     em06_adapt(&buttons, NULL, 255, 701, record);
     assert(!down[M7]);

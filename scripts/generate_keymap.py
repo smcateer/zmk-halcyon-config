@@ -20,8 +20,6 @@ for name in ("base","mnum","num","func","nav","sym"):
     rows = ["            bindings = <"]
     for p in positions(layout):
         binding = next(lines)
-        if p in ("M0","M3") and binding != "&none":
-            raise ValueError(f"{p} belongs to the trackball")
         rows.append(f"                {binding:50}// {p}")
     rows.append("            >;")
     text = text.replace(f"@{name}@", "\n".join(rows))

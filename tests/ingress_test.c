@@ -56,9 +56,9 @@ static void step(void) {
     rep_work_cb(&rep_work);
 }
 int main(void) {
-    uint8_t move[]={5,0,0,160,255,0,0}, up[7]={0}, side[8]={1};
+    uint8_t move[]={5,0,0,160,255,0,0}, up[7]={0}, side[7]={0x81};
     assert(!em06_input_submit(move,7,0,0));
-    assert(!em06_input_submit(side,8,1,0));
+    assert(!em06_input_submit(side,7,1,0));
     step();
     assert(zoom==1 && frames==1 && kyria_state.held[M6] && !kyria_state.held[M7]);
     step();

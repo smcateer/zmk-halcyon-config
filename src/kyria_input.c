@@ -21,7 +21,7 @@ enum release_action kyria_finish(unsigned position, int64_t at, int term) {
 bool kyria_neutral(void) {
     for (unsigned p=0; p<KYRIA_POSITION_COUNT; p++)
         if (kyria_state.held[p]) return false;
-    return kyria_state.count==0;
+    return kyria_state.count==0 && !kyria_state.locked.map;
 }
 
 static void apply_keys(struct kyria_input e, const struct decision *d) {

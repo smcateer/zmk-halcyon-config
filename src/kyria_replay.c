@@ -44,7 +44,10 @@ static void stop(void) {
     k_work_cancel_delayable(&timer);
     for (unsigned p=0; p<ARRAY_SIZE(owned); p++)
         if (owned[p]) edge(p, false, true, k_uptime_ticks());
-    if (cleanup) kyria_replay_base();
+    if (cleanup) {
+        kyria_dispatch((struct kyria_input){.kind=KY_CLEAR_LOCK});
+        kyria_replay_base();
+    }
 }
 
 static bool neutral(void) {
@@ -123,7 +126,7 @@ static bool allowed(int p) {
     return p==LT1 || p==LT2 || p==LT4 || p==LT5 || p==RT4 || p==RT5 ||
            (p>=LM1 && p<=LM5) || (p>=RM5 && p<=RM1) ||
            p==LL2 || p==LL4 || p==RL4 || p==LU1 ||
-           p==M1 || p==M2 || (p>=M4 && p<=M7);
+           (p>=M0 && p<=M7);
 }
 
 static bool append(char *s) {
@@ -165,7 +168,10 @@ static void command(char *line) {
         snprintk(buf,sizeof(buf),"%u %u",state,cursor);
         return reply(buf);
     } else if (!strcmp(line,"CLEAR") && (state==READY || state==DONE)) {
-        if (state == DONE) kyria_replay_base();
+        if (state == DONE) {
+            kyria_dispatch((struct kyria_input){.kind=KY_CLEAR_LOCK});
+            kyria_replay_base();
+        }
         state=READY;
         count=cursor=0;
         memset(planned,0,sizeof(planned));

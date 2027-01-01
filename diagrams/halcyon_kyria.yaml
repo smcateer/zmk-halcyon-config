@@ -273,9 +273,8 @@
         "hold": "↺ Wheel↑"
       },
       {
-        "tap": "DPI",
         "tl": "M0",
-        "type": "onboard"
+        "tap": "Precise"
       },
       {
         "tap": "Copy",
@@ -286,9 +285,8 @@
         "tl": "M2"
       },
       {
-        "tap": "Drag scroll",
         "tl": "M3",
-        "type": "onboard"
+        "tap": "Drag scroll"
       },
       {
         "tap": "Right",
@@ -588,9 +586,8 @@
         "tl": "RD0"
       },
       {
-        "tap": "DPI",
         "tl": "M0",
-        "type": "onboard"
+        "tap": "Precise"
       },
       {
         "tap": "▽",
@@ -603,9 +600,8 @@
         "tl": "M2"
       },
       {
-        "tap": "Drag scroll",
         "tl": "M3",
-        "type": "onboard"
+        "tap": "Drag scroll"
       },
       {
         "tap": "▽",
@@ -910,9 +906,8 @@
         "tl": "RD0"
       },
       {
-        "tap": "DPI",
         "tl": "M0",
-        "type": "onboard"
+        "tap": "Precise"
       },
       {
         "tap": "▽",
@@ -925,9 +920,8 @@
         "tl": "M2"
       },
       {
-        "tap": "Drag scroll",
         "tl": "M3",
-        "type": "onboard"
+        "tap": "Drag scroll"
       },
       {
         "tap": "▽",
@@ -1221,9 +1215,8 @@
         "tl": "RD0"
       },
       {
-        "tap": "DPI",
         "tl": "M0",
-        "type": "onboard"
+        "tap": "Precise"
       },
       {
         "tap": "▽",
@@ -1236,9 +1229,8 @@
         "tl": "M2"
       },
       {
-        "tap": "Drag scroll",
         "tl": "M3",
-        "type": "onboard"
+        "tap": "Drag scroll"
       },
       {
         "tap": "▽",
@@ -1538,9 +1530,8 @@
         "hold": "↺ ←"
       },
       {
-        "tap": "DPI",
         "tl": "M0",
-        "type": "onboard"
+        "tap": "Precise"
       },
       {
         "tap": "▽",
@@ -1553,9 +1544,8 @@
         "tl": "M2"
       },
       {
-        "tap": "Drag scroll",
         "tl": "M3",
-        "type": "onboard"
+        "tap": "Drag scroll"
       },
       {
         "tap": "▽",
@@ -1856,9 +1846,8 @@
         "tl": "RD0"
       },
       {
-        "tap": "DPI",
         "tl": "M0",
-        "type": "onboard"
+        "tap": "Precise"
       },
       {
         "tap": "▽",
@@ -1871,9 +1860,8 @@
         "tl": "M2"
       },
       {
-        "tap": "Drag scroll",
         "tl": "M3",
-        "type": "onboard"
+        "tap": "Drag scroll"
       },
       {
         "tap": "▽",

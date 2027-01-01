@@ -14,7 +14,7 @@ int main(void) {
     assert(sizeof(em06_report_map)==166);
     const uint8_t pnp[]={0x02,0xa7,0x25,0x67,0xfa,0,3};
     const uint8_t wrong_pnp[]={0x02,0xa7,0x25,0x67,0xfa,0,4};
-    const uint8_t hid_info[]={0x11,1,0,3};
+    const uint8_t hid_info[]={0xf1,1,0,3};
     assert(em06_pnp_matches(pnp,7));
     assert(!em06_pnp_matches(wrong_pnp,7));
     assert(!em06_pnp_matches(pnp,6));
@@ -27,9 +27,9 @@ int main(void) {
     assert(!em06_known_map_allowed(5,0,true,true,false,true,true));
     assert(!em06_known_map_allowed(5,0,true,true,true,false,true));
     assert(!em06_known_map_allowed(5,0,true,true,true,true,false));
-    const uint8_t mouse[]={0x11,0xfd,0xff,0x04,0x00,0xff,0x01};
+    const uint8_t mouse[]={0xf1,0xfd,0xff,0x04,0x00,0xff,0x01};
     assert(em06_decode(mouse,sizeof(mouse),&r));
-    assert(r.kind==EM06_MOUSE && r.buttons==0x11 && r.x==-3 && r.y==4 && r.wheel==-1 && r.pan==1);
+    assert(r.kind==EM06_MOUSE && r.buttons==0xf1 && r.x==-3 && r.y==4 && r.wheel==-1 && r.pan==1);
     const uint8_t ctrl[]={1,0,0,0,0,0,0,0};
     assert(em06_decode(ctrl,sizeof(ctrl),&r) && r.kind==EM06_KEYBOARD && r.modifiers==1);
     const uint8_t clear[8]={0};

@@ -3,9 +3,27 @@ static void pointer(struct context *c) {
     c->out->motion.x=c->event.frame.x;
     c->out->motion.y=c->event.frame.y;
 }
-static void wheel_vertical(struct context *c) { c->out->motion.wheel=c->event.frame.wheel; }
-static void wheel_horizontal(struct context *c) { c->out->motion.pan=c->event.frame.pan; }
+static void wheel_vertical(struct context *c) { c->out->motion.wheel+=c->event.frame.wheel; }
+static void wheel_horizontal(struct context *c) { c->out->motion.pan+=c->event.frame.pan; }
 static void swallow(struct context *c) { (void)c; }
+// Accumulate signed counts per gesture so slow rolls and reversals survive.
+static int roll(int delta, int *remainder, int divisor) {
+    int sum=*remainder+delta;
+    *remainder=sum%divisor;
+    return sum/divisor;
+}
+static void fine_pointer(struct context *c) {
+    struct interaction *i=c->owner;
+    consume_tap(c);
+    c->out->motion.x=roll(c->event.frame.x,&i->x,KYRIA_PRECISION_DIVISOR);
+    c->out->motion.y=roll(c->event.frame.y,&i->y,KYRIA_PRECISION_DIVISOR);
+}
+static void roll_scroll(struct context *c) {
+    struct interaction *i=c->owner;
+    consume_tap(c);
+    c->out->motion.pan=roll(c->event.frame.x,&i->x,KYRIA_SCROLL_COUNTS_PER_HALF_TICK);
+    c->out->motion.wheel=roll(-c->event.frame.y,&i->y,KYRIA_SCROLL_COUNTS_PER_HALF_TICK);
+}
 static void zoom_ball(struct context *c) {
     if (!c->owner) return;
     struct kyria_motion *g=&c->owner->gesture;
@@ -32,6 +50,12 @@ rotation(nav_pages,ENC_MODE_RIGHT_NAV_PAGE)
 
 // Overrides only claim the addresses listed. Higher priority wins, then newest.
 #define action(fn) { .handle=fn, .explicit_binding=true }
+static const struct overlay precise = {
+    .lockable=true, .term=KYRIA_MIDDLE_TAP_MS, .map={ [BALL]=action(fine_pointer) }
+};
+static const struct overlay drag_scroll = {
+    .lockable=true, .term=KYRIA_MIDDLE_TAP_MS, .map={ [BALL]=action(roll_scroll) }
+};
 static const struct overlay drag_zoom = {
     .term=KYRIA_MIDDLE_TAP_MS,
     .map={ [BALL]=action(zoom_ball), [WHEEL]=action(swallow), [PAN]=action(swallow) }

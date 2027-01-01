@@ -52,7 +52,51 @@ int main(void) {
         edge(M5,false,710,true);
         assert(presses==layer+1 && releases==presses && kyria_neutral());
     }
+    for (layer=0; layer<6; layer++) {
+        struct kyria_input roll={.kind=KY_FRAME,.frame={3,-3,0,0}};
+        edge(M0,true,1000,false);
+        struct kyria_motion_result m=kyria_dispatch(roll).motion;
+        assert(!m.x && !m.y);
+        m=kyria_dispatch(roll).motion;
+        assert(m.x==1 && m.y==-1);
+        edge(M0,false,1050,false);
+        assert(!kyria_state.pending_tap);
+        edge(M3,true,1100,false);
+        roll.frame.x=-48;
+        roll.frame.y=-24;
+        m=kyria_dispatch(roll).motion;
+        assert(!m.x && !m.y && m.pan==-2 && m.wheel==1);
+        edge(M3,false,1200,false);
+        assert(kyria_dispatch(roll).motion.x==-48);
+        for (int p=M0; p<=M3; p+=3) {
+            edge(p,true,1300,false);
+            edge(p,false,1330,false);
+            edge(p,true,1631,false); // Too late to lock
+            edge(p,false,1660,false);
+            assert(!kyria_state.locked.map);
+            edge(p,true,1960,false);
+            edge(p,false,1990,false);
+            assert(kyria_state.locked.map && !kyria_neutral());
+            m=kyria_dispatch(roll).motion;
+            if (p==M0) assert(m.x==-12 && m.y==-6);
+            else assert(m.wheel==1 && m.pan==-2 && !m.x && !m.y);
+            edge(M5,true,2000,false);
+            assert(kyria_dispatch(frame).motion.zoom_steps==1);
+            edge(M5,false,2050,false);
+            assert(kyria_state.locked.map);
+            edge(p,true,2200,false);
+            edge(p,false,2220,false);
+            assert(kyria_neutral() && kyria_dispatch(roll).motion.x==-48);
+        }
+    }
+    assert(presses==6 && releases==6);
     layer=0;
+    edge(M0,true,0,false); edge(M0,false,20,false);
+    edge(M0,true,50,false); edge(M0,false,70,false);
+    edge(M3,true,90,false);
+    assert(!kyria_state.locked.map);
+    edge(M3,false,100,true);
+    assert(!kyria_state.pending_tap && kyria_neutral());
     assert(kyria_arm(ENC_MODE_LEFT_TAB,LT5,0));
     struct kyria_input turn={.kind=KY_TURN,.turn={false,1}};
     assert(kyria_dispatch(turn).start_alt);

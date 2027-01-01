@@ -113,9 +113,6 @@ def read_layer(source, name, layout=None):
     if [address for _, address in entries] != expected:
         raise ValueError(f"Wrong binding address order in {name}; expected {expected}")
     positions = {ids[address]: action.strip() for action, address in entries}
-    for key in layout["positions"]:
-        if key["kind"] == "onboard" and positions[key["position"]] != "&none":
-            raise ValueError(f"Onboard control {key['address']} cannot be remapped on {name}")
     rotary = re.search(r"\bsensor-bindings\s*=\s*(.*?);", body, re.S)
     sensors = re.findall(r"<([^<>]+)>", rotary.group(1)) if rotary else []
     if sensors and len(sensors) != 4:
@@ -148,8 +145,9 @@ def draw_geometry(layout):
 
 
 def annotate_em06(key, physical, binding):
-    if physical["kind"] == "onboard":
-        key.update(tap=physical["onboard_action"], type="onboard")
+    if physical["address"] in ("M0", "M3"):
+        key.clear()
+        key.update(tl=physical["address"], tap="Precise" if physical["address"]=="M0" else "Drag scroll")
     elif physical["address"] == "M5" and binding == "&mkp MB3":
         key["hold"] = "Zoom"
     elif binding == "&mode_toggle MNUM":

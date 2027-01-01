@@ -12,7 +12,7 @@ from result_log import open_result_log
 ROOT = Path(__file__).resolve().parents[1]
 POSITIONS = {k: int(v) for k, v in re.findall(
     r"^#define (\w+) (\d+)$", (ROOT/"config/layout.generated.h").read_text(), re.M)}
-ALLOWED = set("LT1 LT2 LT4 LT5 RT4 RT5 LM1 LM2 LM3 LM4 LM5 RM1 RM2 RM3 RM4 RM5 LL2 LL4 RL4 LU1 M1 M2 M4 M5 M6 M7".split())
+ALLOWED = set("LT1 LT2 LT4 LT5 RT4 RT5 LM1 LM2 LM3 LM4 LM5 RM1 RM2 RM3 RM4 RM5 LL2 LL4 RL4 LU1 M0 M1 M2 M3 M4 M5 M6 M7".split())
 
 
 def compile_case(case):

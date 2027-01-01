@@ -62,10 +62,10 @@ static const keymap_t base = {
 
     [LD0] = key(LG(TAB)),
 
-    [M0] = onboard(),
+    [M0] = hold_lock(precise),
     [M1] = zmk(&em06_copy),
     [M2] = zmk(&em06_paste),
-    [M3] = onboard(),
+    [M3] = hold_lock(drag_scroll),
     [M4] = mouse(MB2),
     [M5] = tap_or_hold(mouse(MB3), drag_zoom),
     [M6] = mouse(MB1),
@@ -127,9 +127,6 @@ static const keymap_t mnum = {
     [RD1] = none(),
     [RD0] = none(),
 
-    [M0] = onboard(),
-    [M3] = onboard(),
-
     [EL] = none(),
     [ER] = none(),
 };
@@ -185,9 +182,6 @@ static const keymap_t num = {
     [RD2] = none(),
     [RD1] = none(),
     [RD0] = none(),
-
-    [M0] = onboard(),
-    [M3] = onboard(),
 
     [EL] = none(),
     [ER] = none(),
@@ -245,9 +239,6 @@ static const keymap_t func = {
     [RD1] = none(),
     [RD0] = none(),
 
-    [M0] = onboard(),
-    [M3] = onboard(),
-
     [EL] = none(),
     [ER] = none(),
 };
@@ -303,9 +294,6 @@ static const keymap_t nav = {
     [RD2] = none(),
     [RD1] = none(),
     [RD0] = none(),
-
-    [M0] = onboard(),
-    [M3] = onboard(),
 
     [EL] = none(),
     [ER] = action(arrows),
@@ -363,9 +351,6 @@ static const keymap_t sym = {
     [RD2] = none(),
     [RD1] = none(),
     [RD0] = none(),
-
-    [M0] = onboard(),
-    [M3] = onboard(),
 
     [EL] = none(),
     [ER] = none(),
