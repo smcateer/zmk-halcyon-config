@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -7,15 +6,13 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/"scripts"))
 import replay
-from hardware_spec import load_spec
+from hardware_spec import load_spec, builtin_spec
 
 cases = replay.validate_cases(load_spec(root/"routines/replay.json")["cases"])
 cases += replay.validate_cases(load_spec(root/"routines/maps.json")["cases"])
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
-    stress = path/"stress.json"
-    stress.write_bytes(subprocess.check_output([sys.executable,root/"scripts/replay_stress.py"]))
-    stress_spec = load_spec(stress)
+    stress_spec = builtin_spec("stress")
     assert stress_spec["type"] == "stress"
     cases += replay.validate_cases(stress_spec["cases"])
     for c in cases:
@@ -35,9 +32,12 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([exe],check=True)
 print(len(cases),"plans compiled and comparison checks passed")
 
-from replay_diagnostics import boundaries, capacity
-for case in [*boundaries(5), *capacity()]:
-    assert len(replay.compile_case(case)) <= 1024
+for name, count in (("timing", 36), ("boundaries", 60), ("usb", 6)):
+    spec = builtin_spec(name)
+    assert spec["type"] == name and len(spec["cases"]) == count
+    assert len(replay.validate_cases(spec["cases"])) == count
+    for case in spec["cases"]:
+        assert len(replay.compile_case(case)) <= 1024
 release = [["up","KEY_RIGHT"],["up","KEY_LEFTCTRL"],["up","KEY_LEFTMETA"]]
 actual = release[1:] + release[:1]
 assert replay.equivalent(release,actual,[1,1,1])

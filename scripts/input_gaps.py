@@ -1,4 +1,5 @@
-"""Run or check a Kyria hardware test spec, or summarise evtest from stdin."""
+#!/usr/bin/python3
+"""Run Kyria hardware tests from the repository root."""
 import math
 import re
 import sys
@@ -9,7 +10,7 @@ import time
 from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
-from hardware_spec import ROOT, load_spec
+from hardware_spec import ROOT, BUILTINS, builtin_spec, load_spec
 from halcyon_devices import discover_halcyon
 from input_capture import Reader, wait_for_release
 from result_log import open_result_log
@@ -191,16 +192,28 @@ def run_guided(steps, test_type):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("spec", nargs="?", type=Path, help="JSON test spec")
-    parser.add_argument("--list", action="store_true", help="list Linux input interfaces")
-    parser.add_argument("--check", action="store_true", help="validate and preview the spec offline")
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Guided tests work with normal firmware; replay tests require the "
+               "replay image and physical LT3 confirmation. Results go to ./logs/ "
+               "automatically. See docs/hardware-tests.md.")
+    selection = parser.add_mutually_exclusive_group()
+    for name, (description, _) in BUILTINS.items():
+        flags = ["--" + name]
+        if name == "timing":
+            flags.append("--diagnostics")
+        selection.add_argument(*flags, dest="suite", action="store_const",
+                               const=name, help=description)
+    selection.add_argument("spec", nargs="?", type=Path, help="custom JSON test spec")
+    selection.add_argument("--list", action="store_true", help="list Linux input interfaces")
+    selection.add_argument("--stream", action="store_true", help="summarise evtest from stdin")
+    parser.add_argument("--check", action="store_true", help="validate and preview without hardware")
     args = parser.parse_args()
-    if not sys.argv[1:]:
+    if args.check and (args.list or args.stream or not (args.suite or args.spec)):
+        parser.error("--check requires a test selection")
+    if args.stream:
         return legacy()
     if args.list:
-        if args.spec or args.check:
-            parser.error("--list is a standalone diagnostic")
         import evdev
         for path in evdev.list_devices():
             with ExitStack() as stack:
@@ -208,11 +221,12 @@ def main():
                 stack.callback(device.close)
                 print(path, device.name, device.phys)
         return 0
-    if args.spec is None:
-        parser.error("Supply a JSON test spec")
-    spec = load_spec(args.spec)
+    if not (args.suite or args.spec):
+        parser.print_help()
+        return 0
     if not args.check and Path.cwd().resolve() != ROOT:
         raise ValueError("Run hardware tests from the repository root")
+    spec = builtin_spec(args.suite) if args.suite else load_spec(args.spec)
     if "steps" in spec:
         steps = validate_steps(spec["steps"])
         if args.check:

@@ -76,13 +76,11 @@ Save the previous working image. On an existing 68-position setup flash only **k
 
 ```sh
 sudo apt install python3-evdev python3-serial
-mkdir -p logs
-sudo /usr/bin/python3 scripts/input_gaps.py routines/maps.json
-sudo /usr/bin/python3 scripts/input_gaps.py routines/replay.json
-python3 scripts/replay_diagnostics.py > logs/diagnostics.json
-sudo /usr/bin/python3 scripts/input_gaps.py logs/diagnostics.json
+sudo ./scripts/input_gaps.py --maps
+sudo ./scripts/input_gaps.py --smoke
+sudo ./scripts/input_gaps.py --timing
 ```
 
-Expect 6 map cases, 10 original cases and 36 diagnostic cases. Check actual hold durations when interpreting a failure. The old release-first path mistook the held key's own release for a second key, forcing a tap under the opposite-hand rule. The fork now handles self-release before recording positional triggers. The native regression runs the relevant fork code with a simulated scheduler. The hardware replay checks the full ZMK path.
+Expect 6 map cases, 10 original cases and 36 diagnostic cases. The timing suite is generated automatically on each invocation. Check actual hold durations when interpreting a failure. The old release-first path mistook the held key's own release for a second key, forcing a tap under the opposite-hand rule. The fork now handles self-release before recording positional triggers. The native regression runs the relevant fork code with a simulated scheduler. The hardware replay checks the full ZMK path.
 
 After replay, flash **kyria-dongle.uf2** from the same build and repeat the [guided physical checks](hardware-tests.md#repeat-the-physical-load-test). Check Studio, both encoders, ordinary clicks and zoom. Reflash the saved dongle image if you need to roll back. No bond reset is required.

@@ -92,7 +92,7 @@ For interactive prompts, ordered button checks and timed bursts, see [guided har
 2. On Linux identify the dongle's pointer interface with `sudo evtest`. In a terminal run the following for each build. Replace eventN. Keep the ball rolling continuously for 30 seconds, then repeat while typing, turning both encoders and changing modes. Keep deliberate pauses and zoom out of these gap tests.
 
 ```sh
-sudo timeout 30s stdbuf -oL evtest /dev/input/eventN | python3 scripts/input_gaps.py
+sudo timeout 30s stdbuf -oL evtest /dev/input/eventN | ./scripts/input_gaps.py --stream
 ```
 
 3. Compare frame rate and gap percentiles over several runs. This measures Linux delivery spacing. Stopping the ball, RF conditions and hand speed all affect it. For a cleaner comparison keep DPI, USB port and host fixed.

@@ -14,7 +14,7 @@ sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
 import input_capture
 import result_log
-from hardware_spec import load_spec
+from hardware_spec import BUILTINS, builtin_spec, load_spec
 
 plan = g.validate_steps(load_spec(root / "routines/kyria.json")["steps"])
 
@@ -76,6 +76,41 @@ class Test(unittest.TestCase):
                 with patch.object(sys, "argv", [g.__file__, str(root/"routines/maps.json")]):
                     self.assertEqual(g.main(), 0)
                 automatic.assert_called_once_with(load_spec(root/"routines/maps.json")["cases"], "maps")
+
+    def test_builtin_dispatch(self):
+        import replay
+        with patch.object(g, "ROOT", Path.cwd().resolve()), redirect_stdout(io.StringIO()):
+            for name in BUILTINS:
+                spec = builtin_spec(name)
+                runner, kind = (g, "run_guided") if "steps" in spec else (replay, "run")
+                with patch.object(runner, kind, return_value=0) as run:
+                    with patch.object(sys, "argv", [g.__file__, "--" + name]):
+                        self.assertEqual(g.main(), 0)
+                    run.assert_called_once_with(spec.get("steps", spec.get("cases")), spec["type"])
+
+    def test_generated_specs_are_fresh(self):
+        for name, count in (("stress", 82), ("timing", 36), ("boundaries", 60), ("usb", 6)):
+            first = builtin_spec(name)
+            self.assertEqual(len(first["cases"]), count)
+            self.assertEqual(first, builtin_spec(name))
+            first["cases"].clear()
+            self.assertEqual(len(builtin_spec(name)["cases"]), count)
+
+    def test_cli_help_and_conflicting_options(self):
+        for args in ([], ["--help"]):
+            result = subprocess.run([sys.executable, g.__file__, *args], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0)
+            self.assertTrue(all("--" + name in result.stdout for name in BUILTINS))
+        for args in (["--physical", "--stress"], ["--physical", str(root/"routines/maps.json")],
+                     ["--check"], ["--list", "--check"]):
+            result = subprocess.run([sys.executable, g.__file__, *args], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+        with TemporaryDirectory() as tmp:
+            for flag in ("--timing", "--diagnostics", "--stress", "--physical"):
+                result = subprocess.run([sys.executable, g.__file__, flag, "--check"],
+                                        cwd=tmp, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_invalid_spec_and_root(self):
         with TemporaryDirectory() as tmp:
@@ -181,7 +216,7 @@ class Test(unittest.TestCase):
 
     def test_legacy(self):
         data = "".join(f"(EV_REL) (REL_X)\ntime {t:.3f}, SYN_REPORT\n" for t in [1, 1.01])
-        output = subprocess.check_output([sys.executable, g.__file__], text=True, input=data)
+        output = subprocess.check_output([sys.executable, g.__file__, "--stream"], text=True, input=data)
         self.assertIn("100.0 frames/s", output)
 
 

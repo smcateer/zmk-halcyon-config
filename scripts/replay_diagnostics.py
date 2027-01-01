@@ -1,7 +1,4 @@
 """Generate repeated boundary and USB capacity checks for the replay image."""
-import argparse
-import json
-import sys
 
 
 def boundaries(repeats):
@@ -37,16 +34,17 @@ def capacity():
                    inputs=rows,expected=[r[1:] if r[1]=="move" else [r[1],"KEY_V"] for r in rows])
 
 
-if __name__ == "__main__":
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--rounds",type=int,default=5)
-    p.add_argument("--only",choices=["boundaries","usb"])
-    args=p.parse_args()
-    if not 1<=args.rounds<=100:
-        p.error("Use 1–100 rounds")
-    cases=[]
-    if args.only!="usb":
-        cases.extend(boundaries(args.rounds))
-    if args.only!="boundaries":
+def generate(rounds=5, only=None):
+    """Build the timing suite, or one of its focused subsets."""
+    if not 1 <= rounds <= 100 or only not in (None, "boundaries", "usb"):
+        raise ValueError("Use 1–100 rounds and a recognised diagnostic subset")
+    cases = []
+    if only != "usb":
+        cases.extend(boundaries(rounds))
+    if only != "boundaries":
         cases.extend(capacity())
-    json.dump({"type": "timing", "cases": cases}, sys.stdout)
+    return {"type": only or "timing", "cases": cases}
+
+
+if __name__ == "__main__":
+    raise SystemExit("Run tests through scripts/input_gaps.py --timing, --boundaries or --usb")
