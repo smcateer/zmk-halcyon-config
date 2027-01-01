@@ -134,7 +134,7 @@ The guarded [ZMK scroll patch](../patches/zmk/apply_scroll_resolution.py) correc
 
 </details>
 
-Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While `M5` is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a <kbd>Ctrl</kbd>+wheel step, up to four per report. [NUM uses the same code](../src/behavior_kyria_zoom.c). <kbd>Ctrl</kbd> comes straight back up after each step. The dongle takes its own reference to the modifier and completes the three submissions in one work item. This preserves a physically held <kbd>Ctrl</kbd>.
+Zoom has to produce a whole wheel step at whatever resolution we've negotiated. While `M5` is down I accumulate vertical displacement, allowing for changes of direction. Every 96 counts I send a wheel step, up to four per report. The first step takes a reference to <kbd>Ctrl</kbd>. Releasing M5, disconnecting, pressing or releasing another key or button, or turning an encoder gives it back. The next step takes it again. [NUM](../src/behavior_kyria_zoom.c) still sends a separate chord per step. This preserves a physically held <kbd>Ctrl</kbd>.
 
 ## Power and sleep
 

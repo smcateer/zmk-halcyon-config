@@ -114,5 +114,13 @@ int main(void) {
         zoom_chord(&ops,-16);
         assert(calls==2 && owners==n && wheels==(fail!=1));
     }
+    bool active=false;
+    owners=1; calls=wheels=fail=0;
+    zoom_roll(&ops,&active,-16);
+    zoom_roll(&ops,&active,-16);
+    assert(active && owners==2 && calls==1 && wheels==2);
+    zoom_end(&ops,&active);
+    zoom_end(&ops,&active);
+    assert(!active && owners==1 && calls==2);
     printf("Replay %08x, thresholds, routes and modifier ownership passed\n",digest);
 }

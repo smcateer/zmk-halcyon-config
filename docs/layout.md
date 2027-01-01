@@ -157,7 +157,7 @@ Avoid pressing M0 and M3 together, or M5 and M7 together. See [button tests](plu
 
 I quite like middle-clicking a tab to close it. I also quite like holding the middle button and rolling the ball to zoom. What I *don't* particularly want to do at the end of zooming a web page is close it.
 
-When I press `M5`, the dongle waits before sending a middle click. While I hold it, rolling vertically zooms in or out. Each 96 counts of net vertical movement gives one zoom step, up to four per report. Ordinary pointer movement and scrolling are suppressed during the hold.
+When I press `M5`, the dongle waits before sending a middle click. While I hold it, rolling vertically zooms in or out. Each 96 counts of net vertical movement gives one zoom step, up to four per report. Ordinary pointer movement and scrolling are suppressed during the hold. The first zoom step holds Ctrl until I release M5 or use another key, button or encoder. The next zoom step takes Ctrl again.
 
 Releasing the button gives a middle click only if the hold was strictly shorter than 280 ms and total travel across both axes was under 12 counts. So a little movement can cancel a click without producing a zoom step. A long stationary hold does nothing.
 

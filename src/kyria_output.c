@@ -21,7 +21,7 @@ static void emit_motion(int dx, int dy, int wheel, int pan) {
 static void emit_zoom(int steps, uint32_t epoch) {
     int direction = steps > 0 ? 1 : -1;
     while (steps && epoch == em06_scroll_epoch()) {
-        kyria_zoom_step(direction);
+        kyria_zoom_roll(direction);
         steps -= direction;
     }
 }

@@ -52,6 +52,11 @@
       "expected": [["down","KEY_LEFTCTRL"],["wheel",1],["up","KEY_LEFTCTRL"],["move",12,0]]
     },
     {
+      "name": "M5 holds Ctrl across reversal with precision on and releases before typing",
+      "inputs": [[0,"down","M0"],[40,"up","M0"],[100,"down","M5"],[150,"move",0,-96],[220,"move",0,96],[300,"down","LT1"],[350,"up","LT1"],[450,"move",0,-96],[520,"up","M5"],[620,"move",16,8],[700,"down","M0"],[750,"up","M0"]],
+      "expected": [["down","KEY_LEFTCTRL"],["wheel",1],["wheel",-1],["up","KEY_LEFTCTRL"],["down","KEY_V"],["up","KEY_V"],["down","KEY_LEFTCTRL"],["wheel",1],["up","KEY_LEFTCTRL"],["move",2,1]]
+    },
+    {
       "name": "NAV page override then ordinary right arrow",
       "inputs": [[0,"down","LL4"],[60,"down","RT4"],[120,"turn","right",1],[230,"up","RT4"],[310,"turn","right",1],[440,"up","LL4"]],
       "expected": [["down","KEY_PAGEDOWN"],["up","KEY_PAGEDOWN"],["down","KEY_RIGHT"],["up","KEY_RIGHT"]]

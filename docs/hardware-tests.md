@@ -114,7 +114,7 @@ This exercises the resolver, behaviour engine and host path. It bypasses the rad
 
 ## Checking the eight-button profile
 
-Use the [arctopro-hub setup and verification steps](plumbing.md#button-assignments) to check the raw report first. Flash this branch’s replay image and run `sudo ./scripts/input_gaps.py --maps`. The first five of eleven cases check M0 toggling, signed motion, M3 hold and lock, and scroll resolution. The fifth requires high-resolution scrolling. Each axis should produce four separate quarter-detents. If you get one whole tick per axis instead, check host resolution negotiation and the captured device. Replay injects positions after HID decoding, so check the [physical controls](build.md#checking-the-build) on the ordinary image too.
+Use the [arctopro-hub setup and verification steps](plumbing.md#button-assignments) to check the raw report first. Flash this branch’s replay image and run `sudo ./scripts/input_gaps.py --maps`. The first five of twelve cases check M0 toggling, signed motion, M3 hold and lock, and scroll resolution. The fifth requires high-resolution scrolling. Each axis should produce four separate quarter-detents. If you get one whole tick per axis instead, check host resolution negotiation and the captured device. The M5 reversal case checks one Ctrl hold across two steps, release before typing, reacquisition and return to precision. Also try M5 on a web page. The runner grabs the devices and cannot check application zoom. Replay injects positions after HID decoding, so check the [physical controls](build.md#checking-the-build) on the ordinary image too.
 
 ## Checking the timing changes
 

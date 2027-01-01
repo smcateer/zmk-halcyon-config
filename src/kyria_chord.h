@@ -9,9 +9,27 @@ struct chord_ops {
     void (*wheel)(int detent);
 };
 
-static inline void zoom_chord(const struct chord_ops *ops, int detent) {
-    ops->control(true);
-    if (!ops->keyboard()) ops->wheel(detent);
+static inline void zoom_end(const struct chord_ops *ops, bool *active) {
+    if (!*active) return;
+    *active = false;
     ops->control(false);
     ops->keyboard();
+}
+
+static inline void zoom_roll(const struct chord_ops *ops, bool *active, int detent) {
+    if (!*active) {
+        ops->control(true);
+        *active = true;
+        if (ops->keyboard()) {
+            zoom_end(ops, active);
+            return;
+        }
+    }
+    ops->wheel(detent);
+}
+
+static inline void zoom_chord(const struct chord_ops *ops, int detent) {
+    bool active = false;
+    zoom_roll(ops, &active, detent);
+    zoom_end(ops, &active);
 }

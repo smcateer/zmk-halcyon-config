@@ -34,14 +34,28 @@ static void wheel(int detent) {
     report->body = saved;
 }
 
-void kyria_zoom_step(int direction) {
-    static const struct chord_ops ops = {control, keyboard, wheel};
+static const struct chord_ops ops = {control, keyboard, wheel};
+static bool rolling;
+
+static int zoom_detent(int direction) {
     int detent = 1;
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
     detent += zmk_pointing_resolution_multipliers_get_current_profile().wheel;
 #endif
     kyria_mode_action();
-    zoom_chord(&ops, direction * detent);
+    return direction * detent;
+}
+
+void kyria_zoom_step(int direction) {
+    zoom_chord(&ops, zoom_detent(direction));
+}
+
+void kyria_zoom_roll(int direction) {
+    zoom_roll(&ops, &rolling, zoom_detent(direction));
+}
+
+void kyria_zoom_end(void) {
+    zoom_end(&ops, &rolling);
 }
 
 static int press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {

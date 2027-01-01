@@ -20,6 +20,8 @@ static void raise_zmk_keycode_state_changed_from_encoded(uint32_t k,bool down,in
     assert(t>=0 && n<ARRAY_SIZE(keys));
     keys[n++]=k*2+down;
 }
+static bool zoom_active;
+void kyria_zoom_end(void) { zoom_active=false; }
 #include "../src/kyria_input.c"
 void kyria_sample(enum metric m, uint32_t t) { (void)m; (void)t; }
 
@@ -87,7 +89,9 @@ int main(void) {
             else assert(m.wheel==1 && m.pan==-2 && !m.x && !m.y);
             edge(M5,true,2000,false);
             assert(kyria_dispatch(frame).motion.zoom_steps==1);
+            zoom_active=true;
             edge(M5,false,2050,false);
+            assert(!zoom_active);
             assert(kyria_state.locked.map);
             edge(p,true,2200,false);
             edge(p,false,2220,false);
@@ -104,7 +108,9 @@ int main(void) {
     assert(!kyria_state.pending_tap && kyria_neutral());
     assert(kyria_arm(ENC_MODE_LEFT_TAB,LT5,0));
     struct kyria_input turn={.kind=KY_TURN,.turn={false,1}};
+    zoom_active=true;
     assert(kyria_dispatch(turn).start_alt);
+    assert(!zoom_active);
     assert(!kyria_dispatch(turn).start_alt);
     assert(kyria_finish(LT5,300,250)==RELEASE_ALT && kyria_neutral());
 

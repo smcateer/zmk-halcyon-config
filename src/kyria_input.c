@@ -7,6 +7,7 @@
 #include "kyria_metrics.h"
 #include "../config/input_routes.h"
 #include "kyria_text.h"
+#include "kyria_zoom.h"
 
 static struct resolver kyria_state;
 
@@ -47,6 +48,9 @@ static void apply_keys(struct kyria_input e, const struct decision *d) {
 // never re-enter it. All three producers run on the system workqueue.
 struct decision kyria_dispatch(struct kyria_input e) {
     uint32_t start = k_cycle_get_32();
+    // M5 release, disconnect, replay cleanup or intervening key/button/turn.
+    // Only a subsequent zoom step may acquire Ctrl again.
+    if (e.kind != KY_FRAME) kyria_zoom_end();
     e.layer = zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active());
     struct decision d = resolve_input(&kyria_state, &layout_routes, e);
     kyria_sample(KY_ROUTE, start);
