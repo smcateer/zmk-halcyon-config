@@ -6,11 +6,11 @@
 
 ## Where we're up to
 
-**Phase 0 · planned.** The branch and this plan exist. The firmware still matches build 290. No migration phase has been accepted.
+**Phase 0 · implementing.** Task 0.1 preserved [build 290](baseline/290/README.md) and its verified source tag in this branch. The firmware source is unchanged. No phase has been accepted.
 
-**Next task · 0.1** Verify that the build 290 firmware ZIP is retrievable. Record the artifact location, expiry if applicable, image names and SHA-256 checksums in a baseline manifest. If the artifact has expired, look for an archived copy and record any rebuild separately. Continue with 0.2 while retrieval is pending.
+**Next task · 0.2** Create the behaviour inventory against the pinned source. Start with Base and inheritance across MNUM, NUM, FUNC, NAV and SYM. Include service actions, timing boundaries and a reproducer plus intended result for each known divergence. Use the build 290 archive for subsequent device checks.
 
-**Blockers** · None confirmed. A successful Actions run alone doesn't establish that we still have a rollback image.
+**Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 0.2.
 
 ## How to resume work
 
@@ -53,8 +53,9 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 ## Phase 0 — Preserve the reference
 
-**Status** · planned  
-**Next** · 0.1, verify the rollback artifact.
+**Status** · implementing
+
+**Next** · 0.2, inventory behaviour and known divergences.
 
 ### Tasks
 
@@ -64,11 +65,13 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 ### Acceptance criteria
 
-- [ ] **0A** Reference tag, exact revision, dependency pins, durable firmware location, checksums and rollback procedure are recorded.
+- [x] **0A** Reference tag, exact revision, dependency pins, durable firmware location, checksums and rollback procedure are recorded.
 - [ ] **0B** A behaviour inventory covers all six maps and services. Each known divergence has a concrete input sequence and intended result.
 - [ ] **0C** Baseline reports and size measurements are reproducible and tied to the correct builds. Missing measurements are identified and filled.
 
-**Evidence so far.** [Firmware 290](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243) and [host tests 111](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275070) passed. Steve confirmed browser zoom worked with sustained Ctrl. The earlier 139 passing replay cases and roughly 125 Hz movement observations were collected on build 289, before that fix. Build 290 added a twelfth maps case. Repeat it on the reference image.
+**0A evidence · 2027-01-01.** The [rollback manifest](baseline/290/README.md) records the original ZIP, four image checksums, 57 West pins, container digest, flash and RAM by job, and restoration steps. Verified the Actions digest, ZIP integrity, UF2 block numbering and both checksum lists. Restored the bundled tag in a separate clone without tags and verified it resolved to `b92847846601019bdbbf0db6fa8b62c9f0f0d35a`. The connector has no tag creation operation and Git push lacked credentials. Remote tag publication remains open. No device was flashed.
+
+**0C evidence so far.** [Firmware 290](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243) and [host tests 111](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275070) passed. Steve confirmed browser zoom worked with sustained Ctrl. The earlier 139 passing replay cases and roughly 125 Hz movement observations were collected on build 289, before that fix. Build 290 added a twelfth maps case. Repeat it on the reference image.
 
 **Known audit findings to reproduce.** Cancelling LT5 at 55 ms can emit B through the encoder release handler. Moving NAV arrows from ER to EL can leave the diagram unchanged. Removing the last use of a compiled callback can fail host builds with an unused-function warning.
 
@@ -199,3 +202,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | Melbourne date | Phase | Change and evidence | Next |
 |---|---|---|---|
 | 2027-01-01 | 0 | Created `kyria-engine` from `b928478`. Verified the source revision and both successful Actions runs. Planning only. | 0.1, verify and preserve the rollback artifact |
+| 2027-01-01 | 0 | Preserved [build 290](baseline/290/README.md), checked all hashes and restored the source tag from its bundle. Remote tag publication pending. | 0.2, inventory all six maps, services, timings and divergences |
