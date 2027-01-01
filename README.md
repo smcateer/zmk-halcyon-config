@@ -1,5 +1,7 @@
 # Halcyon Kyria + ProtoArc EM06
 
+[Kyria engine migration plan, status and next task](docs/kyria-engine.md)
+
 [Experimental input architecture, timings and hardware checks](docs/unified.md)
 
 My ZMK config (and general HID setup documentation). TLDR:
