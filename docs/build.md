@@ -27,12 +27,12 @@ The dongle moves any saved ZMK Studio bindings at the old mouse positions (51–
 
 ## Pairing the trackball
 
-If you're already paired, skip to [checking the build](#checking-the-build). **<kbd>FUNC</kbd> then `LB2` deletes the existing EM06 bond.**
+Configure the [eight-button profile with arctopro-hub](plumbing.md#button-assignments) even if already paired. If already bonded, skip to [checking the build](#checking-the-build). **<kbd>FUNC</kbd> then `LB2` deletes the existing EM06 bond.**
 
 Read the [pairing limitations](plumbing.md#the-bluetooth-rabbit-hole) first. Pair in a trusted environment. Keep a copy of the [pre-EM06 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/releases/download/pre-em06/firmware.zip) handy.
 
 1. Wake both halves and check ordinary typing.
-2. Set the [ProtoArc Hub assignments](plumbing.md#button-assignments). Choose a spare Bluetooth channel on the EM06 so the computer’s existing pairing stays available.
+2. Choose a spare Bluetooth channel on the EM06 so the computer’s existing pairing stays available.
 3. Put the EM06 in pairing mode on that channel. It must advertise as `ProtoArc EM06`. Tap <kbd>FUNC</kbd> (`LL1`), then `LB2`.
 
 | Function key | Action |
@@ -52,6 +52,7 @@ Run the [guided physical tests](hardware-tests.md#repeat-the-physical-load-test)
 
 * In a blank editor with modifiers released, tap <kbd>FUNC</kbd> then `LT3` to check the dongle commit and <kbd>FUNC</kbd> then `LT4` to check both half batteries.
 * Tap <kbd>FUNC</kbd> then `LT2`. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).
+* Hold M0 and roll, then release and compare speed. Repeat with M3 for both scroll axes. Double-click each with the ball still, roll with the button released, then click once to unlock.
 * Check ordinary clicks, `M1` and `M2` separately and together, `M3` scrolling and `M5` click versus zoom.
 * From Base tap `M7`, type a number with the left hand, tap <kbd>NAV</kbd> then <kbd>Down</kbd> and enter another number. Tap `M7` to get back to Base.
 * Try typing <kbd>B</kbd>, then holding it and turning the left encoder. Check that <kbd>Alt</kbd> comes back up when you let go.

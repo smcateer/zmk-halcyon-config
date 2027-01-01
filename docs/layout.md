@@ -133,25 +133,27 @@ Note that for the app flipping, the sequence is
 
 ## Trackball integration
 
-My EM06 trackball connects to the dongle along with hte keyboard halves and button-presses are intercepted and interpreted by the dongle. Note that here are only 5 mouse buttons that you can assign on Protoarc Hub - but I have <kbd>M7</kbd> emitting <kbd>Ctrl</kbd> when pressed. The other two buttons <kbd>M0</kbd> and <kbd>M3</kbd> are handled by the trackball itself (DPI cycling and tap to drag, resp.)
+The EM06 sends eight button bits to the dongle using the [arctopro-hub profile](plumbing.md#button-assignments). These actions carry through all six layers.
 
 | Button | What I get |
 | --- | --- |
-| `M0` | Cycle DPI (handled by mouse)|
+| `M0` | Precision pointer, hold or double-click to lock |
 | `M1` / `M2` | Copy / paste, combo for a screenshot |
-| `M3` | Drag-scroll (handled by mouse) |
+| `M3` | Drag scroll, hold or double-click to lock |
 | `M4` | Right click |
 | `M5` | Middle click or hold and roll trackball up/down zoom |
 | `M6` | Left click |
 | `M7` | Toggle MNUM |
 
-Note that if you're setting one up, you need to use the following [assignments in ProtoArc Hub](plumbing.md#button-assignments) (which are intercepted and interpreted as button-presses by the dongle).
+### Precision and drag scroll
 
-At the moment, I haven't fully tapped into what's possible with this setup, but I have some [ideas](https://github.com/smcateer/zmk-halcyon-config/issues/31).
+Hold M0 and roll the ball for quarter-speed movement. Hold M3 and roll up or down to scroll vertically, left or right to scroll horizontally. Let go to return to ordinary movement. Small movements accumulate independently on each axis. The starting rate is 48 counts per full scroll detent.
+
+Double-click either button with the ball still to lock that function. Each press must be shorter than 280 ms, with at most 300 ms from the first release to the second press. Click once to unlock. Pressing the other function clears the previous lock. M5 zoom takes priority while held and the lock resumes on release. Disconnecting clears the lock.
+
+Avoid pressing M0 and M3 together, or M5 and M7 together. See [button tests](plumbing.md#button-assignments).
 
 ### Zoom
-
-Similar to the trackball's inbuilt drag-scroll (<kbd>M3</kbd>), I have <kbd>M5</kbd> set to a drag-zoom - but unlike the drag-scroll, this is handled by ZMK on the dongle.
 
 I quite like middle-clicking a tab to close it. I also quite like holding the middle button and rolling the ball to zoom. What I *don't* particularly want to do at the end of zooming a web page is close it.
 

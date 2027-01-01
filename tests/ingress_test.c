@@ -85,6 +85,18 @@ int main(void) {
     step();
     step();
     assert(clicks==1);
+    // A lock has no held edge left to cancel when the link drops.
+    uint8_t precise_down[7]={0x20};
+    for (int i=0;i<2;i++) {
+        assert(!em06_input_submit(precise_down,7,100+i*100,2));
+        assert(!em06_input_submit(up,7,130+i*100,2));
+        step();
+        step();
+    }
+    assert(kyria_state.locked.map && kyria_state.locked.position==M0);
+    em06_input_reset();
+    step();
+    assert(!kyria_state.locked.map && !kyria_state.pending_tap);
     puts("EM06 one-report scheduling, overflow, reset, stale reports and reconnect passed");
 }
 

@@ -14,7 +14,7 @@ Use one command from the repository root. For help, run:
 |---|---|---|
 | `--physical` | Keyboard and trackball physical load | Normal or replay |
 | `--functional` | Short guided functional checks | Normal or replay |
-| `--maps` | Mapping checks | Replay |
+| `--maps` | Mapping checks including M0 precision and M3 scroll | Replay |
 | `--smoke` | Replay smoke suite | Replay |
 | `--timing` (or `--diagnostics`) | Timing boundaries and USB capacity | Replay |
 | `--boundaries` | Ten rounds of timing boundaries | Replay |
@@ -111,6 +111,10 @@ sudo ./scripts/input_gaps.py --stress
 The stress suite is generated afresh for each run. It probes 279–281 ms home-row holds, 249–251 ms encoder taps, detents around release, all press/release orders for M4–M6, 125/500/1000 Hz motion plus typing, a seeded burst and 2000 NAV excursions. It can take several minutes. Compare actual injection times when a boundary test fails. Scheduled intervals are targets. Injection uses the system workqueue and shares time with synchronous USB submissions. Stress failures and Linux report combining are possible.
 
 This exercises the resolver, behaviour engine and host path. It bypasses the radios, physical switches and ingress queues. Run the mock overflow tests with `python3 tests/unified_test.py` and the guided routine for physical checks, especially the EM06 middle/side conflict. Reflash the ordinary image for everyday use.
+
+## Checking the eight-button profile
+
+Use the [arctopro-hub setup and verification steps](plumbing.md#button-assignments) to check the raw report first. Flash this branch’s replay image and run `sudo ./scripts/input_gaps.py --maps`. All ten cases should pass. The first four check M0 and M3 holds, signed motion, double-click locks and single-click release. Replay injects positions after HID decoding, so check the [physical controls](build.md#checking-the-build) on the ordinary image too.
 
 ## Checking the timing changes
 

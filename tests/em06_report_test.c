@@ -14,7 +14,7 @@ int main(void) {
     assert(sizeof(em06_report_map)==166);
     const uint8_t pnp[]={0x02,0xa7,0x25,0x67,0xfa,0,3};
     const uint8_t wrong_pnp[]={0x02,0xa7,0x25,0x67,0xfa,0,4};
-    const uint8_t hid_info[]={0xf1,1,0,3};
+    const uint8_t hid_info[]={0x11,1,0,3};
     assert(em06_pnp_matches(pnp,7));
     assert(!em06_pnp_matches(wrong_pnp,7));
     assert(!em06_pnp_matches(pnp,6));

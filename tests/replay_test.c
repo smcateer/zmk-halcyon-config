@@ -91,6 +91,19 @@ int main(void) {
     assert(state==RUNNING);
     for (now=0;now<=150;now++) tick(NULL);
     assert(state==DONE && turns==-1 && zoom==1 && !clicks && items[3].actual_us==100000);
+    for (int p=M0; p<=M3; p+=3) {
+        arm();
+        char cmd[32];
+        for (int i=0;i<4;i++) {
+            snprintf(cmd,sizeof(cmd),"+%d %d %d 0",i*40,1-i%2,p);
+            command(cmd);
+        }
+        command("RUN");
+        for (int i=0;i<=120;i++,now++) tick(NULL);
+        assert(state==DONE && kyria_state.locked.map);
+        command("CLEAR");
+        assert(state==READY && !kyria_state.locked.map);
+    }
     for (int test=0; test<3; test++) {
         arm();
         command("+0 1 65 0");

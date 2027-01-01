@@ -21,35 +21,23 @@ The same C initialisers are compiled twice. The [exporter](../scripts/export_map
 
 ## How lookup works
 
-* An omitted address inherits Base. An empty Base position is disabled. Use `none()` to mask an inherited binding. M0 and M3 are handled inside the trackball.
+* An omitted address inherits Base. An empty Base position is disabled. Use `none()` to mask an inherited binding.
 * `EL` and `ER` mean turns. `LD0` and `RD0` mean dial presses. `BALL`, `WHEEL` and `PAN` are independent inputs in one motion report.
 * A held map overrides only the addresses for which it supplies callbacks. Higher priority wins. Equal priorities favour the most recently armed map. A hold survives a mode change. At most eight overrides can be armed at once. Physical holds beyond that limit are swallowed until release.
 * `encoder_hold(B, apps)` uses the existing Studio encoder behaviour ID. ZMK arms the map on press. The first matching turn consumes the tap. Release ends the interaction, including Alt ownership. Changing the active layer does not select a different release behaviour.
 * `tap_or_hold(mouse(MB3), drag_zoom)` arms immediately before ZMK processes positions. A qualifying tap forwards a position press and release at release time. Its fallback uses the then-active ZMK binding (see [action lifecycle](https://github.com/smcateer/zmk-halcyon-config/issues/39)). A cancelled physical hold never synthesises a tap. Choose this form for a new held map. The default timeout is the encoder term. Zoom sets its own term.
 * A direct `action(fn)` on a position receives both edges, even if the layer or override changes. A direct action replaces the ZMK binding. Use `zmk(&some_behavior ...)` for an ordinary ZMK behaviour instead.
 
-## Try a precision modifier
-
-For an optional experiment, put these definitions after the other overrides in `config/interactions.c`. The example is disabled in the shipped map.
+## Precision and drag scroll
 
 ```c
-static void fine_pointer(struct context *c) {
-    consume_tap(c);
-    c->out->motion.x = kyria_scale_half(c->event.frame.x, &c->owner->x);
-    c->out->motion.y = kyria_scale_half(c->event.frame.y, &c->owner->y);
-}
-static const struct overlay precision = {
-    .map = { [BALL] = action(fine_pointer) }
-};
+[M0] = hold_lock(precise),
+[M3] = hold_lock(drag_scroll),
 ```
 
-Replace the Base M4 entry in `config/keymap.c` with
+Both overlays claim `BALL`. The resolver arms the overlay immediately, then checks for two short, unused taps on release. A locked map sits below held maps in lookup order. The exporter emits `&none` on Base because the resolver consumes these edges. Studio cannot change these compiled actions.
 
-```c
-[M4] = tap_or_hold(mouse(MB2), precision),
-```
-
-A short stationary tap right-clicks. Rolling consumes the click and halves displacement, preserving fractional travel across reports. A long stationary hold is silent. The callback expects an active owner, so use it only in an override. You can add `[ER] = action(scroll_fast)` to the same override. To try fast scrolling alone, bind `tap_or_hold(mouse(MB2), fast)`.
+Adjust `KYRIA_PRECISION_DIVISOR`, `KYRIA_SCROLL_COUNTS_PER_HALF_TICK` and `KYRIA_DOUBLE_CLICK_MS` in [settings.h](../config/settings.h). Use positive divisors. The scroll callback feeds the existing half-detent output path. Each gesture gets fresh signed remainders for both axes.
 
 ## Callback contract
 
@@ -81,6 +69,6 @@ sudo ./scripts/input_gaps.py --smoke
 sudo ./scripts/input_gaps.py --timing
 ```
 
-Expect 6 map cases, 10 original cases and 36 diagnostic cases. The timing suite is generated automatically on each invocation. Check actual hold durations when interpreting a failure. The old release-first path mistook the held key's own release for a second key, forcing a tap under the opposite-hand rule. The fork now handles self-release before recording positional triggers. The native regression runs the relevant fork code with a simulated scheduler. The hardware replay checks the full ZMK path.
+Expect 10 map cases, 10 original cases and 36 diagnostic cases. The timing suite is generated automatically on each invocation. Check actual hold durations when interpreting a failure. The old release-first path mistook the held key's own release for a second key, forcing a tap under the opposite-hand rule. The fork now handles self-release before recording positional triggers. The native regression runs the relevant fork code with a simulated scheduler. The hardware replay checks the full ZMK path.
 
 After replay, flash **kyria-dongle.uf2** from the same build and repeat the [guided physical checks](hardware-tests.md#repeat-the-physical-load-test). Check Studio, both encoders, ordinary clicks and zoom. Reflash the saved dongle image if you need to roll back. No bond reset is required.

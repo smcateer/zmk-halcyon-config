@@ -37,7 +37,7 @@ Columns are zero-counted from the outside in.
 
 Halcyon module inputs are `LD0`–`LD4` and `RD0`–`RD4` (`D0` is the encoder push on each half). The other eight are free.
 
-Mouse buttons are zero-counted from top left, clockwise. The side button is `M7`.
+Mouse buttons are zero-counted from top left, clockwise. The side button is `M7`. [Configure the eight-button profile with arctopro-hub](docs/plumbing.md#button-assignments) before using the new dongle image.
 
 The addresses, matrix positions and geometry are defined in [layout.json](config/layout.json). The [keymap](config/halcyon_kyria.keymap) uses these addresses without a prefix.
 

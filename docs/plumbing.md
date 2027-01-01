@@ -28,22 +28,42 @@ See [input ordering and recovery](unified.md#ordering-and-failure) and [how to t
 
 I've added eight dedicated positions for `M0`–`M7` after the 60 Halcyon positions. Count clockwise from the top left for `M0`–`M6`. `M7` is the side button. The eight unused Halcyon module inputs (`LD1`–`LD4` and `RD1`–`RD4`) are now free.
 
-Configure these required button assignments in **ProtoArc Hub** before pairing the trackball with the dongle. The ZMK decoder depends on these HID signals.
+I use [arctopro-hub](https://github.com/smcateer/arctopro-hub) to set up the EM06. ProtoArc Hub offers five mouse buttons. The trackball can actually send eight, including three bits the Bluetooth descriptor calls padding. The dongle reads the full byte from the seven-byte mouse report. The trackball keeps its existing firmware, sensor DPI and Bluetooth bonds.
 
-| Physical | EM06 Hub assignment | Position | Current Base action |
-|---|---|---|---|
-| `M0` top left outer | DPI cycle | 60 | Onboard DPI |
-| `M1` top left inner | Forward | 61 | `&em06_copy` (<kbd>Ctrl</kbd>+<kbd>C</kbd>) |
-| `M2` top right inner | Backward | 62 | `&em06_paste` (<kbd>Ctrl</kbd>+<kbd>V</kbd>) |
-| `M3` top right outer | Drag scroll | 63 | Onboard drag-scroll mode |
-| `M4` bottom right | Right click | 64 | Right click |
-| `M5` bottom centre | Wheel click | 65 | Middle tap / dongle zoom gesture |
-| `M6` bottom left | Left click | 66 | Left click |
-| `M7` side | <kbd>Ctrl</kbd> | 67 | Toggle mirrored numbers |
+| ID | HID button | Mask | Position | Dongle action |
+|---|---|---|---|---|
+| M0 | B6 | `0x20` | 60 | Precision |
+| M1 | B5 | `0x10` | 61 | Copy |
+| M2 | B4 | `0x08` | 62 | Paste |
+| M3 | B7 | `0x40` | 63 | Drag scroll |
+| M4 | B2 | `0x02` | 64 | Right click |
+| M5 | B3 | `0x04` | 65 | Middle click or zoom |
+| M6 | B1 | `0x01` | 66 | Left click |
+| M7 | B8 | `0x80` | 67 | Toggle mirrored numbers |
 
-So, somewhat perversely, if you want the side button to put numbers under your left hand, assign it <kbd>Ctrl</kbd> in ProtoArc Hub. That gives the dongle a signal it can recognise and translate into a press of `M7`. The [keymap](../config/halcyon_kyria.keymap) gets to decide what `M7` actually does.
+### Set up the EM06 on Linux
 
-`M0` and `M3` are dealt with internally by the EM06. I can see the results of changing DPI or going into drag-scroll, but I don't get an independent keypress for either. The other six buttons pass through to their Base bindings on every layer at present.
+Close ProtoArc Hub. Keep a spare pointer handy and use the USB configuration connection that works with Hub (wired or receiver, where supported). From the parent directory of this checkout, clone the companion repository once. If you already have it, just change into its directory.
+
+```sh
+git clone https://github.com/smcateer/arctopro-hub.git
+cd arctopro-hub
+sudo python3 em06-config.py inspect
+sudo python3 em06-config.py setup
+```
+
+Select the intended profile. I tested Hub profile **3** (device ID **2**). Check the proposed assignments against the table before confirming. The tool saves the previous assignments in its own `logs/` directory and verifies each write by readback. Keep the backup path for rollback. If you've been testing alternative assignments, run plain `setup` again without `--standard-buttons` or `--swap-m3-m7`.
+
+Switch the EM06 to a Bluetooth channel paired directly with the Linux computer. Leave the dongle pairing on its own channel. Run the following from `arctopro-hub` and follow the prompts.
+
+```sh
+sudo python3 em06-config.py verify
+sudo python3 em06-config.py verify-chords
+```
+
+Expect all eight individual presses and releases. The optional chord check found 26 of the 28 pairs working in the initial test. Avoid holding M0 with M3 or M5 with M7. Both pairs also failed in both orders with standard button assignments over USB and Bluetooth. The dongle cannot recover a withheld press.
+
+Return the EM06 to the dongle's Bluetooth channel and flash this branch's `kyria-dongle.uf2`. If already bonded, leave the pairing alone. Test M0 and M3 as described in [the layout](layout.md#trackball-integration). For rollback, reconnect the USB configuration interface, run `sudo python3 em06-config.py restore PATH_TO_BACKUP` with the saved backup from the desired profile and restore the matching dongle image.
 
 [Pairing instructions](build.md#pairing-the-trackball) · [What the buttons do](layout.md#trackball-integration)
 
@@ -51,12 +71,12 @@ So, somewhat perversely, if you want the side button to put numbers under your l
 
 I'd hoped to get eight independent button signals out of the EM06 and deal with their behaviour in ZMK. I set up temporary profiles in ProtoArc Hub and connected the trackball directly to a Linux computer, first using its USB receiver and then over BLE. I used `evtest --grab` on all the EM06 input devices, logging the timestamped key and relative motion events with `tee`. I tried pressing and releasing individual buttons, overlapping presses in both orders, rolling the ball and scrolling with buttons held. This was testing what the trackball sends, without any ZMK processing in the way.
 
-* The five native mouse button assignments work in combination. The BLE mouse report has five button bits, not eight.
+* The five native mouse button assignments work in combination. The descriptor advertises five button bits.
 * Mapping additional buttons to keyboard keys didn't get me independent presses. I tried modifiers, letters and function keys. A second keyboard assignment could be suppressed while the first was held. Sometimes the second press arrived as the first was released; a complete press and release could disappear altogether. Different macro configurations in ProtoArc Hub didn't get around this.
-* A single keyboard assignment works in combination with the native mouse buttons, with one rather odd exception. With the current assignments, `M5` and `M7` interfere with one another. In one BLE test the middle-button release arrived almost simultaneously with the <kbd>Ctrl</kbd> press, despite the physical middle button still being held. Holding the two together also blocked ball movement. Changing the side button to <kbd>F9</kbd> made no difference.
+* A single keyboard assignment works in combination with the native mouse buttons, with one rather odd exception. With the earlier Ctrl assignment, `M5` and `M7` interfere with one another. In one BLE test the middle-button release arrived almost simultaneously with the <kbd>Ctrl</kbd> press, despite the physical middle button still being held. Holding the two together also blocked ball movement. Changing the side button to <kbd>F9</kbd> made no difference.
 * Other combinations worked, including holding <kbd>Ctrl</kbd>, Left and Forward while rolling the ball, and holding all three of Left, Right and Middle while rolling the ball.
 
-So I've stuck with the assignments above: five mouse button signals and one keyboard signal, with DPI and drag-scroll dealt with on the trackball. I can use the six signals individually but can't rely on all six being independent in combination. The cause of the [middle and side-button interaction](https://github.com/smcateer/zmk-halcyon-config/issues/42) hasn't been established.
+The [middle and side-button interaction](https://github.com/smcateer/zmk-halcyon-config/issues/42) persisted after switching to eight mouse bits. This profile removes the need to encode any button as a keyboard modifier.
 
 ## Input positions
 
@@ -91,7 +111,7 @@ I tried delaying discovery and [following the order of operations in a Linux cap
 <details>
 <summary>Exactly what has to match before the dongle accepts input?</summary>
 
-Only the captured EM06 report profile is supported. Report-protocol payload lengths distinguish mouse (7 bytes), keyboard (8 bytes) and consumer (2 bytes), without report ID prefixes. Boot reports and consumer controls are ignored. The keyboard report supplies the side-button <kbd>Ctrl</kbd> signal. This is not a generic HID decoder.
+Only the captured EM06 report profile is supported. Report-protocol payload lengths distinguish mouse (7 bytes), keyboard (8 bytes) and consumer (2 bytes), without report ID prefixes. Boot reports and consumer controls are ignored. Keyboard reports no longer generate button edges. This is not a generic HID decoder.
 
 HID initialization waits for encryption and bonding, requests MTU 247, validates PnP ID, HID information, report references and lengths, confirms three CCC subscriptions and attempts to read the live report map. The live map has to match the embedded 166 bytes exactly. The captured-profile fallback is allowed only after four ATT 0x05 failures with zero bytes, the exact PnP/HID information match and successful preflight, subscriptions and bonded encryption. Partial or different descriptors are rejected. PnP/report checks are compatibility checks, not cryptographic authentication.
 
@@ -169,7 +189,7 @@ The [scroll patch](../patches/zmk/apply_scroll_resolution.py) changes how ZMK pr
 
 The [test workflow](../.github/workflows/em06-test.yml) contains the commands to run locally. It covers report decoding and gestures, bond compatibility, mirrored digits, mode transitions and keymap bindings, encoders and status output. For example, [the mirror test](../tests/mirror_digits_test.py) checks the digits. I still try a NAV excursion in the middle of entering a column of figures on the actual keyboard.
 
-The [render script](../scripts/render_kyria.py) turns the ZMK keymap into input for keymap-drawer. It includes the encoder push buttons and the trackball alongside both keyboard halves on every layer. The trackball's programmable buttons are drawn from the same keymap bindings as the keyboard. The two onboard controls and the ball itself are shown for context. The SVG is checked in alongside the keymap so the diagram can show what’s on the branch you’re looking at.
+The [render script](../scripts/render_kyria.py) turns the ZMK keymap into input for keymap-drawer. It includes the encoder push buttons and the trackball alongside both keyboard halves on every layer. The trackball's programmable buttons are drawn from the same keymap bindings as the keyboard. The renderer labels the two compiled ball overrides and shows the ball for context. The SVG is checked in alongside the keymap so the diagram can show what’s on the branch you’re looking at.
 
 [Drawing workflow](../.github/workflows/draw-kyria.yml) · [Rendered keymap](../diagrams/halcyon_kyria.svg)
 
