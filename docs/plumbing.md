@@ -20,7 +20,7 @@ See [input ordering and recovery](unified.md#ordering-and-failure) and [how to t
 
 ## Follow a keypress
 
-* I press <kbd>V</kbd>. The left half tells the dongle I've pressed `LT1`. Assuming I'm on Base, the dongle looks this up in the keymap and sends the computer a <kbd>V</kbd>. On FUNC the very same press starts typing a [status report](status.md).
+* I press <kbd>V</kbd>. The left half tells the dongle I've pressed `LT1`. Assuming I'm on Base, the dongle looks this up in the keymap and sends the computer a <kbd>V</kbd>. On FUNC the very same press starts typing the [performance report](status.md#how-is-input-performing).
 * I press <kbd>B</kbd>. Now it has to hang on a bit. If I turn the left encoder, the first click gets <kbd>Alt</kbd> down before sending <kbd>Tab</kbd>. Letting go of <kbd>B</kbd> releases <kbd>Alt</kbd>. A quick tap without turning gets me a <kbd>B</kbd>.
 * I press `M1` and `M2` together. As far as the keymap is concerned I've hit positions 61 and 62 within the combo timeout. The result is <kbd>Print Screen</kbd>. The interesting bit is how it came to be aware of positions 61 and 62 in the first place.
 
@@ -133,13 +133,13 @@ The dongle waits for both halves to be connected before trying to reconnect to a
 
 ## Battery monitoring
 
-ZMK already keeps track of the battery levels reported by the two halves. `LT1` is on the left, so the firmware uses the source of that keypress to identify which of the two readings belongs to the left half. A zero from this interface means there's no reading available. I wouldn't extrapolate from a couple of percentages to a date for changing the coin cells. The discharge curve isn't that obliging.
+ZMK already keeps track of the battery levels reported by the two halves. The battery key `LT4` is on the left, so the firmware uses the source of that keypress to identify which of the two readings belongs to the left half. A zero from this interface means there's no reading available. I wouldn't extrapolate from a couple of percentages to a date for changing the coin cells. The discharge curve isn't that obliging.
 
 The EM06 is a different proposition. For a while I was getting the occasional 0% from a trackball which, a few moments later, was quite confident it was 90% charged.
 
 The Battery Service (0x180f) and Battery Level characteristic (0x2a19) are optional. The host attempts discovery and a handle read, then Read By UUID if necessary. It subscribes when the characteristic is discovered and supports notifications. The test device returned 30% via UUID read without a discovered handle. The dongle rereads the battery 15 minutes after a confirmed sample, using the handle when available and falling back to a UUID read. A fresh notification also updates the cache. Disconnecting cancels scheduled reads and clears the cache.
 
-After a zero or failed read, the dongle retries after 5 seconds and again 30 seconds later. During confirmation `LT1` keeps the previous value, or shows `--%` if none exists. Three zero samples confirm an empty battery. Repeated notifications alone cannot confirm zero. If the attempts end without a confirmed sample, the reading becomes unavailable until the next refresh. `LT2` shows the source and age in seconds of the last confirmed sample, or `none` and `--` when unavailable. Battery errors do not prevent HID readiness or delete bonds.
+After a zero or failed read, the dongle retries after 5 seconds and again 30 seconds later. During confirmation `LT4` keeps the previous value, or shows `--%` if none exists. Three zero samples confirm an empty battery. Repeated notifications alone cannot confirm zero. If the attempts end without a confirmed sample, the reading becomes unavailable until the next refresh. `LT2` shows the source and age in seconds of the last confirmed sample, or `none` and `--` when unavailable. Battery errors do not prevent HID readiness or delete bonds.
 
 [How to read the battery diagnostics](status.md#flat-or-missing-battery-readings)
 

@@ -517,10 +517,10 @@
 
             bindings = <
                 &mode_toggle FUNC                                 // LT0
-                &kyria_status STATUS_FIRMWARE                     // LT1
+                &kyria_status STATUS_PERFORMANCE                  // LT1
                 &kyria_status STATUS_EM06                         // LT2
-                &kyria_status STATUS_PERFORMANCE                  // LT3
-                &none                                             // LT4
+                &kyria_status STATUS_FIRMWARE                     // LT3
+                &kyria_status STATUS_BATTERY                      // LT4
                 &none                                             // LT5
                 &kp INS                                           // RT5
                 &kp F7                                            // RT4

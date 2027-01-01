@@ -195,10 +195,10 @@ static const keymap_t num = {
 
 static const keymap_t func = {
     [LT0] = mode_toggle(FUNC),
-    [LT1] = zmk(&kyria_status STATUS_FIRMWARE),
+    [LT1] = zmk(&kyria_status STATUS_PERFORMANCE),
     [LT2] = zmk(&kyria_status STATUS_EM06),
-    [LT3] = zmk(&kyria_status STATUS_PERFORMANCE),
-    [LT4] = none(),
+    [LT3] = zmk(&kyria_status STATUS_FIRMWARE),
+    [LT4] = zmk(&kyria_status STATUS_BATTERY),
     [LT5] = none(),
 
     [RT5] = key(INS),

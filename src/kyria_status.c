@@ -10,11 +10,13 @@
 #define BAR_WIDTH 12
 
 static const char firmware_template[] =
-    "KYRIA\n"
+    "FIRMWARE\n"
     "Branch: %s\n"
     "Commit: %s\n"
-    "Built: %s\n"
-    "Battery:\n"
+    "Built: %s\n";
+
+static const char battery_template[] =
+    "BATTERY\n"
     "LEFT   [%s]  %s\n"
     "RIGHT  [%s]  %s\n"
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
@@ -24,7 +26,7 @@ static const char firmware_template[] =
 
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
 static const char em06_template[] =
-    "EM06 STATUS\n"
+    "EM06\n"
     "Stage: %s\n"
     "Bond: %u Link: %u\n"
     "Scan: %u Match: %u Conn: %u\n"
@@ -72,8 +74,11 @@ static struct battery_line battery_line(int pct) {
 
 int kyria_format_status(unsigned type, uint8_t source, char *out, size_t capacity) {
     if (!out || !capacity) return -EINVAL;
+    if (type == STATUS_FIRMWARE)
+        return snprintk(out, capacity, firmware_template, KYRIA_BUILD_BRANCH,
+                        KYRIA_BUILD_COMMIT, KYRIA_BUILD_TIME);
     if (type == STATUS_PERFORMANCE) {
-        int n = snprintk(out, capacity, "KYRIA PERFORMANCE\n");
+        int n = snprintk(out, capacity, "PERFORMANCE\n");
         if (n > 0 && (size_t)n < capacity)
             n += kyria_metrics(out+n, capacity-n);
         return n;
@@ -81,8 +86,8 @@ int kyria_format_status(unsigned type, uint8_t source, char *out, size_t capacit
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
     if (type == STATUS_EM06) return format_em06(out, capacity);
 #endif
-    // LT1 is on the left. Pairing order does not identify the two halves.
-    if (type != STATUS_FIRMWARE || source >= 2 || ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT != 2)
+    // LT4 is on the left. Pairing order does not identify the two halves.
+    if (type != STATUS_BATTERY || source >= 2 || ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT != 2)
         return -EINVAL;
     uint8_t left = 0, right = 0;
     zmk_split_central_get_peripheral_battery_level(source, &left);
@@ -93,8 +98,7 @@ int kyria_format_status(unsigned type, uint8_t source, char *out, size_t capacit
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
     struct battery_line m = battery_line(em06_get_battery().percentage);
 #endif
-    return snprintk(out, capacity, firmware_template, KYRIA_BUILD_BRANCH, KYRIA_BUILD_COMMIT,
-                    KYRIA_BUILD_TIME, l.bar, l.pct, r.bar, r.pct
+    return snprintk(out, capacity, battery_template, l.bar, l.pct, r.bar, r.pct
 #if IS_ENABLED(CONFIG_ZMK_BLE_MOUSE_HOST)
                     , m.bar, m.pct
 #endif

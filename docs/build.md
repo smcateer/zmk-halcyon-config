@@ -37,9 +37,10 @@ Read the [pairing limitations](plumbing.md#the-bluetooth-rabbit-hole) first. Pai
 
 | Function key | Action |
 |---|---|
-| `LT1` (01) | Build and battery status |
+| `LT1` (01) | Input performance |
 | `LT2` (02) | EM06 status |
-| `LT3` (03) | Input performance |
+| `LT3` (03) | Firmware build |
+| `LT4` (04) | Battery status |
 | `LB1` (25) | Unpair EM06 |
 | `LB2` (26) | Fresh EM06 pairing |
 
@@ -49,7 +50,7 @@ For an ordinary reconnect, wake both halves and give the bonded trackball time t
 
 Run the [guided physical tests](hardware-tests.md#repeat-the-physical-load-test) on either dongle image. After automatic replay, flash `kyria-dongle.uf2` from the same build to restore Studio. Leave compatible halves and bonds alone.
 
-* In a blank editor with modifiers released, tap <kbd>FUNC</kbd> then `LT1`. Check the dongle commit and both half batteries.
+* In a blank editor with modifiers released, tap <kbd>FUNC</kbd> then `LT3` to check the dongle commit and <kbd>FUNC</kbd> then `LT4` to check both half batteries.
 * Tap <kbd>FUNC</kbd> then `LT2`. Look for `ready` or `ready known map`. Roll the ball and check that the mouse report count increases on a second [printout](status.md).
 * Check ordinary clicks, `M1` and `M2` separately and together, `M3` scrolling and `M5` click versus zoom.
 * From Base tap `M7`, type a number with the left hand, tap <kbd>NAV</kbd> then <kbd>Down</kbd> and enter another number. Tap `M7` to get back to Base.

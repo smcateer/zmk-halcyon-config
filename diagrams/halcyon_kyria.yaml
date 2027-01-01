@@ -960,7 +960,7 @@
         "tl": "LT0"
       },
       {
-        "tap": "Status",
+        "tap": "Perf",
         "tl": "LT1"
       },
       {
@@ -968,11 +968,11 @@
         "tl": "LT2"
       },
       {
-        "tap": "Perf",
+        "tap": "FW",
         "tl": "LT3"
       },
       {
-        "tap": "–",
+        "tap": "Batt",
         "tl": "LT4"
       },
       {

@@ -4,30 +4,41 @@ I decided to put rotary encoders where the displays would otherwise go. I'm very
 
 As it happens, the keyboard has a perfectly good way of communicating with the computer. It can type.
 
-These three printouts are the only way I have of looking at the live state of the devices in normal use. They've been extraordinarily useful for testing and troubleshooting, particularly when trying to get the EM06 to talk to the dongle.
+These four printouts are the only way I have of looking at the live state of the devices in normal use. They've been extraordinarily useful for testing and troubleshooting, particularly when trying to get the EM06 to talk to the dongle.
 
 1. Put the cursor somewhere you don't mind having a small essay typed (I suggest a blank text editor).
-2. Release any modifiers. Tap <kbd>FUNC</kbd> (`LL1`) then `LT1` for the build and batteries, `LT2` for the trackball or `LT3` for input performance.
+2. Release any modifiers. Tap <kbd>FUNC</kbd> (`LL1`) then `LT4` for batteries, `LT3` for firmware, `LT2` for the trackball or `LT1` for input performance.
 3. If you've seen enough, start typing. A keypress interrupts a report. A button press the dongle sees will do the same. Moving the ball won't.
 
-The firmware and EM06 examples below are from an earlier build.
+The battery, firmware and EM06 examples below are from an earlier build, shown with the current report headings.
 
-## What did I just flash?
+## How much battery is left?
+
+<kbd>FUNC</kbd> then `LT4` shows the last known reading for each device.
 
 ```text
-KYRIA
-Branch: unified-input-layout
-Commit: ee46b56
-Built: 2026-12-28 16:06
-Battery:
+BATTERY
 LEFT   [##########--]  84%
 RIGHT  [##########--]  80%
 EM06   [#########---]  75%
 ```
 
+A reading of `--%` means it's unavailable. See [battery monitoring](plumbing.md#battery-monitoring) for how the readings are obtained and refreshed.
+
+## What did I just flash?
+
+<kbd>FUNC</kbd> then `LT3` prints the build details.
+
+```text
+FIRMWARE
+Branch: unified-input-layout
+Commit: ee46b56
+Built: 2026-12-28 16:06
+```
+
 That’s a real sample from my current branch at the time of writing. The build details identify the **dongle** firmware. They tell me nothing about [which build I last flashed on either half](https://github.com/smcateer/zmk-halcyon-config/issues/40). The build time is [Melbourne time](https://github.com/smcateer/zmk-halcyon-config/commit/9390d42a278bedaa8b1802c3345e4a7149996b30).
 
-This started life as two bars showing the state of the coin cells. It turns out that when you're flashing several versions of the firmware in an afternoon it's also quite useful to be able to establish which one you're testing.
+This started life as two bars showing the state of the coin cells. It turns out that when you're flashing several versions of the firmware in an afternoon it's also quite useful to be able to establish which one you're testing. I've separated the two reports so they're quick to read.
 
 The branch name is the one it was built on. Merging it into main doesn't retrospectively change the text in my keyboard.
 
@@ -36,7 +47,7 @@ The branch name is the one it was built on. Merging it into main doesn't retrosp
 Here's <kbd>FUNC</kbd> then `LT2` from the same build.
 
 ```text
-EM06 STATUS
+EM06
 Stage: ready
 Bond: 1 Link: 1
 Scan: 0 Match: 0 Conn: 2
@@ -105,10 +116,10 @@ An error or disconnect code can hang around after recovery. Both examples have `
 
 ## How is input performing?
 
-<kbd>FUNC</kbd> then `LT3` prints the queue and timing statistics accumulated since the dongle was booted. These were originally appended to the build and battery report. The following is a sample from the programmable-input experiment, shown in the new standalone format.
+<kbd>FUNC</kbd> then `LT1` prints the queue and timing statistics accumulated since the dongle was booted. These were originally appended to the build and battery report. The following is a sample from the programmable-input experiment, shown in the new standalone format.
 
 ```text
-KYRIA PERFORMANCE
+PERFORMANCE
 Q 1 Drop 0 USBerr 0 Free 1120
 us n p50 p95 p99 max
 ballQ 1788 32 62 62 62
@@ -128,7 +139,7 @@ inputUSB 2045 999 1500 2000 2808
 
 I started with [two battery bars](https://github.com/smcateer/zmk-halcyon-config/commit/e641a3cebdf5042b514080fc59d8912f44c8c3c2), then [added build details](https://github.com/smcateer/zmk-halcyon-config/commit/d1f4f3fa60dde450f3ed8a456a69454898f94abd). Trying to work out how far the trackball got through pairing led to [a second report](https://github.com/smcateer/zmk-halcyon-config/commit/65a2798c81055ca9f1982a94c830bd6aad9f644d). The [status refactor](https://github.com/smcateer/zmk-halcyon-config/commit/151bc1b3e564e316117bfe39fe7b844b10088097) separated taking a snapshot, formatting it and typing it.
 
-The [three reports](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. `LT2` shows the source and age of the last confirmed EM06 battery sample. None of the status keys requests a fresh Bluetooth reading.
+The [four reports](../src/kyria_status.c) share a [typing engine](../src/kyria_text.c) set to 5 ms down and 5 ms up. `LT2` shows the source and age of the last confirmed EM06 battery sample. None of the status keys requests a fresh Bluetooth reading.
 
 The formatter takes a snapshot and fills in the blanks. The typing code then has the fairly tedious job of turning that text into key presses and releases, including putting <kbd>Shift</kbd> down and getting it back up. This also means the character I get depends on the keyboard layout on the computer.
 
@@ -136,8 +147,8 @@ The formatter takes a snapshot and fills in the blanks. The typing code then has
 
 On `9159ebf` I repeatedly pressed <kbd>FUNC</kbd> then `LT1`, switched between the two reports mid-print and interrupted with ordinary typing. Each new report started immediately. The text already typed stayed in the editor. A one-shot <kbd>H</kbd> interrupted the report and moving the mouse didn’t.
 
-Spamming <kbd>FUNC</kbd>+`LT1` produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
+Spamming a status key produces quite a collection of partially typed reports. This is what I wanted. The alternative is to sit there waiting for the keyboard to finish everything I've asked it to type.
 
-Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify all three reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the reconnect.
+Run `python3 tests/status_test.py` for host tests with mock inputs. On the dongle, verify all four reports in a text editor. Check the bars for dropped characters, then interrupt during a bar with a letter and confirm it appears once with no stuck <kbd>Shift</kbd>. Repeat with a mouse click. Reconnect the EM06 and compare `LT2` source and age before and after the reconnect.
 
 [Plumbing](plumbing.md) · [Flashing and pairing](build.md)

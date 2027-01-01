@@ -44,7 +44,7 @@ assert resolve("NAV", ids["RT4"]) == "&enc ENC_MODE_RIGHT_NAV_PAGE HOME"
 assert resolve("SYM", ids["RT4"]) == "&kp LESS_THAN"
 assert resolve("MNUM", ids["LT4"]) == "&kp N7"
 assert resolve("NAV", ids["RM3"]) == "&kp DOWN"
-for addr, report in (("LT1", "FIRMWARE"), ("LT2", "EM06"), ("LT3", "PERFORMANCE")):
+for addr, report in (("LT1", "PERFORMANCE"), ("LT2", "EM06"), ("LT3", "FIRMWARE"), ("LT4", "BATTERY")):
     assert resolve("FUNC", ids[addr]) == "&kyria_status STATUS_" + report
 assert resolve("BASE", ids["LT3"]) == "&kp F"
 print("All thumb selectors, reset, M7, LT0, encoder routes and RT4 bindings passed")

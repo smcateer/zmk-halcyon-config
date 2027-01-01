@@ -56,8 +56,8 @@ def binding_label(binding):
     if behavior == "&trans":
         return {"tap": "▽", "type": "trans"}
     if behavior == "&kyria_status":
-        return {"tap": {"STATUS_FIRMWARE": "Status", "STATUS_EM06": "EM06",
-                        "STATUS_PERFORMANCE": "Perf"}[args[0]]}
+        return {"tap": {"STATUS_FIRMWARE": "FW", "STATUS_BATTERY": "Batt",
+                        "STATUS_EM06": "EM06", "STATUS_PERFORMANCE": "Perf"}[args[0]]}
     if behavior == "&zoom":
         return {"tap": "Ctrl+↑" if args[0] == "ZOOM_IN" else "Ctrl+↓", "hold": "Wheel"}
     if behavior == "&mouse_control":

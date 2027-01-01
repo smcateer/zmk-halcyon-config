@@ -4,7 +4,7 @@ config ZMK_BEHAVIOR_KYRIA_STATUS
     depends on DT_HAS_ZMK_BEHAVIOR_KYRIA_STATUS_ENABLED
     depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
     help
-      Types firmware, trackball and input performance diagnostics into the focused application.
+      Types battery, firmware, trackball and input performance diagnostics into the focused application.
 
 config ZMK_BEHAVIOR_KYRIA_ENCODER
     bool "Kyria encoder mode controller"
