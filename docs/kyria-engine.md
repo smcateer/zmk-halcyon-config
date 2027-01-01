@@ -6,9 +6,9 @@
 
 ## Where we're up to
 
-**Phase 0 · implementing.** The [rollback archive](baseline/290/README.md) and [behaviour inventory](baseline/290/behaviour.md) are complete. Criteria 0A and 0B have evidence. Device measurements for 0C remain open.
+**Phase 0 · testing.** The [rollback archive](baseline/290/README.md) and [behaviour inventory](baseline/290/behaviour.md) are complete. Criteria 0A and 0B have evidence. Device measurements for 0C remain open.
 
-**Next task · 0.3** Establish the build 290 hardware baseline. Verify the archived images, prepare the six [hardware routines](hardware-tests.md) from the reference revision and check for results tied to that build. Collect missing replay and physical reports, including the M5 reversal case, 280 ms boundary and free stack. Reuse the linked flash and RAM figures from 0.1. Keep build 289 results separate.
+**Next task · 0.3** Review the [build 290 hardware run](baseline/290/README.md#build-290-hardware-run) when Steve returns the six JSONL logs and two status printouts. The images and runner are verified. Keep 0C open until the device results have been checked and recorded.
 
 **Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 0.3.
 
@@ -53,9 +53,9 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 ## Phase 0 — Preserve the reference
 
-**Status** · implementing
+**Status** · testing
 
-**Next** · 0.3, establish the repeatable device baseline for build 290.
+**Next** · 0.3, check the 140 replay cases and ten guided steps against the pinned routines. Record the M5 reversal, 280 ms outcomes, movement, timing and resource measurements by image in the [run record](baseline/290/README.md#evidence-for-0c).
 
 ### Tasks
 
@@ -73,7 +73,9 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **0B evidence · 2027-01-01.** [Inventory and comparison cases](baseline/290/behaviour.md) and [438 assignment records](baseline/290/bindings.tsv) cover six maps, services, timings and cancellation. Checked all 408 position bindings against the ZMK keymap and all six maps in a host routing probe. Reference host regressions passed. [D1–D4](baseline/290/behaviour.md#intentional-corrections) record the reproduced LT5 cancellation, NAV and M0/M3 diagram drift and unused callback failures. No firmware changed or hardware was flashed.
 
-**0C evidence so far.** [Firmware 290](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243) and [host tests 111](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275070) passed. Steve confirmed browser zoom worked with sustained Ctrl. The earlier 139 passing replay cases and roughly 125 Hz movement observations were collected on build 289, before that fix. Build 290 added a twelfth maps case. Repeat it on the reference image.
+**0C evidence so far.** [Firmware 290](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243) and [host tests 111](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275070) passed. Steve confirmed browser zoom worked with sustained Ctrl. The earlier 139 passing replay cases and roughly 125 Hz movement observations were collected on build 289, before that fix. Build 290 added a twelfth maps case.
+
+**0.3 preparation · 2027-01-01.** Verified the archived ZIP and all four extracted images with `sha256sum -c`. At `b928478`, all six `scripts/input_gaps.py` routines passed `--check`. The host tests passed (`python3 tests/input_gaps_test.py`, 17 tests, and `python3 tests/replay_test.py`, 104 plans plus scheduler and cancellation checks). Linked flash and RAM are in the [manifest](baseline/290/README.md#provenance). No build 290 device logs or stack measurements were available.
 
 ## Phase 1 — Prove the ZMK boundary
 
@@ -204,3 +206,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-01 | 0 | Created `kyria-engine` from `b928478`. Verified the source revision and both successful Actions runs. Planning only. | 0.1, verify and preserve the rollback artifact |
 | 2027-01-01 | 0 | Preserved [build 290](baseline/290/README.md), checked all hashes and restored the source tag from its bundle. Remote tag publication pending. | 0.2, inventory all six maps, services, timings and divergences |
 | 2027-01-01 | 0 | Completed 0.2. Verified [six maps and four divergences](baseline/290/behaviour.md) against the pinned source. | 0.3, collect build 290 device evidence and stack headroom |
+| 2027-01-01 | 0 | Prepared [0.3 hardware checks](baseline/290/README.md#build-290-hardware-run) and verified the reference runner and images. | Review build 290 logs and status reports before closing 0C |

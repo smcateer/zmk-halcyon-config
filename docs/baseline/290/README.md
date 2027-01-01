@@ -23,6 +23,60 @@ Use [firmware.zip](firmware.zip) from this directory for rollback. This is the o
 2. Stop replay, close Studio and double-tap reset on the USB dongle. Copy only the verified **kyria-dongle.uf2** to its UF2 bootloader volume. Leave the halves, settings, Bluetooth bonds and EM06 profile alone.
 3. After reconnecting, open a blank editor and tap FUNC (LL1), then LT3. Check for `em06-eight-buttons` and `b928478`. Check typing from both halves, pointer movement and M5 zoom in a browser. If the revision differs, check the image and target device before changing any settings.
 
+## Build 290 hardware run
+
+**2027-01-01 · Ready for testing.** Use the two dongle images from the same verified ZIP above. Leave the halves and EM06 profile unchanged. The [runner guide](../../hardware-tests.md) contains earlier measurements from build 289. Keep those separate.
+
+From the repository root, create a fresh checkout for the runner and its logs. On Ubuntu the runner needs `python3-evdev` and `python3-serial`.
+
+```sh
+git fetch origin kyria-engine &&
+git worktree add --detach ../kyria-290 b92847846601019bdbbf0db6fa8b62c9f0f0d35a &&
+cd ../kyria-290
+```
+
+### Replay
+
+Flash **kyria-replay.uf2** on the dongle. Close Studio, start on Base and leave the ball still. Run one command at a time. Check the detected devices, press <kbd>Enter</kbd> and tap LT3 once when prompted. During replay another tap aborts the suite.
+
+```sh
+sudo ./scripts/input_gaps.py --maps
+sudo ./scripts/input_gaps.py --smoke
+sudo ./scripts/input_gaps.py --timing
+sudo ./scripts/input_gaps.py --stress
+```
+
+Keep the dongle powered between suites. Save all four JSONL reports before restoring the normal image. Record any resets, aborts or retries.
+
+### Normal operation
+
+Flash **kyria-dongle.uf2** on the dongle. In a blank editor tap FUNC (LL1) then LT3. Save the firmware report and check for `em06-eight-buttons` and `b928478`. Start on Base and follow each prompt.
+
+```sh
+sudo ./scripts/input_gaps.py --functional
+sudo ./scripts/input_gaps.py --physical
+```
+
+Keep rolling for the full interval of each physical step. Before restarting the dongle, tap FUNC then LT1 in the editor and save the [performance report](../../status.md#how-is-input-performing). Return both printouts and all six new `logs/*.jsonl` files, including failures. Identify any changes to the image sequence above.
+
+### Evidence for 0C
+
+| Image | Routine | Expected coverage | Device result |
+|---|---|---|---|
+| Replay | maps | 12 cases including M5 reversal | Pending |
+| Replay | smoke | 10 cases | Pending |
+| Replay | timing | 36 cases including 279, 280 and 281 ms holds | Pending |
+| Replay | stress | 82 cases | Pending |
+| Normal | functional | 5 guided steps | Pending |
+| Normal | physical | 5 guided steps with movement under load | Pending |
+
+When the reports arrive, record filenames and results by image. Use the linked flash and RAM figures in [Provenance](#provenance).
+
+- Compare inputs and event order with the pinned routines. With precision on, M5 holds Ctrl across wheel +1 and −1, releases it before V, then presses it again for the next wheel +1. After M5 release, movement (16, 8) gives (2, 1). A sustained zoom can produce many wheel events with one Ctrl press.
+- Separate the exact 280 ms results from either side. Check scheduled and actual injection offsets before attributing a difference to firmware.
+- Record the final metrics of each boot, including queue peak, drops, USB errors, free system workqueue stack in bytes and timing distributions in microseconds. Replay metrics accumulate across suites. Keep host output times and injection lateness separate from firmware timings.
+- Compare movement rate and p99 and maximum gaps for each load against rolling alone. Retain missed inputs and repeated attempts.
+
 ## Provenance
 
 - [Run 53119275243](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243), firmware artifact 18392868686, created 2027-01-01 at 09:30:17 UTC. The [archive SHA-256](archive.sha256) matches GitHub's artifact digest. [Image SHA-256 values](images.sha256) cover the extracted bytes.
