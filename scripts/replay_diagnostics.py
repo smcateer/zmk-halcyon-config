@@ -49,4 +49,4 @@ if __name__ == "__main__":
         cases.extend(boundaries(args.rounds))
     if args.only!="boundaries":
         cases.extend(capacity())
-    json.dump(cases,sys.stdout)
+    json.dump({"type": "timing", "cases": cases}, sys.stdout)

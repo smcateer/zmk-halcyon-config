@@ -41,5 +41,24 @@ def discover_halcyon(evdev, usb=None, by_id=Path("/dev/input/by-id")):
     pairs = [(k, m) for parent in matched for k in groups[parent][0] for m in groups[parent][1]]
     if len(pairs) != 1:
         raise ValueError(f"Found {len(pairs)} Halcyon keyboard/pointer pairs. "
-                         "Use input_gaps.py --list and supply explicit event paths.")
+                         "Use input_gaps.py --list and connect only the dongle being tested.")
     return list(dict.fromkeys(pairs[0]))
+
+
+def discover_replay_port(devices, dev_dir=Path("/dev")):
+    """Find the single USB CDC serial interface on the selected input device."""
+    parents = {usb_parent("input", path) for path in devices}
+    if len(parents) != 1:
+        raise ValueError("Keyboard and pointer must belong to the same USB dongle")
+    usb = parents.pop()
+    ports = []
+    for path in dev_dir.glob("ttyACM*"):
+        try:
+            if usb_parent("tty", path) == usb:
+                ports.append(str(path))
+        except ValueError:
+            continue
+    if len(ports) != 1:
+        raise ValueError(f"Found {len(ports)} serial ports on the Halcyon dongle. "
+                         "Check the USB connection and replay firmware.")
+    return ports[0]

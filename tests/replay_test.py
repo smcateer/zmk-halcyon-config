@@ -7,14 +7,17 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/"scripts"))
 import replay
+from hardware_spec import load_spec
 
-cases = replay.load(root/"routines/replay.json")
-cases += replay.load(root/"routines/maps.json")
+cases = replay.validate_cases(load_spec(root/"routines/replay.json")["cases"])
+cases += replay.validate_cases(load_spec(root/"routines/maps.json")["cases"])
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
     stress = path/"stress.json"
     stress.write_bytes(subprocess.check_output([sys.executable,root/"scripts/replay_stress.py"]))
-    cases += replay.load(stress)
+    stress_spec = load_spec(stress)
+    assert stress_spec["type"] == "stress"
+    cases += replay.validate_cases(stress_spec["cases"])
     for c in cases:
         rows = replay.compile_case(c)
         times = [r[0]*1000+15 for r in rows]

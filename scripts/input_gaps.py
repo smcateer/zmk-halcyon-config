@@ -1,4 +1,4 @@
-"""Summarise evtest output or run a guided Linux hardware test."""
+"""Run or check a Kyria hardware test spec, or summarise evtest from stdin."""
 import math
 import re
 import sys
@@ -9,6 +9,8 @@ import time
 from collections import Counter
 from contextlib import ExitStack
 from pathlib import Path
+from hardware_spec import ROOT, load_spec
+from halcyon_devices import discover_halcyon
 from input_capture import Reader, wait_for_release
 from result_log import open_result_log
 
@@ -36,8 +38,7 @@ def legacy():
         print(f"p{p} gap {gaps[math.ceil(p*len(gaps)/100)-1]:.3f} ms")
 
 
-def load_plan(path):
-    steps = json.loads(Path(path).read_text())
+def validate_steps(steps):
     if not isinstance(steps, list) or not steps:
         raise ValueError("Expected a nonempty array of steps")
     for i, s in enumerate(steps, 1):
@@ -159,52 +160,22 @@ def guide(reader, steps, out):
     return int(bool(failed))
 
 
-def main():
-    if len(sys.argv)>1 and sys.argv[1]=="--replay":
-        import replay
-        del sys.argv[1]
-        return replay.main()
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--list", action="store_true", help="list Linux input interfaces")
-    parser.add_argument("--check", metavar="PLAN", help="preview instructions offline")
-    parser.add_argument("--run", metavar="PLAN", help="run a JSON routine")
-    parser.add_argument("--out", type=Path, help="result file (default: logs/run-PLAN-TIMESTAMP.jsonl)")
-    parser.add_argument("devices", nargs="*", help="optional event paths (default: detect Halcyon)")
-    args = parser.parse_args()
-    if not sys.argv[1:]:
-        return legacy()
-    if args.check:
-        for i, step in enumerate(load_plan(args.check), 1):
-            print(i, step["prompt"])
-        return 0
-    if not args.list and not args.run:
-        parser.error("Use --run PLAN with optional event paths, --check PLAN or --list")
+def run_guided(steps, test_type):
     import evdev
-    if args.list:
-        for path in evdev.list_devices():
-            with ExitStack() as stack:
-                device = evdev.InputDevice(path)
-                stack.callback(device.close)
-                print(path, device.name, device.phys)
-        return 0
-    steps = load_plan(args.run)
-    if not args.devices:
-        from halcyon_devices import discover_halcyon
-        args.devices = discover_halcyon(evdev)
     with ExitStack() as stack:
         devices = []
-        for path in args.devices:
+        for path in discover_halcyon(evdev):
             device = evdev.InputDevice(path)
             stack.callback(device.close)
             print(path, device.name, device.phys)
             devices.append(device)
         keys = set().union(*(d.capabilities().get(evdev.ecodes.EV_KEY, []) for d in devices))
         if not {evdev.ecodes.KEY_ESC, evdev.ecodes.KEY_ENTER} <= keys:
-            parser.error("Include the keyboard interface for Esc and Enter")
+            raise ValueError("The Halcyon keyboard must supply Esc and Enter")
         print("Selected devices will be grabbed exclusively. Reports include key names.")
         input("Release all buttons. Press Enter to start or Ctrl+C to cancel. ")
         wait_for_release(devices)
-        out = stack.enter_context(open_result_log("run", args.run, args.out))
+        out = stack.enter_context(open_result_log(test_type))
         print(f"Saving results to {out.name}", flush=True)
         for device in devices:
             device.grab()
@@ -217,6 +188,45 @@ def main():
                     raise TimeoutError("Keep devices still during startup.")
         reader = Reader(devices, evdev.ecodes)
         return guide(reader, steps, out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("spec", nargs="?", type=Path, help="JSON test spec")
+    parser.add_argument("--list", action="store_true", help="list Linux input interfaces")
+    parser.add_argument("--check", action="store_true", help="validate and preview the spec offline")
+    args = parser.parse_args()
+    if not sys.argv[1:]:
+        return legacy()
+    if args.list:
+        if args.spec or args.check:
+            parser.error("--list is a standalone diagnostic")
+        import evdev
+        for path in evdev.list_devices():
+            with ExitStack() as stack:
+                device = evdev.InputDevice(path)
+                stack.callback(device.close)
+                print(path, device.name, device.phys)
+        return 0
+    if args.spec is None:
+        parser.error("Supply a JSON test spec")
+    spec = load_spec(args.spec)
+    if not args.check and Path.cwd().resolve() != ROOT:
+        raise ValueError("Run hardware tests from the repository root")
+    if "steps" in spec:
+        steps = validate_steps(spec["steps"])
+        if args.check:
+            for i, step in enumerate(steps, 1):
+                print(i, step["prompt"])
+            return 0
+        return run_guided(steps, spec["type"])
+    import replay
+    cases = replay.validate_cases(spec["cases"])
+    for case in cases:
+        print(case["name"], len(case["inputs"]), "inputs")
+    if args.check:
+        return 0
+    return replay.run(cases, spec["type"])
 
 
 if __name__ == "__main__":

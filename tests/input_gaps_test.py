@@ -14,8 +14,9 @@ sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
 import input_capture
 import result_log
+from hardware_spec import load_spec
 
-plan = g.load_plan(root / "routines/kyria.json")
+plan = g.validate_steps(load_spec(root / "routines/kyria.json")["steps"])
 
 
 class Feed:
@@ -38,37 +39,76 @@ class Test(unittest.TestCase):
             tmp = Path(tmp)
             log_dir = tmp / "logs"
             with patch.object(result_log, "LOG_DIR", log_dir), patch.object(result_log, "datetime") as clock:
-                clock.now.return_value = datetime(2027, 1, 1, 11, 3, 4, 123456)
-                expected = log_dir / "run-physical-load-20270101-110304-123456.jsonl"
-                with result_log.open_result_log("run", "routines/physical-load.json") as out:
+                clock.now.return_value = datetime(2027, 1, 1, 11, 26, 23)
+                expected = log_dir / "20270101112623-physical.jsonl"
+                with result_log.open_result_log("physical") as out:
                     self.assertEqual(Path(out.name), expected)
                     out.write('{"status":"pass"}\n')
                 self.assertEqual(expected.read_text(), '{"status":"pass"}\n')
                 self.assertEqual(expected.stat().st_mode & 0o777, 0o600)
                 with self.assertRaises(FileExistsError):
-                    result_log.open_result_log("run", "routines/physical-load.json")
-                clock.now.return_value = datetime(2027, 1, 1, 11, 3, 4, 123457)
-                with result_log.open_result_log("run", "routines/physical-load.json") as out:
-                    self.assertNotEqual(Path(out.name), expected)
-                with result_log.open_result_log("replay", "routines/maps.json") as out:
-                    self.assertEqual(Path(out.name), log_dir / "replay-maps-20270101-110304-123457.jsonl")
-                override = tmp / "custom" / "trial.jsonl"
-                with result_log.open_result_log("replay", "routines/maps.json", override) as out:
-                    self.assertEqual(Path(out.name), override)
-                with self.assertRaises(FileExistsError):
-                    result_log.open_result_log("replay", "routines/maps.json", override)
+                    result_log.open_result_log("physical")
+                with result_log.open_result_log("maps") as out:
+                    self.assertEqual(Path(out.name), log_dir / "20270101112623-maps.jsonl")
+                clock.now.return_value = datetime(2027, 1, 1, 11, 26, 24)
+                with result_log.open_result_log("physical") as out:
+                    self.assertEqual(Path(out.name), log_dir / "20270101112624-physical.jsonl")
                 self.assertEqual(expected.read_text(), '{"status":"pass"}\n')
 
     def test_offline_checks_do_not_create_logs(self):
-        import replay
         with TemporaryDirectory() as tmp:
             log_dir = Path(tmp) / "logs"
             with patch.object(result_log, "LOG_DIR", log_dir), redirect_stdout(io.StringIO()):
-                with patch.object(sys, "argv", [g.__file__, "--check", str(root/"routines/kyria.json")]):
+                with patch.object(sys, "argv", [g.__file__, str(root/"routines/kyria.json"), "--check"]):
                     self.assertEqual(g.main(), 0)
-                with patch.object(sys, "argv", [replay.__file__, str(root/"routines/replay.json"), "--check"]):
-                    self.assertEqual(replay.main(), 0)
+                with patch.object(sys, "argv", [g.__file__, str(root/"routines/replay.json"), "--check"]):
+                    self.assertEqual(g.main(), 0)
                 self.assertFalse(log_dir.exists())
+
+    def test_spec_dispatch(self):
+        import replay
+        with patch.object(g, "ROOT", Path.cwd().resolve()), redirect_stdout(io.StringIO()):
+            with patch.object(g, "run_guided", return_value=0) as guided:
+                with patch.object(sys, "argv", [g.__file__, str(root/"routines/physical-load.json")]):
+                    self.assertEqual(g.main(), 0)
+                guided.assert_called_once_with(load_spec(root/"routines/physical-load.json")["steps"], "physical")
+            with patch.object(replay, "run", return_value=0) as automatic:
+                with patch.object(sys, "argv", [g.__file__, str(root/"routines/maps.json")]):
+                    self.assertEqual(g.main(), 0)
+                automatic.assert_called_once_with(load_spec(root/"routines/maps.json")["cases"], "maps")
+
+    def test_invalid_spec_and_root(self):
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "spec.json"
+            for bad in [[], {"steps": []}, {"type": "../outside", "steps": []},
+                        {"type": "physical", "steps": [], "cases": []}, {"type": "", "cases": []}]:
+                p.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):
+                    load_spec(p)
+            with patch.object(g, "ROOT", Path(tmp)), patch.object(sys, "argv", [g.__file__, str(root/"routines/kyria.json")]):
+                with self.assertRaisesRegex(ValueError, "repository root"):
+                    g.main()
+
+    def test_replay_port_discovery(self):
+        import halcyon_devices as hd
+        with TemporaryDirectory() as tmp:
+            devdir = Path(tmp)
+            for name in ("ttyACM0", "ttyACM2", "ttyACM9"):
+                (devdir/name).touch()
+            def parent(kind, path):
+                if Path(path).name in ("event4", "event5", "ttyACM2"):
+                    return Path("selected")
+                if Path(path).name in ("event6", "ttyACM0"):
+                    return Path("other")
+                raise ValueError("No USB parent")
+            with patch.object(hd, "usb_parent", parent):
+                self.assertEqual(hd.discover_replay_port(["/dev/input/event4", "/dev/input/event5"], devdir),
+                                 str(devdir/"ttyACM2"))
+                with self.assertRaisesRegex(ValueError, "same USB"):
+                    hd.discover_replay_port(["/dev/input/event4", "/dev/input/event6"], devdir)
+                (devdir/"ttyACM2").unlink()
+                with self.assertRaisesRegex(ValueError, "Found 0 serial ports"):
+                    hd.discover_replay_port(["/dev/input/event4", "/dev/input/event5"], devdir)
 
     def test_left_alias(self):
         import replay

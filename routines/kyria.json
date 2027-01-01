@@ -1,7 +1,10 @@
-[
-  {"prompt":"Tap T (LM3), left click (M6), then right click (M4).","sequence":["KEY_T","BTN_LEFT","BTN_RIGHT"]},
-  {"prompt":"Tap V (LT1) then W (LT2) as quickly as possible. Aim for 100 ms or less.","sequence":["KEY_V","KEY_W"],"max_gap_ms":100},
-  {"prompt":"Tap middle (M5) without rolling the ball.","sequence":["BTN_MIDDLE"]},
-  {"prompt":"Rapidly alternate left click (M6) and T (LM3) for 3 seconds. Aim for at least five of each.","seconds":3,"minimum":{"BTN_LEFT":5,"KEY_T":5}},
-  {"prompt":"Keep rolling the ball while tapping T (LM3) for 5 seconds.","seconds":5,"minimum":{"MOVE":20,"KEY_T":5}}
-]
+{
+  "type": "functional",
+  "steps": [
+    {"prompt":"Tap T (LM3), left click (M6), then right click (M4).","sequence":["KEY_T","BTN_LEFT","BTN_RIGHT"]},
+    {"prompt":"Tap V (LT1) then W (LT2) as quickly as possible. Aim for 100 ms or less.","sequence":["KEY_V","KEY_W"],"max_gap_ms":100},
+    {"prompt":"Tap middle (M5) without rolling the ball.","sequence":["BTN_MIDDLE"]},
+    {"prompt":"Rapidly alternate left click (M6) and T (LM3) for 3 seconds. Aim for at least five of each.","seconds":3,"minimum":{"BTN_LEFT":5,"KEY_T":5}},
+    {"prompt":"Keep rolling the ball while tapping T (LM3) for 5 seconds.","seconds":5,"minimum":{"MOVE":20,"KEY_T":5}}
+  ]
+}

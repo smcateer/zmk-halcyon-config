@@ -8,10 +8,10 @@ On Ubuntu, install `python3-evdev` once. Keep the ball still until the first pro
 
 ```sh
 sudo apt install python3-evdev
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json
+sudo /usr/bin/python3 scripts/input_gaps.py routines/physical-load.json
 ```
 
-Physical tests and replay automatically save a fresh, timestamped JSONL file in the checkout's `logs/` directory (e.g. `logs/run-physical-load-20270101-110304-123456.jsonl`). The script creates the directory if needed and prints the exact filename before collecting input. Both `logs/` and `*.jsonl` files are ignored by Git. Use `--out logs/trial.jsonl` to specify a name instead; existing files are never overwritten. Run `mkdir -p logs` as your normal user first if you want to manage the local directory without sudo. Report files retain their private permissions (0600).
+The JSON specification is the only argument needed for a hardware test. The script selects guided testing or replay, detects the devices and creates `./logs/` if needed. Results are named `YYYYMMDDHHMMSS-type.jsonl` using the local start time and the specification's `type` (e.g. `logs/20270101112623-physical.jsonl`). The runner prints the filename before collecting input. Existing reports are never overwritten; if the same test type starts twice in one second, retry in the next second. Both `logs/` and `*.jsonl` files are ignored by Git. Run `mkdir -p logs` as your normal user first if you want to manage the local directory without sudo. Report files retain their private permissions (0600).
 
 Check the displayed device names and press <kbd>Enter</kbd>. Roll alone, then repeat while typing V/W, clicking and tapping T, and turning the right encoder. Finish with M5 zoom. Keep rolling for the full interval. If you lose your rhythm, press <kbd>R</kbd> at review to repeat the step. Press <kbd>Enter</kbd> to accept it. Use <kbd>Esc</kbd> during a step to record a missed input and <kbd>Q</kbd> at review to quit.
 
@@ -21,12 +21,12 @@ Compare each step with rolling alone in the same run. See the [January results](
 
 ```sh
 sudo apt install python3-evdev
-/usr/bin/python3 scripts/input_gaps.py --check routines/kyria.json
+/usr/bin/python3 scripts/input_gaps.py routines/kyria.json --check
 sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/kyria.json
+sudo /usr/bin/python3 scripts/input_gaps.py routines/kyria.json
 ```
 
-Both modes detect the Halcyon by USB product, interface name or /dev/input/by-id. Replay also matches the serial port. If detection is ambiguous, supply both event paths explicitly immediately after the plan filename. Check the printed names before hitting <kbd>Enter</kbd>. Only select the interfaces you intend to test. The script takes exclusive control of those interfaces while running so clicks and shortcuts don't reach the desktop. A second unselected keyboard can interrupt the foreground process with <kbd>Ctrl</kbd>+<kbd>C</kbd>. With no input a step times out after 20 seconds, then unattended review exits after 30 seconds.
+Both modes detect the Halcyon by USB product, interface name or /dev/input/by-id. Replay also matches the serial port. If detection is ambiguous, use `--list` to inspect the input interfaces and connect only the Halcyon dongle being tested. Check the printed names before hitting <kbd>Enter</kbd>. Only select the interfaces you intend to test. The script takes exclusive control of those interfaces while running so clicks and shortcuts don't reach the desktop. A second unselected keyboard can interrupt the foreground process with <kbd>Ctrl</kbd>+<kbd>C</kbd>. With no input a step times out after 20 seconds, then unattended review exits after 30 seconds.
 
 * Follow the prompt. Tap <kbd>Esc</kbd> (`LT0`) if nothing happened or you want to mark a failed attempt.
 * At the result, tap <kbd>Enter</kbd> (`LB0`) to advance, <kbd>R</kbd> to repeat or <kbd>Q</kbd> to exit. Release the controls before continuing. Only the last accepted attempt counts towards the final score.
@@ -35,13 +35,16 @@ Both modes detect the Halcyon by USB product, interface name or /dev/input/by-id
 
 ## Writing a routine
 
-Use a JSON array with one object per prompt. Duplicate a step to run it several times.
+Use a JSON object with a `type` (the log filename suffix) and a `steps` array containing one object per prompt. Duplicate a step to run it several times. The type is a lowercase identifier of up to 64 characters (letters, digits, hyphens and underscores, starting with a letter or digit).
 
 ```json
-[
-  {"prompt":"Tap V then W quickly.","sequence":["KEY_V","KEY_W"],"max_gap_ms":100},
-  {"prompt":"Spam left click and T for three seconds.","seconds":3,"minimum":{"BTN_LEFT":5,"KEY_T":5}}
-]
+{
+  "type": "physical",
+  "steps": [
+    {"prompt":"Tap V then W quickly.","sequence":["KEY_V","KEY_W"],"max_gap_ms":100},
+    {"prompt":"Spam left click and T for three seconds.","seconds":3,"minimum":{"BTN_LEFT":5,"KEY_T":5}}
+  ]
+}
 ```
 
 A sequence checks exact down-event order, ignoring releases and autorepeat. After the requested number of events it watches another 200 ms for extras. Optional `max_gap_ms` applies to every adjacent pair. An incomplete sequence waits for <kbd>Esc</kbd> or the timeout. The report includes observed order and inter-press gaps. Movement and scrolling are ignored unless named.
@@ -60,12 +63,10 @@ On Ubuntu, run from the checkout root.
 
 ```sh
 sudo apt install python3-serial python3-evdev
-ls -l /dev/serial/by-id/
-sudo /usr/bin/python3 scripts/input_gaps.py --list
-sudo /usr/bin/python3 scripts/input_gaps.py --replay routines/replay.json --port /dev/ttyACM0
+sudo /usr/bin/python3 scripts/input_gaps.py routines/replay.json
 ```
 
-Change the serial port if needed. The keyboard and pointer are detected automatically. Close Studio and any serial monitor. Use a spare text editor as a fallback and avoid sensitive applications. The suite emits real HID events. The runner checks for a common USB parent, opens the serial port exclusively and grabs the two input interfaces. If keyd already holds a grab, release it before testing. Return to Base and release all controls.
+The keyboard, pointer and replay serial port are detected automatically. The runner matches the serial port to the same USB dongle as the selected input interfaces and refuses an ambiguous match. Close Studio and any serial monitor. Use a spare text editor as a fallback and avoid sensitive applications. The suite emits real HID events. The runner checks for a common USB parent, opens the serial port exclusively and grabs the two input interfaces. If keyd already holds a grab, release it before testing. Return to Base and release all controls.
 
 Press <kbd>Enter</kbd> at the terminal prompt. Wait for the start message, then tap **`LT3`** (the <kbd>F</kbd> position) once without <kbd>FUNC</kbd>. Outside the armed session it follows the normal keymap (`F` on Base, [firmware status](status.md#what-did-i-just-flash) on FUNC). One tap authorises the whole suite. Leave the ball still. Another tap aborts, as do other physical key or button presses and turns. A missed heartbeat for 750 ms or a closed serial connection stops injection. The dongle releases owned positions and returns to Base. Deferred ZMK actions may still finish. Do not unplug during a shortcut. Reset the dongle if input state looks wrong. Only use the test image with a trusted host and trusted plans.
 
@@ -73,7 +74,7 @@ The runner uploads one case at a time to RAM. No rebuild is needed. It waits 600
 
 ### Writing and checking suites
 
-The top-level JSON array contains cases with a name, inputs and expected outputs. Times are integer milliseconds from the start of each case. Inputs with equal timestamps retain their listed order. The firmware allows up to 1024 events within 15 seconds per case and requires paired edges. See ALLOWED in [replay.py](../scripts/replay.py) for supported positions. Pairing and settings controls are excluded. The test image uses compiled bindings. Saved Studio overrides may differ.
+Use a JSON object with a `type` (e.g. `smoke`, `maps`, `timing` or `stress`) and a `cases` array, instead of `steps`. Each case has a name, inputs and expected outputs. The bundled replay specifications and both generators use this format. An old array-only spec needs this wrapper before it can be run. Times are integer milliseconds from the start of each case. Inputs with equal timestamps retain their listed order. The firmware allows up to 1024 events within 15 seconds per case and requires paired edges. See ALLOWED in [replay.py](../scripts/replay.py) for supported positions. Pairing and settings controls are excluded. The test image uses compiled bindings. Saved Studio overrides may differ.
 
 * `[0,"down","M5"]` and `[100,"up","M5"]` go through the resolver.
 * `[30,"move",0,-96]` injects signed x and y. `[40,"scroll",2,0]` sends vertical then horizontal source counts.
@@ -81,10 +82,10 @@ The top-level JSON array contains cases with a name, inputs and expected outputs
 * Expected output is ordered. Within one Linux SYN_REPORT frame, independent presses may swap order, as may independent releases. The comparison preserves press versus release order and duplicate counts. Use Linux key names, including releases. Wheel and pan use conventional detents, with high-resolution reports preferred. Autorepeat is ignored. Timing is diagnostic and does not decide pass/fail. USB events on different interfaces may arrive in a different order.
 
 ```sh
-python3 scripts/input_gaps.py --replay routines/replay.json --check
+python3 scripts/input_gaps.py routines/replay.json --check
 mkdir -p logs
 python3 scripts/replay_stress.py > logs/stress.json
-python3 scripts/input_gaps.py --replay logs/stress.json --check
+python3 scripts/input_gaps.py logs/stress.json --check
 python3 tests/replay_test.py
 ```
 
@@ -94,13 +95,13 @@ This exercises the resolver, behaviour engine and host path. It bypasses the rad
 
 ## Checking the timing changes
 
-Flash the new replay image and check the serial port. Start replay with LT3 when prompted. After replay, run the second command involving input_gaps for a separate physical check.
+Flash the new replay image. Start replay with LT3 when prompted. After replay, run the second command involving input_gaps for a separate physical check.
 
 ```sh
 mkdir -p logs
 python3 scripts/replay_diagnostics.py > logs/diagnostics.json
-sudo /usr/bin/python3 scripts/input_gaps.py --replay logs/diagnostics.json --port /dev/ttyACM0
-sudo /usr/bin/python3 scripts/input_gaps.py --run routines/physical-load.json
+sudo /usr/bin/python3 scripts/input_gaps.py logs/diagnostics.json
+sudo /usr/bin/python3 scripts/input_gaps.py routines/physical-load.json
 ```
 
 The generator runs five rounds of 30 holds each (150 total). At 249 ms the encoder keys should tap. At 250 and 251 ms they should stay silent. At 279 ms the home row should tap. At 280 and 281 ms it should produce modifiers. Use `--only boundaries --rounds 10` for a longer run. Check actual injection times before interpreting failures close to a deadline.

@@ -72,4 +72,4 @@ for block in range(10):
         expected.extend(tap("KEY_LEFT"))
     add(f"200 NAV excursions, block {block+1}",events,expected)
 
-json.dump(cases,sys.stdout)
+json.dump({"type": "stress", "cases": cases}, sys.stdout)

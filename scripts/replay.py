@@ -1,10 +1,8 @@
 """Upload bounded physical input cases, capture Linux outputs, compare and report."""
-from halcyon_devices import discover_halcyon, usb_parent
-import argparse
+from halcyon_devices import discover_halcyon, discover_replay_port
 import json
 import math
 import re
-import sys
 import time
 from contextlib import ExitStack
 from pathlib import Path
@@ -47,12 +45,13 @@ def compile_case(case):
     return rows
 
 
-def load(path):
-    cases = json.loads(Path(path).read_text())
+def validate_cases(cases):
     if not isinstance(cases, list) or not cases:
         raise ValueError("Expected a nonempty array")
     for case in cases:
-        if not case["name"].isprintable() or not isinstance(case["expected"], list):
+        if (not isinstance(case, dict) or not isinstance(case.get("name"), str)
+                or not case["name"].isprintable() or not isinstance(case.get("expected"), list)
+                or not isinstance(case.get("inputs"), list)):
             raise ValueError("Invalid case")
         compile_case(case)
     return cases
@@ -142,27 +141,14 @@ def run_case(link, capture, case):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", type=Path)
-    parser.add_argument("devices", nargs="*")
-    parser.add_argument("--port", default="/dev/ttyACM0")
-    parser.add_argument("--out", type=Path, help="result file (default: logs/replay-PLAN-TIMESTAMP.jsonl)")
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    cases = load(args.suite)
-    for case in cases:
-        print(case["name"], len(case["inputs"]), "inputs")
-    if args.check:
-        return 0
+def run(cases, test_type):
     import evdev
     import serial
+    paths = discover_halcyon(evdev)
+    serial_path = discover_replay_port(paths)
     with ExitStack() as stack:
-        usb = usb_parent("tty", args.port)
         devices = []
-        for path in args.devices or discover_halcyon(evdev, usb):
-            if usb_parent("input", path) != usb:
-                parser.error(f"{path} is on a different USB device to {args.port}")
+        for path in paths:
             d = evdev.InputDevice(path)
             stack.callback(d.close)
             print(path, d.name, d.phys)
@@ -170,10 +156,11 @@ def main():
         c = evdev.ecodes
         if not any(c.KEY_V in d.capabilities().get(c.EV_KEY, []) for d in devices) or not any(
                 c.BTN_LEFT in d.capabilities().get(c.EV_KEY, []) for d in devices):
-            parser.error("Select both keyboard and pointer")
+            raise ValueError("Replay requires both the Halcyon keyboard and pointer")
+        print(f"Replay serial interface: {serial_path}")
         input("Confirm these are the replay dongle interfaces. Base mode. Press Enter to grab. ")
         wait_for_release(devices)
-        port = stack.enter_context(serial.Serial(args.port, 115200, timeout=1.5,
+        port = stack.enter_context(serial.Serial(serial_path, 115200, timeout=1.5,
                                                 write_timeout=1, exclusive=True))
         port.dtr = True
         time.sleep(.25)
@@ -185,7 +172,7 @@ def main():
         if version == "KYRIA1":
             print("Legacy firmware. USB completion timing unavailable.")
         link.ask("STOP")
-        out = stack.enter_context(open_result_log("replay", args.suite, args.out))
+        out = stack.enter_context(open_result_log(test_type))
         print(f"Saving results to {out.name}", flush=True)
         for d in devices:
             d.grab()
@@ -226,7 +213,4 @@ def main():
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except (ValueError, KeyError, TypeError, OSError, KeyboardInterrupt, EOFError, ImportError) as exc:
-        sys.exit(f"Stopped. {exc}")
+    raise SystemExit("Run replay specs through scripts/input_gaps.py SPEC")

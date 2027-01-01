@@ -1,2 +1,23 @@
+# Local test output
 /logs/
 *.jsonl
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/.venv/
+/venv/
+
+# Local Zephyr/ZMK builds and firmware artifacts
+/build/
+/build-*/
+/.west/
+*.uf2
+*.hex
+*.bin
+*.elf
+*.map
+/firmware.zip
+/firmware-*.zip
