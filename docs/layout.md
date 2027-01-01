@@ -137,7 +137,7 @@ The EM06 sends eight button bits to the dongle using the [arctopro-hub profile](
 
 | Button | What I get |
 | --- | --- |
-| `M0` | Precision pointer, hold or double-click to lock |
+| `M0` | Toggle precision pointer (⅛ speed) |
 | `M1` / `M2` | Copy / paste, combo for a screenshot |
 | `M3` | Drag scroll, hold or double-click to lock |
 | `M4` | Right click |
@@ -147,9 +147,9 @@ The EM06 sends eight button bits to the dongle using the [arctopro-hub profile](
 
 ### Precision and drag scroll
 
-Hold M0 and roll the ball for quarter-speed movement. Hold M3 and roll up or down to scroll vertically, left or right to scroll horizontally. Let go to return to ordinary movement. Small movements accumulate independently on each axis. The starting rate is 48 counts per full scroll detent.
+Press M0 once for one-eighth speed and again for normal speed. It switches on button down. Holding it or letting go makes no further change. Hold M3 and roll up or down to scroll vertically, left or right to scroll horizontally. Let go to return to ordinary movement. Small movements accumulate independently on each axis. Each 24 counts produces a quarter-detent, or 96 counts per full detent.
 
-Double-click either button with the ball still to lock that function. Each press must be shorter than 280 ms, with at most 300 ms from the first release to the second press. Click once to unlock. Pressing the other function clears the previous lock. M5 zoom takes priority while held and the lock resumes on release. Disconnecting clears the lock.
+Double-click M3 with the ball still to lock scrolling. Each press must be shorter than 280 ms, with at most 300 ms from the first release to the second press. Click once to unlock. Pressing the other function clears the previous lock. M5 zoom takes priority while held and the lock resumes on release. Disconnecting clears the lock.
 
 Avoid pressing M0 and M3 together, or M5 and M7 together. See [button tests](plumbing.md#button-assignments).
 

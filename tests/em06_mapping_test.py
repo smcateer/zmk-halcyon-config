@@ -25,7 +25,7 @@ assert hid_map
 assert [positions[name.strip()] for name in hid_map[1].split(",")] == [66, 64, 65, 62, 61, 60, 63, 67]
 assert "r->modifiers" not in driver
 source = (root / "config/keymap.c").read_text()
-assert "[M0] = hold_lock(precise)" in source
+assert "[M0] = toggle_map(precise)" in source
 assert "[M3] = hold_lock(drag_scroll)" in source
 assert "[M5] = tap_or_hold(mouse(MB3), drag_zoom)" in (root / "config/keymap.c").read_text()
 

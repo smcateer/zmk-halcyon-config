@@ -42,6 +42,14 @@ int main(void) {
     a = kyria_motion_update(&m, false, 7, -5, 1, -1, 0);
     assert(a.x == 7 && a.y == -5 && a.wheel == 1 && a.pan == -1 && a.zoom_steps == 0);
     struct kyria_scroll_axis v = {0}, h = {0};
+    // Four separate M3 steps per detent, including on direction reversal.
+    struct kyria_scroll_axis drag={0};
+    for (int i=0;i<4;i++) {
+        assert(kyria_scroll_scale(&drag, 1, 4, 16, 1, 0)==4);
+        assert(kyria_scroll_scale(&drag, -1, 4, 16, 1, 0)==-4);
+    }
+    assert(kyria_scroll_scale(&drag, 2, 4, 16, 1, 0)==8);
+    for (int i=1;i<=4;i++) assert(kyria_scroll_scale(&drag, 1, 4, 1, 1, 0)==(i==4));
     // A full-resolution host gets half a detent per input count, on both axes.
     assert(kyria_scroll_scale(&v, 1, 2, 16, 1, 0) == 8);
     assert(kyria_scroll_scale(&h, -1, 2, 16, 1, 0) == -8);

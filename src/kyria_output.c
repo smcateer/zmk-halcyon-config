@@ -4,6 +4,7 @@
 #include <zephyr/input/input.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <zmk/ble_mouse_host.h>
+#include <zmk/kyria_scroll.h>
 #include "kyria_output.h"
 #include "kyria_zoom.h"
 
@@ -26,15 +27,15 @@ static void emit_zoom(int steps, uint32_t epoch) {
 }
 
 
-static int vertical, horizontal;
-void kyria_output_reset(void) { vertical = horizontal = 0; }
+static struct kyria_scroll_axis vertical, horizontal;
+void kyria_output_reset(void) { vertical = horizontal = (struct kyria_scroll_axis){0}; }
 
 void kyria_output_frame(struct kyria_motion_result m, uint32_t epoch) {
     if (epoch != em06_scroll_epoch()) return;
     if (m.zoom_steps) emit_zoom(m.zoom_steps, epoch);
 #if !IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-    m.wheel = kyria_scale_half(m.wheel, &vertical);
-    m.pan = kyria_scale_half(m.pan, &horizontal);
+    m.wheel = kyria_scroll_scale(&vertical, m.wheel, 4, 1, 0, epoch);
+    m.pan = kyria_scroll_scale(&horizontal, m.pan, 4, 1, 0, epoch);
 #endif
     emit_motion(m.x, m.y, m.wheel, m.pan);
 }

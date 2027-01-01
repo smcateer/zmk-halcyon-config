@@ -31,13 +31,13 @@ The same C initialisers are compiled twice. The [exporter](../scripts/export_map
 ## Precision and drag scroll
 
 ```c
-[M0] = hold_lock(precise),
+[M0] = toggle_map(precise),
 [M3] = hold_lock(drag_scroll),
 ```
 
-Both overlays claim `BALL`. The resolver arms the overlay immediately, then checks for two short, unused taps on release. A locked map sits below held maps in lookup order. The exporter emits `&none` on Base because the resolver consumes these edges. Studio cannot change these compiled actions.
+Both overlays claim `BALL`. M0 toggles the locked overlay on press. M3 arms its overlay immediately and checks for two short, unused taps on release. A locked map sits below held maps in lookup order. The exporter emits `&none` on Base because the resolver consumes these edges. Studio cannot change these compiled actions.
 
-Adjust `KYRIA_PRECISION_DIVISOR`, `KYRIA_SCROLL_COUNTS_PER_HALF_TICK` and `KYRIA_DOUBLE_CLICK_MS` in [settings.h](../config/settings.h). Use positive divisors. The scroll callback feeds the existing half-detent output path. Each gesture gets fresh signed remainders for both axes.
+Adjust `KYRIA_PRECISION_DIVISOR`, `KYRIA_SCROLL_COUNTS_PER_QUARTER_TICK` and `KYRIA_DOUBLE_CLICK_MS` in [settings.h](../config/settings.h). Use positive divisors. The scroll callback emits quarter-detents. Each physical wheel count contributes two of these units. Each gesture gets fresh signed remainders for both axes.
 
 ## Callback contract
 

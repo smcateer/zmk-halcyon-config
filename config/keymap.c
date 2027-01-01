@@ -62,7 +62,7 @@ static const keymap_t base = {
 
     [LD0] = key(LG(TAB)),
 
-    [M0] = hold_lock(precise),
+    [M0] = toggle_map(precise),
     [M1] = zmk(&em06_copy),
     [M2] = zmk(&em06_paste),
     [M3] = hold_lock(drag_scroll),

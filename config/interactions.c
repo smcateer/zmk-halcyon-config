@@ -3,8 +3,9 @@ static void pointer(struct context *c) {
     c->out->motion.x=c->event.frame.x;
     c->out->motion.y=c->event.frame.y;
 }
-static void wheel_vertical(struct context *c) { c->out->motion.wheel+=c->event.frame.wheel; }
-static void wheel_horizontal(struct context *c) { c->out->motion.pan+=c->event.frame.pan; }
+// Motion output uses quarter-detents. The physical wheel still sends half-detents.
+static void wheel_vertical(struct context *c) { c->out->motion.wheel+=2*c->event.frame.wheel; }
+static void wheel_horizontal(struct context *c) { c->out->motion.pan+=2*c->event.frame.pan; }
 static void swallow(struct context *c) { (void)c; }
 // Accumulate signed counts per gesture so slow rolls and reversals survive.
 static int roll(int delta, int *remainder, int divisor) {
@@ -21,8 +22,8 @@ static void fine_pointer(struct context *c) {
 static void roll_scroll(struct context *c) {
     struct interaction *i=c->owner;
     consume_tap(c);
-    c->out->motion.pan=roll(c->event.frame.x,&i->x,KYRIA_SCROLL_COUNTS_PER_HALF_TICK);
-    c->out->motion.wheel=roll(-c->event.frame.y,&i->y,KYRIA_SCROLL_COUNTS_PER_HALF_TICK);
+    c->out->motion.pan=roll(c->event.frame.x,&i->x,KYRIA_SCROLL_COUNTS_PER_QUARTER_TICK);
+    c->out->motion.wheel=roll(-c->event.frame.y,&i->y,KYRIA_SCROLL_COUNTS_PER_QUARTER_TICK);
 }
 static void zoom_ball(struct context *c) {
     if (!c->owner) return;
@@ -51,7 +52,7 @@ rotation(nav_pages,ENC_MODE_RIGHT_NAV_PAGE)
 // Overrides only claim the addresses listed. Higher priority wins, then newest.
 #define action(fn) { .handle=fn, .explicit_binding=true }
 static const struct overlay precise = {
-    .lockable=true, .term=KYRIA_MIDDLE_TAP_MS, .map={ [BALL]=action(fine_pointer) }
+    .map={ [BALL]=action(fine_pointer) }
 };
 static const struct overlay drag_scroll = {
     .lockable=true, .term=KYRIA_MIDDLE_TAP_MS, .map={ [BALL]=action(roll_scroll) }

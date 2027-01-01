@@ -43,13 +43,13 @@ def listener(s):
         return;
     }
 
-    // EM06 reports raw counts, each representing half a conventional detent.
+    // The EM06 resolver emits quarter-detents for both axes.
     // Other sources (including encoder scroll) retain their old whole ticks.
     bool em06 = false;
 #if DT_NODE_HAS_STATUS(DT_NODELABEL(mouse_host), okay)
     em06 = evt->dev == DEVICE_DT_GET(DT_NODELABEL(mouse_host));
 #endif
-    evt->value = kyria_scroll_scale(axis, evt->value, em06 ? 2 : 1,
+    evt->value = kyria_scroll_scale(axis, evt->value, em06 ? 4 : 1,
                                    multiplier, zmk_endpoint_instance_to_index(endpoint),
                                    em06 ? em06_scroll_epoch() : 0);
 }

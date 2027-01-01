@@ -39,7 +39,7 @@ int main(void) {
     struct kyria_input frame={.kind=KY_FRAME,.frame={7,-96,1,-1},.at=10};
     for (layer=0; layer<6; layer++) {
         struct kyria_motion_result m=kyria_dispatch(frame).motion;
-        assert(m.x==7 && m.y==-96 && m.wheel==1 && m.pan==-1);
+        assert(m.x==7 && m.y==-96 && m.wheel==2 && m.pan==-2);
         edge(M5,true,0,false);
         m=kyria_dispatch(frame).motion;
         assert(!m.x && !m.y && !m.wheel && !m.pan && m.zoom_steps==1);
@@ -57,10 +57,15 @@ int main(void) {
         edge(M0,true,1000,false);
         struct kyria_motion_result m=kyria_dispatch(roll).motion;
         assert(!m.x && !m.y);
+        edge(M0,false,1050,false);
+        roll.frame.x=5;
+        roll.frame.y=-5;
         m=kyria_dispatch(roll).motion;
         assert(m.x==1 && m.y==-1);
-        edge(M0,false,1050,false);
-        assert(!kyria_state.pending_tap);
+        assert(kyria_state.locked.map && !kyria_state.pending_tap);
+        edge(M0,true,1060,false);
+        assert(kyria_dispatch(roll).motion.x==5);
+        edge(M0,false,1070,false);
         edge(M3,true,1100,false);
         roll.frame.x=-48;
         roll.frame.y=-24;
@@ -71,14 +76,14 @@ int main(void) {
         for (int p=M0; p<=M3; p+=3) {
             edge(p,true,1300,false);
             edge(p,false,1330,false);
-            edge(p,true,1631,false); // Too late to lock
+            edge(p,true,1631,false); // M3 misses the lock window, M0 toggles off
             edge(p,false,1660,false);
             assert(!kyria_state.locked.map);
             edge(p,true,1960,false);
             edge(p,false,1990,false);
             assert(kyria_state.locked.map && !kyria_neutral());
             m=kyria_dispatch(roll).motion;
-            if (p==M0) assert(m.x==-12 && m.y==-6);
+            if (p==M0) assert(m.x==-6 && m.y==-3);
             else assert(m.wheel==1 && m.pan==-2 && !m.x && !m.y);
             edge(M5,true,2000,false);
             assert(kyria_dispatch(frame).motion.zoom_steps==1);
@@ -92,7 +97,7 @@ int main(void) {
     assert(presses==6 && releases==6);
     layer=0;
     edge(M0,true,0,false); edge(M0,false,20,false);
-    edge(M0,true,50,false); edge(M0,false,70,false);
+    assert(kyria_state.locked.map);
     edge(M3,true,90,false);
     assert(!kyria_state.locked.map);
     edge(M3,false,100,true);

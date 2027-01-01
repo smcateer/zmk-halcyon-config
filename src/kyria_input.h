@@ -41,7 +41,7 @@ typedef void (*handler_t)(struct context *);
 struct binding {
     handler_t handle;
     const struct overlay *hold;
-    bool explicit_binding;
+    bool explicit_binding, toggle;
 };
 typedef struct binding keymap_t[INPUT_COUNT];
 struct overlay {
@@ -147,6 +147,14 @@ static inline struct decision resolve_input(struct resolver *s, const struct rou
             s->pressed_at[p]=e.at;
             struct binding b=lookup(&c,r,s,p);
             if (s->tap_position!=p) s->pending_tap=false;
+            if (b.toggle) {
+                bool off=s->locked.map && s->locked.position==p;
+                s->locked=(struct interaction){0};
+                if (!off) s->locked=(struct interaction){.position=p,.map=b.hold};
+                s->pending_tap=false;
+                s->release[p]=ignore_position;
+                return d;
+            }
             if (b.hold) {
                 if (b.hold->lockable && s->locked.map) {
                     bool unlocking=s->locked.position==p;

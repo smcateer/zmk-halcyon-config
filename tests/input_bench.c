@@ -38,7 +38,7 @@ static __attribute__((noinline)) unsigned run(int routed, int mixed, int batch) 
             sum+=digest(resolve_input(&state,&layout_routes,e).motion);
         } else {
             sum+=digest(kyria_motion_update(&gesture,zoom,e.frame.x,e.frame.y,
-                                         e.frame.wheel,e.frame.pan,e.at));
+                                         2*e.frame.wheel,2*e.frame.pan,e.at));
         }
     }
     elapsed[routed][batch]=ns()-t;

@@ -6,6 +6,7 @@
 #define key(...) zmk()
 #define mouse(...) zmk()
 #define none() zmk()
+#define toggle_map(overlay) { .explicit_binding=true, .hold=&overlay, .toggle=true }
 #define hold_lock(overlay) { .explicit_binding=true, .hold=&overlay }
 #define sk(...) zmk()
 #define mode(...) zmk()
@@ -28,6 +29,7 @@ static const struct routes layout_routes={maps, sizeof(maps)/sizeof(*maps)};
 #undef mode
 #undef sk
 #undef hold_lock
+#undef toggle_map
 #undef none
 #undef mouse
 #undef key

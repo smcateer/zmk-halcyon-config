@@ -94,7 +94,7 @@ int main(void) {
     for (int p=M0; p<=M3; p+=3) {
         arm();
         char cmd[32];
-        for (int i=0;i<4;i++) {
+        for (int i=0;i<(p==M0 ? 2 : 4);i++) {
             snprintf(cmd,sizeof(cmd),"+%d %d %d 0",i*40,1-i%2,p);
             command(cmd);
         }

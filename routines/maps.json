@@ -2,24 +2,29 @@
   "type": "maps",
   "cases": [
     {
-      "name": "Precision hold, signed residuals and release",
-      "inputs": [[0,"down","M0"],[30,"move",3,-3],[60,"move",5,-5],[90,"up","M0"],[150,"move",8,-8]],
-      "expected": [["move",2,-2],["move",8,-8]]
+      "name": "Precision persists after long press and retains signed residuals",
+      "inputs": [[0,"down","M0"],[30,"move",3,-3],[400,"up","M0"],[450,"move",5,-5],[500,"down","M0"],[550,"up","M0"],[600,"move",8,-8]],
+      "expected": [["move",1,-1],["move",8,-8]]
     },
     {
-      "name": "Precision double tap locks, single tap unlocks",
-      "inputs": [[0,"down","M0"],[50,"up","M0"],[130,"down","M0"],[180,"up","M0"],[310,"move",16,8],[400,"down","M0"],[450,"up","M0"],[550,"move",16,8]],
-      "expected": [["move",4,2],["move",16,8]]
+      "name": "Precision toggles on each press",
+      "inputs": [[0,"down","M0"],[50,"up","M0"],[90,"move",16,8],[130,"down","M0"],[180,"up","M0"],[550,"move",16,8]],
+      "expected": [["move",2,1],["move",16,8]]
     },
     {
       "name": "Drag scroll hold, vertical and horizontal",
-      "inputs": [[0,"down","M3"],[30,"move",0,-48],[80,"move",-48,0],[150,"up","M3"],[200,"move",8,4]],
+      "inputs": [[0,"down","M3"],[30,"move",0,-96],[80,"move",-96,0],[150,"up","M3"],[200,"move",8,4]],
       "expected": [["wheel",1],["pan",-1],["move",8,4]]
     },
     {
       "name": "Scroll double tap locks, single tap unlocks",
-      "inputs": [[0,"down","M3"],[50,"up","M3"],[130,"down","M3"],[180,"up","M3"],[310,"move",0,48],[400,"down","M3"],[450,"up","M3"],[550,"move",0,48]],
+      "inputs": [[0,"down","M3"],[50,"up","M3"],[130,"down","M3"],[180,"up","M3"],[310,"move",0,96],[400,"down","M3"],[450,"up","M3"],[550,"move",0,48]],
       "expected": [["wheel",-1],["move",0,48]]
+    },
+    {
+      "name": "High-resolution M3 sends four distinct quarter-detents on each axis",
+      "inputs": [[0,"down","M3"],[50,"move",0,-24],[100,"move",0,-24],[150,"move",0,-24],[200,"move",0,-24],[250,"move",-24,0],[300,"move",-24,0],[350,"move",-24,0],[400,"move",-24,0],[450,"up","M3"]],
+      "expected": [["wheel",0.25],["wheel",0.25],["wheel",0.25],["wheel",0.25],["pan",-0.25],["pan",-0.25],["pan",-0.25],["pan",-0.25]]
     },
     {
       "name": "Home row at the deadline",
