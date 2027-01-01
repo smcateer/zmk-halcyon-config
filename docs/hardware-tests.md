@@ -32,7 +32,7 @@ sudo apt install python3-evdev
 sudo ./scripts/input_gaps.py --physical
 ```
 
-The test option is the only argument needed for a standard hardware test. The script selects guided testing or replay, detects the devices and creates `./logs/` if needed. Results are named `YYYYMMDDHHMMSS-type.jsonl` using the local start time and the specification's `type` (e.g. `logs/20270101112623-physical.jsonl`). The runner prints the filename before collecting input. Existing reports are never overwritten; if the same test type starts twice in one second, retry in the next second. Both `logs/` and `*.jsonl` files are ignored by Git. Run `mkdir -p logs` as your normal user first if you want to manage the local directory without sudo. Report files retain their private permissions (0600).
+The test option is the only argument needed for a standard hardware test. The script selects guided testing or replay, detects the devices and creates `./logs/` if needed. Results are named `YYYYMMDDHHMMSS-type.jsonl` using the local start time and the specification's `type` (e.g. `logs/20270101112623-physical.jsonl`). The runner prints the filename before collecting input. Existing reports are never overwritten; if the same test type starts twice in one second, retry in the next second. Both `logs/` and `*.jsonl` files are ignored by Git. When invoked with sudo, the runner gives new logs and any root-owned log directory to the invoking user. Reports retain their private permissions (0600) and can be read without sudo. Existing report files are left unchanged.
 
 Check the displayed device names and press <kbd>Enter</kbd>. Roll alone, then repeat while typing V/W, clicking and tapping T, and turning the right encoder. Finish with M5 zoom. Keep rolling for the full interval. If you lose your rhythm, press <kbd>R</kbd> at review to repeat the step. Press <kbd>Enter</kbd> to accept it. Use <kbd>Esc</kbd> during a step to record a missed input and <kbd>Q</kbd> at review to quit.
 
@@ -51,7 +51,7 @@ Both modes detect the Halcyon by USB product, interface name or /dev/input/by-id
 
 * Follow the prompt. Tap <kbd>Esc</kbd> (`LT0`) if nothing happened or you want to mark a failed attempt.
 * At the result, tap <kbd>Enter</kbd> (`LB0`) to advance, <kbd>R</kbd> to repeat or <kbd>Q</kbd> to exit. Release the controls before continuing. Only the last accepted attempt counts towards the final score.
-* Each attempt is saved immediately as one JSON line, including retries. Reports contain observed key names and counts, so avoid typing anything private. With sudo the file belongs to root. Use `sudo cat` with the filename printed by the script. No coordinates or raw event stream are saved.
+* Each attempt is saved immediately as one JSON line, including retries. Reports contain observed key names and counts, so avoid typing anything private. Read the file normally using the filename printed by the script. No coordinates or raw event stream are saved.
 * Exit codes are 0 for all accepted steps passing, 1 for failure or error, and 2 for a manual quit or invalid command line.
 
 ## Writing a routine
@@ -91,7 +91,7 @@ The keyboard, pointer and replay serial port are detected automatically. The run
 
 Press <kbd>Enter</kbd> at the terminal prompt. Wait for the start message, then tap **`LT3`** (the <kbd>F</kbd> position) once without <kbd>FUNC</kbd>. Outside the armed session it follows the normal keymap (`F` on Base, [firmware status](status.md#what-did-i-just-flash) on FUNC). One tap authorises the whole suite. Leave the ball still. Another tap aborts, as do other physical key or button presses and turns. A missed heartbeat for 750 ms or a closed serial connection stops injection. The dongle releases owned positions and returns to Base. Deferred ZMK actions may still finish. Do not unplug during a shortcut. Reset the dongle if input state looks wrong. Only use the test image with a trusted host and trusted plans.
 
-The runner uploads one case at a time to RAM. No rebuild is needed. It waits 600 ms for typing suppression to expire and captures for another 450 ms after the final injection. Each completed case gets one line in the report, including scheduled events, actual injection offsets in microseconds, lateness percentiles, observed Linux outputs and relative output times. The final line contains cumulative dongle metrics. The runner prints the report filename; use `sudo cat` or `sudo chown "$USER"` with that filename to retrieve it.
+The runner uploads one case at a time to RAM. No rebuild is needed. It waits 600 ms for typing suppression to expire and captures for another 450 ms after the final injection. Each completed case gets one line in the report, including scheduled events, actual injection offsets in microseconds, lateness percentiles, observed Linux outputs and relative output times. The final line contains cumulative dongle metrics. The runner prints the report filename. It belongs to the invoking user and can be read without sudo.
 
 ### Writing and checking suites
 

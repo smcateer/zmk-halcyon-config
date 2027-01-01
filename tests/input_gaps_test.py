@@ -1,5 +1,7 @@
 import io
 import json
+import os
+import stat
 from pathlib import Path
 import subprocess
 import sys
@@ -54,6 +56,49 @@ class Test(unittest.TestCase):
                 with result_log.open_result_log("physical") as out:
                     self.assertEqual(Path(out.name), log_dir / "20270101112624-physical.jsonl")
                 self.assertEqual(expected.read_text(), '{"status":"pass"}\n')
+
+    def test_sudo_log_ownership(self):
+        with TemporaryDirectory() as tmp:
+            log_dir = Path(tmp) / "logs"
+            changes = []
+            real_fstat = os.fstat
+
+            def record_chown(fd, uid, gid):
+                changes.append((stat.S_ISDIR(real_fstat(fd).st_mode), uid, gid))
+
+            with patch.object(result_log, "LOG_DIR", log_dir), \
+                 patch.dict(os.environ, {"SUDO_UID": "1234", "SUDO_GID": "5678"}), \
+                 patch.object(os, "geteuid", return_value=0), \
+                 patch.object(os, "fstat", return_value=type("Stat", (), {"st_uid": 0})()), \
+                 patch.object(os, "fchown", side_effect=record_chown):
+                with result_log.open_result_log("physical") as out:
+                    out.write("{}\n")
+                self.assertEqual(changes, [(True, 1234, 5678), (False, 1234, 5678)])
+                changes.clear()
+                # An existing directory owned by the user need not be changed.
+                with patch.object(os, "fstat", return_value=type("Stat", (), {"st_uid": 1234})()):
+                    with result_log.open_result_log("smoke"):
+                        pass
+                self.assertEqual(changes, [(False, 1234, 5678)])
+                changes.clear()
+                with patch.object(os, "geteuid", return_value=1234):
+                    with result_log.open_result_log("maps"):
+                        pass
+                self.assertEqual(changes, [])
+                with patch.dict(os.environ, {}, clear=True):
+                    with result_log.open_result_log("timing"):
+                        pass
+                self.assertEqual(changes, [])
+
+    def test_log_directory_symlink_rejected(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "actual").mkdir()
+            (root / "logs").symlink_to(root / "actual", target_is_directory=True)
+            with patch.object(result_log, "LOG_DIR", root / "logs"):
+                with self.assertRaises(OSError):
+                    result_log.open_result_log("physical")
+            self.assertEqual(list((root / "actual").iterdir()), [])
 
     def test_offline_checks_do_not_create_logs(self):
         with TemporaryDirectory() as tmp:
