@@ -204,12 +204,14 @@ def main():
             flags.append("--diagnostics")
         selection.add_argument(*flags, dest="suite", action="store_const",
                                const=name, help=description)
+    selection.add_argument("--interrupt", action="store_true",
+                           help="test replay timeout and manual cancellation on build 308")
     selection.add_argument("spec", nargs="?", type=Path, help="custom JSON test spec")
     selection.add_argument("--list", action="store_true", help="list Linux input interfaces")
     selection.add_argument("--stream", action="store_true", help="summarise evtest from stdin")
     parser.add_argument("--check", action="store_true", help="validate and preview without hardware")
     args = parser.parse_args()
-    if args.check and (args.list or args.stream or not (args.suite or args.spec)):
+    if args.check and (args.list or args.stream or not (args.suite or args.spec or args.interrupt)):
         parser.error("--check requires a test selection")
     if args.stream:
         return legacy()
@@ -221,11 +223,17 @@ def main():
                 stack.callback(device.close)
                 print(path, device.name, device.phys)
         return 0
-    if not (args.suite or args.spec):
+    if not (args.suite or args.spec or args.interrupt):
         parser.print_help()
         return 0
     if not args.check and Path.cwd().resolve() != ROOT:
         raise ValueError("Run hardware tests from the repository root")
+    if args.interrupt:
+        import replay
+        if args.check:
+            print("Replay holds M6 twice. Check automatic timeout and LT3 cancellation, then V after each.")
+            return 0
+        return replay.run([], "interrupt", interruptions=True)
     spec = builtin_spec(args.suite) if args.suite else load_spec(args.spec)
     if "steps" in spec:
         steps = validate_steps(spec["steps"])

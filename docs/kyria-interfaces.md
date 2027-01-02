@@ -168,7 +168,7 @@ Queue drops stayed at zero. Together with build 299’s consumer and fractional 
 
 ## Linux suspend and resume
 
-**Open under 1D · 2 January 2027.** Steve reports that after waking Linux, neither half nor the EM06 works until the dongle is reset. The affected firmware revision, USB power continuity and state of the radio connections during the failure are unknown. The earlier LOSS case exercised output selection with the USB bus running.
+**Deferred pending recurrence · 2 January 2027.** Steve reports that after waking Linux, neither half nor the EM06 works until the dongle is reset. The affected firmware revision, USB power continuity and state of the radio connections during the failure are unknown. The earlier LOSS case exercised output selection with the USB bus running.
 
 [USB state][usb] cancels pending transfers on bus reset and disconnect. Suspend and resume can preserve the configured state. [USB HID][usbH] serialises reports with a single semaphore. A missing completion can therefore block the keyboard, consumer and pointer paths together. Each wait times out after 30 ms. Timing out does not recover the semaphore.
 
@@ -182,8 +182,8 @@ Use [build 308 firmware](https://github.com/smcateer/zmk-halcyon-config/actions/
 
 ```sh
 git fetch origin kyria-engine &&
-git worktree add --detach ../kyria-sleep 9fc2c0428f26877d99833e03407c76a8576c43ae &&
-cd ../kyria-sleep &&
+git worktree add --detach ../kyria-sleep-recheck FETCH_HEAD &&
+cd ../kyria-sleep-recheck &&
 sudo python3 scripts/suspend.py
 ```
 
@@ -207,7 +207,28 @@ The recorder closes the serial port before sleep. It detects sleep from the diff
 
 Both [left](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671507) and [right](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671541) jobs configured idle at 30 seconds and sleep at two hours, prevented while USB-powered. The [normal dongle](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671508) and replay dongle have 30-second idle and no ZMK deep sleep. These are build settings. The installed half revisions are unconfirmed.
 
-Verified the ZIP digest against Actions and all five UF2 block sequences. Only replay contained the `WAKE1` response. [Host tests](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260706224) exercised pending transfers across suspend/resume, counter wrap, callback forwarding and reset, malformed replies, Linux sleep timing, filtered kernel messages, missing USB interfaces and serial reconnection. Device evidence is pending.
+Verified the ZIP digest against Actions and all five UF2 block sequences. Only replay contained the `WAKE1` response. [Host tests](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260706224) exercised pending transfers across suspend/resume, counter wrap, callback forwarding and reset, malformed replies, Linux sleep timing, filtered kernel messages, missing USB interfaces and serial reconnection.
+
+### Suspend result and deferral
+
+On 2 January 2027, `20270102175130-suspend.jsonl` recorded 71.92 seconds asleep on build 308. The kernel confirmed `s2idle` entry and exit. The dongle kept its boot identifier, uptime advanced from 232515 to 485204 ms and Linux still saw bus 1 device 10. Suspend and resume each advanced once. No new reset, detach, configuration, busy transfer at suspend/resume or radio disconnect was recorded.
+
+At +10 s the dongle was idle. At +20 s it was active and both split counters had advanced. By +60 s each had gained six events, EM06 reception and processing had each gained 175, and USB starts and completions both went from 2925 to 3112. No pending transfers, USB errors or queue drops appeared. Split battery readings changed from 87/79 to 85/62 by connection slot. EM06 stayed at 65%, so refresh of that reading remains unproven.
+
+Steve reported no recurrence. The original recorder tried `/dev/eventN` after resume and logged file lookup errors. Disregard its Linux event totals. The corrected recorder uses `/dev/input/eventN` and retains `/dev/ttyACM*` for serial. The dongle and kernel evidence above is independent of those totals.
+
+Steve also needed to reset the dongle after a PC reboot. No trace covers that incident. Revisit host recovery only if the symptom returns. No firmware fix was made. Independent sleep and wake of the battery-powered halves remains a separate check.
+
+### Replay interruption check
+
+Use the [build 308 ZIP](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/artifacts/18450777014). Load only `kyria-replay.uf2` on the dongle if it is not already installed. Close serial tools, use Base and leave the ball still. From the repository with the updated runner run `sudo python3 scripts/input_gaps.py --interrupt`. Confirm the interfaces with Enter. The runner captures the keyboard and pointer exclusively.
+
+1. Tap LT3 (F) to start. The runner holds M6 and stops contacting the dongle. Wait for the prompt, then tap LT1 (V).
+2. Tap LT3 to start the second hold. Tap LT3 again **when prompted** to cancel it. At the typing prompt tap LT1 again.
+
+Keep `logs/*-interrupt.jsonl` and restore `kyria-dongle.uf2` from the same ZIP. The runner always requests STOP on exit. If a button remains held, reset the dongle.
+
+Each round must abort after only the first planned event, before the scheduled 12-second release. Linux must see exactly one left-button press and release before STOP, then one V press and release with no extra events for 600 ms. The automatic round checks a 700–1100 ms hold around the 750 ms timeout. The manual round keeps contacting the dongle. Check unchanged boot, drops and errors, ready USB and no pending transfer. This covers missing contact and physical interruption while USB stays connected. Actual cable removal is outside this test.
 
 ## When a pin changes
 

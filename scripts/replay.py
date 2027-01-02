@@ -141,7 +141,98 @@ def run_case(link, capture, case):
     return result
 
 
-def run(cases, test_type):
+def arm(link):
+    link.ask("ARM")
+    print("Tap LT3 once to start. Tap again to abort. Leave the ball still.", flush=True)
+    deadline = time.monotonic()+30
+    while link.state() != 2:
+        if time.monotonic() > deadline:
+            raise TimeoutError("Start timed out")
+        time.sleep(.05)
+
+
+def interruption(link, capture, mode):
+    # Leave the planned release far beyond the abort. A normal finish cannot pass.
+    arm(link)
+    link.ask("CLEAR")
+    for row in compile_case({"inputs": [[0, "down", "M6"], [12000, "up", "M6"]]}):
+        link.ask("+"+" ".join(map(str, row)))
+    capture.read(0)
+    capture.events.clear()
+    link.ask("RUN")
+    deadline = time.monotonic()+1
+    while not capture.events and time.monotonic() < deadline:
+        capture.read(.02)
+        link.state()
+    down = ["down", "BTN_LEFT"]
+    if [e[1] for e in capture.events] != [down] or link.ask("?", None) != "3 1":
+        raise OSError("Expected one held left button before interruption")
+    start = time.monotonic()
+    if mode == "timeout":
+        # No serial traffic while the 750 ms watchdog expires.
+        time.sleep(1.1)
+        status = link.ask("?", None)
+    else:
+        print("Tap LT3 again now to interrupt the hold.", flush=True)
+        last = start
+        while True:
+            capture.read(.03)
+            status = link.ask("?", None)
+            now = time.monotonic()
+            if now-last > .5 or now-start > 9:
+                raise TimeoutError("Missed LT3 or lost contact during manual interruption")
+            last = now
+            if status != "3 1":
+                break
+    if status != "5 1":
+        raise OSError(f"Expected abort after one input, got {status}")
+    # Check the release before STOP or any other input can clean up.
+    capture.read(.2)
+    expected = [down, ["up", "BTN_LEFT"]]
+    if [e[1] for e in capture.events] != expected or capture.held:
+        raise OSError("Missing release or unexpected input during cancellation")
+    held_ms = round((capture.events[1][0]-capture.events[0][0])*1000, 1)
+    if mode == "timeout" and not 700 <= held_ms <= 1100:
+        raise OSError(f"Unexpected watchdog release after {held_ms} ms")
+    print("Tap LT1 (V) once to check normal typing.", flush=True)
+    deadline = time.monotonic()+15
+    while len(capture.events) < 4 and time.monotonic() < deadline:
+        capture.read(.05)
+    quiet = time.monotonic()+.6
+    while time.monotonic() < quiet:
+        capture.read(.03)
+    expected += [["down", "KEY_V"], ["up", "KEY_V"]]
+    if [e[1] for e in capture.events] != expected or capture.held:
+        raise OSError("Expected only one V press and release after cancellation")
+    link.ask("STOP")
+    return {"mode": mode, "status": status, "held_ms": held_ms,
+            "observed": [e[1] for e in capture.events], "passed": True}
+
+
+def check_interruptions(link, capture, out):
+    from suspend import parse_snapshot
+    before = parse_snapshot(link.ask("WAKE", None))
+    print("Firmware", before["fw"], flush=True)
+    print(json.dumps({"before": before}), file=out, flush=True)
+    for mode in ("timeout", "manual"):
+        print("Testing", mode, flush=True)
+        try:
+            result = interruption(link, capture, mode)
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"mode": mode, "passed": False, "error": str(exc),
+                              "observed": [e[1] for e in capture.events]}), file=out, flush=True)
+            raise
+        print(json.dumps(result), file=out, flush=True)
+        print("PASS", mode, result["held_ms"], "ms")
+    after = parse_snapshot(link.ask("WAKE", None))
+    passed = (all(before[k] == after[k] for k in ("boot", "fw", "drops", "errors"))
+              and after["pending"] == 0 and after["ready"] and after["selected"])
+    print(json.dumps({"after": after, "passed": bool(passed)}), file=out, flush=True)
+    print("PASS" if passed else "FAIL", out.name)
+    return int(not passed)
+
+
+def run(cases, test_type, *, interruptions=False):
     import evdev
     import serial
     paths = discover_halcyon(evdev)
@@ -180,13 +271,9 @@ def run(cases, test_type):
         capture = Capture(devices, c)
         failures = 0
         try:
-            link.ask("ARM")
-            print("Tap LT3 once to start. Tap again to abort. Leave the ball still.", flush=True)
-            deadline = time.monotonic()+30
-            while link.state() != 2:
-                if time.monotonic() > deadline:
-                    raise TimeoutError("Start timed out")
-                time.sleep(.05)
+            if interruptions:
+                return check_interruptions(link, capture, out)
+            arm(link)
             for case in cases:
                 print(case["name"], flush=True)
                 result = run_case(link, capture, case)

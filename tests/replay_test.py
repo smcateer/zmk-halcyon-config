@@ -44,3 +44,43 @@ assert replay.equivalent(release,actual,[1,1,1])
 assert not replay.equivalent(release,actual,[1,1,2])
 assert not replay.equivalent(release,actual[:-1]+[actual[0]],[1,1,1])
 assert not replay.equivalent([["up","A"],["down","B"]],[["down","B"],["up","A"]],[1,1])
+
+# The release must precede STOP and a fresh physical V must still work.
+from unittest.mock import Mock, patch
+from types import SimpleNamespace
+
+def simulate_abort(mode, status="5 1", release=True, key="KEY_V"):
+    clock = SimpleNamespace(now=0)
+    capture = SimpleNamespace(events=[], held=set())
+    link = Mock()
+    replies = iter(["3 1", status])
+    link.ask.side_effect = lambda cmd, *args: next(replies) if cmd == "?" else "OK"
+
+    def read(wait):
+        clock.now += wait
+        if not wait:
+            return
+        if not capture.events:
+            capture.events.append((0, ["down", "BTN_LEFT"], 1))
+            capture.held.add(1)
+        elif len(capture.events) == 1 and release:
+            capture.events.append((.755, ["up", "BTN_LEFT"], 2))
+            capture.held.clear()
+        elif len(capture.events) == 2 and wait == .05:
+            capture.events.extend([(2, ["down", key], 3), (2.1, ["up", key], 4)])
+
+    capture.read = read
+    with patch.object(replay.time, "monotonic", lambda: clock.now), \
+            patch.object(replay.time, "sleep"), patch.object(replay, "arm"):
+        result = replay.interruption(link, capture, mode)
+        link.ask.assert_called_with("STOP")
+        return result["passed"]
+
+for mode in ("manual", "timeout"):
+    assert simulate_abort(mode)
+    for fault in ({"release": False}, {"status": "4 2"}, {"key": "KEY_F"}):
+        try:
+            simulate_abort(mode, **fault)
+        except OSError:
+            continue
+        raise AssertionError(fault)

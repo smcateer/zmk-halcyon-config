@@ -45,7 +45,7 @@ def interfaces(parent, kind, pattern):
     for node in Path("/sys/class", kind).glob(pattern):
         try:
             if usb_parent(kind, node) == parent:
-                result.append("/dev/" + node.name)
+                result.append(("/dev/input/" if kind == "input" else "/dev/") + node.name)
         except (ValueError, OSError):
             continue
     return sorted(result)

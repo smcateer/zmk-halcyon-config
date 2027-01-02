@@ -45,6 +45,12 @@ class SuspendTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 suspend.parse_snapshot(bad)
 
+    def test_resume_device_paths(self):
+        with patch.object(suspend, "usb_parent", return_value="dongle"), \
+                patch.object(Path, "glob", side_effect=[[Path("event2")], [Path("ttyACM0")]]):
+            self.assertEqual(suspend.interfaces("dongle", "input", "event*"), ["/dev/input/event2"])
+            self.assertEqual(suspend.interfaces("dongle", "tty", "ttyACM*"), ["/dev/ttyACM0"])
+
     def test_suspend_duration(self):
         # 1800 seconds asleep, 3 seconds awake. Only the former should count.
         with patch.object(suspend.time, "clock_gettime", side_effect=[100, 1903]), \
