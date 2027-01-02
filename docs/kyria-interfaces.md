@@ -166,6 +166,16 @@ Queue drops stayed at zero. Together with build 299’s consumer and fractional 
 
 **1D evidence.** Both split battery values were available by the end of the run. The EM06 was still connecting at the final snapshot. Steve confirmed that both halves, both dials and the EM06 worked after restoring the normal dongle firmware without re-pairing. That confirms rollback and retained pairing. All five snapshots showed active state, so idle, sleep and wake still need separate observations.
 
+## Linux suspend and resume
+
+**Open under 1D · 2 January 2027.** Steve reports that after waking Linux, neither half nor the EM06 works until the dongle is reset. The affected firmware revision, USB power continuity and state of the radio connections during the failure are unknown. The earlier LOSS case exercised output selection with the USB bus running.
+
+[USB state][usb] cancels pending transfers on bus reset and disconnect. Suspend and resume can preserve the configured state. [USB HID][usbH] serialises reports with a single semaphore. A missing completion can therefore block the keyboard, consumer and pointer paths together. Each wait times out after 30 ms. Timing out does not recover the semaphore.
+
+A temporary desktop harness used the pinned status callback and send path with the mock USB primitives from [usb_hooks.py](../tests/usb_hooks.py). With completion delivered, resume worked. With one completion deliberately withheld across suspend and resume, USB reported ready but all 100 subsequent submissions returned `-EAGAIN` before writing. Delivering the delayed completion restored writes. A separate reset and configuration also restored writes. This establishes a possible failure mode only. Do not force the semaphore open while an earlier transfer might still complete.
+
+For the next run, record the firmware ID and compare Linux USB enumeration and kernel messages before sleep and after wake, before manual reset. Use an independent input device or a prestarted logger. Check raw Linux events. If USB remains present, compare dongle uptime, USB status, selected output, split and mouse input counters, pending transfer age and completion or timeout counts. Add diagnostic counters where needed. Check an idle suspend and a suspend during pointer movement. Verify both halves and the EM06 recover with no stuck output or manual reset.
+
 ## When a pin changes
 
 Use a fresh checkout for each configuration because CMake patches dependency sources in place. Compare the resolved pins, the three BLE hook call sites, sensor units and indexing, activity subscriptions, HID counters, endpoint clear order and USB reset paths with this register. Review any changed patch target before updating its guard. Repeat the host workflow, build the diagnostic image and repeat the affected device checks. Keep the old image available until rollback passes.
