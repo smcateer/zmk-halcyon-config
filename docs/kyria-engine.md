@@ -6,11 +6,11 @@
 
 ## Where we're up to
 
-**Phase 0 · testing.** The [rollback archive](baseline/290/README.md) and [behaviour inventory](baseline/290/behaviour.md) are complete. Criteria 0A and 0B have evidence. Device measurements for 0C remain open.
+**Phase 0 · accepted. Phase 1 · planned.** The [rollback archive](baseline/290/README.md), [behaviour inventory](baseline/290/behaviour.md) and [device baseline](baseline/290/README.md#evidence-for-0c) are complete. Replay used build 290. The guided checks used build 295 with unchanged firmware source.
 
-**Next task · 0.3** Review the [build 290 hardware run](baseline/290/README.md#build-290-hardware-run) when Steve returns the six JSONL logs and two status printouts. The images and runner are verified. Keep 0C open until the device results have been checked and recorded.
+**Next task · 1.1** Create the ZMK interface register against the pinned fork. Record the contracts, failure modes and regression checks listed in Phase 1 before building the diagnostic image.
 
-**Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 0.3.
+**Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.1.
 
 ## How to resume work
 
@@ -53,9 +53,9 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 ## Phase 0 — Preserve the reference
 
-**Status** · testing
+**Status** · accepted
 
-**Next** · 0.3, check the 140 replay cases and ten guided steps against the pinned routines. Record the M5 reversal, 280 ms outcomes, movement, timing and resource measurements by image in the [run record](baseline/290/README.md#evidence-for-0c).
+**Next** · Phase 1.1. Retain the physical outliers for the repeat runs in 5B.
 
 ### Tasks
 
@@ -67,15 +67,15 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 - [x] **0A** Reference tag, exact revision, dependency pins, durable firmware location, checksums and rollback procedure are recorded.
 - [x] **0B** A behaviour inventory covers all six maps and services. Each known divergence has a concrete input sequence and intended result.
-- [ ] **0C** Baseline reports and size measurements are reproducible and tied to the correct builds. Missing measurements are identified and filled.
+- [x] **0C** Baseline reports and size measurements are reproducible and tied to the correct builds. Missing measurements are identified and filled.
 
 **0A evidence · 2027-01-01.** The [rollback manifest](baseline/290/README.md) records the original ZIP, four image checksums, 57 West pins, container digest, flash and RAM by job, and restoration steps. Verified the Actions digest, ZIP integrity, UF2 block numbering and both checksum lists. Restored the bundled tag in a separate clone without tags and verified it resolved to `b92847846601019bdbbf0db6fa8b62c9f0f0d35a`. The connector has no tag creation operation and Git push lacked credentials. Remote tag publication remains open. No device was flashed.
 
 **0B evidence · 2027-01-01.** [Inventory and comparison cases](baseline/290/behaviour.md) and [438 assignment records](baseline/290/bindings.tsv) cover six maps, services, timings and cancellation. Checked all 408 position bindings against the ZMK keymap and all six maps in a host routing probe. Reference host regressions passed. [D1–D4](baseline/290/behaviour.md#intentional-corrections) record the reproduced LT5 cancellation, NAV and M0/M3 diagram drift and unused callback failures. No firmware changed or hardware was flashed.
 
-**0C evidence so far.** [Firmware 290](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275243) and [host tests 111](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53119275070) passed. Steve confirmed browser zoom worked with sustained Ctrl. The earlier 139 passing replay cases and roughly 125 Hz movement observations were collected on build 289, before that fix. Build 290 added a twelfth maps case.
+**0C evidence · 2027-01-02.** [Six reports and performance measurements](baseline/290/README.md#evidence-for-0c) cover 140/140 replay cases on 290 and 10/10 guided steps on 295. Only documentation changed between revisions. Both builds reported zero drops and USB errors. Free system workqueue stack was 1216 B and 952 B respectively. Repeat click-and-T movement (104.13 Hz against 125.03 Hz alone) and the encoder maximum gap (135.036 ms) in 5B. Keep build 289 results separate.
 
-**0.3 preparation · 2027-01-01.** Verified the archived ZIP and all four extracted images with `sha256sum -c`. At `b928478`, all six `scripts/input_gaps.py` routines passed `--check`. The host tests passed (`python3 tests/input_gaps_test.py`, 17 tests, and `python3 tests/replay_test.py`, 104 plans plus scheduler and cancellation checks). Linked flash and RAM are in the [manifest](baseline/290/README.md#provenance). No build 290 device logs or stack measurements were available.
+**0.3 preparation · 2027-01-01.** Verified the archived ZIP and all four extracted images with `sha256sum -c`. At `b928478`, all six `scripts/input_gaps.py` routines passed `--check`. The host tests passed (`python3 tests/input_gaps_test.py`, 17 tests, and `python3 tests/replay_test.py`, 104 plans plus scheduler and cancellation checks). Linked flash and RAM are in the [manifest](baseline/290/README.md#provenance). Device measurements followed on 2 January.
 
 ## Phase 1 — Prove the ZMK boundary
 
@@ -207,3 +207,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-01 | 0 | Preserved [build 290](baseline/290/README.md), checked all hashes and restored the source tag from its bundle. Remote tag publication pending. | 0.2, inventory all six maps, services, timings and divergences |
 | 2027-01-01 | 0 | Completed 0.2. Verified [six maps and four divergences](baseline/290/behaviour.md) against the pinned source. | 0.3, collect build 290 device evidence and stack headroom |
 | 2027-01-01 | 0 | Prepared [0.3 hardware checks](baseline/290/README.md#build-290-hardware-run) and verified the reference runner and images. | Review build 290 logs and status reports before closing 0C |
+| 2027-01-02 | 0 | Accepted 0C and Phase 0 after checking [replay 290 and guided 295](baseline/290/README.md#evidence-for-0c). | 1.1, document the pinned ZMK interface contracts |
