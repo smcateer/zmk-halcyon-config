@@ -174,7 +174,40 @@ Queue drops stayed at zero. Together with build 299’s consumer and fractional 
 
 A temporary desktop harness used the pinned status callback and send path with the mock USB primitives from [usb_hooks.py](../tests/usb_hooks.py). With completion delivered, resume worked. With one completion deliberately withheld across suspend and resume, USB reported ready but all 100 subsequent submissions returned `-EAGAIN` before writing. Delivering the delayed completion restored writes. A separate reset and configuration also restored writes. This establishes a possible failure mode only. Do not force the semaphore open while an earlier transfer might still complete.
 
-For the next run, record the firmware ID and compare Linux USB enumeration and kernel messages before sleep and after wake, before manual reset. Use an independent input device or a prestarted logger. Check raw Linux events. If USB remains present, compare dongle uptime, USB status, selected output, split and mouse input counters, pending transfer age and completion or timeout counts. Add diagnostic counters where needed. Check an idle suspend and a suspend during pointer movement. Verify both halves and the EM06 recover with no stuck output or manual reset.
+### Longer sleep test
+
+Steve thinks the failure occurs only after deeper PC sleep. Duration and the Linux sleep state are independent observations. A selected mode in `/sys/power/mem_sleep` is not proof that Linux entered it. Check the kernel entry and exit messages when available.
+
+Use [build 308 firmware](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/artifacts/18450777014) with the [Linux recorder](../scripts/suspend.py). Extract the replay and normal dongle images first. Flash **kyria-replay.uf2** on the dongle only. This image uses the ordinary bindings with Studio disabled. Leave both halves and the mouse profile alone. Close Studio and other serial tools.
+
+```sh
+git fetch origin kyria-engine &&
+git worktree add --detach ../kyria-sleep 9fc2c0428f26877d99833e03407c76a8576c43ae &&
+cd ../kyria-sleep &&
+sudo python3 scripts/suspend.py
+```
+
+1. Wait for `Ready (fe7bdb0)`. Use the usual sleep routine that triggers the problem. The script waits for one system sleep of at least a second. It does not suspend the PC or change settings.
+2. Wake the PC independently. Try each half and roll the ball immediately, then again after about 20 seconds. Leave the dongle connected for at least 70 seconds before resetting it, even if the desktop is locked.
+3. Retain `logs/*-suspend.jsonl` even on failure. Record what worked immediately, recovered later or needed a reset. Restore **kyria-dongle.uf2** afterwards. For a comparison run from the same worktree, repeat just the Python command with the replay image installed.
+
+The recorder closes the serial port before sleep. It detects sleep from the difference between Linux boot and monotonic clocks. On resume it records USB device identity, runtime power state and interface changes. It counts Linux key/button presses and relative events without recording individual keys or coordinates. It does not grab the devices. It asks for dongle snapshots after approximately 10, 20, 40 and 60 seconds and records failures if the serial connection is missing. Opening an input device or the serial port can itself affect runtime power management. Compare any spontaneous recovery time with those observations. A separate input grab such as keyd may hide events from this process.
+
+### How to review the sleep log
+
+- Compare the boot label and uptime before comparing cumulative counters. A new label suggests a dongle reboot. A new Linux device number alone only shows that USB was enumerated again. If serial fails, retain the host evidence and leave internal state unknown.
+- Inspect `suspend`, `resume`, `reset`, `detach` and `config` changes alongside Linux kernel events. Distinguish the USB controller’s state from ZMK’s `ready` and `selected` flags.
+- Compare `slot0` and `slot1` with `splitWork`, and `mouseRx` with `mouseWork`. Slots follow connection order. Check disconnect counters, battery readings and drops. These are input and work counts, not one-to-one output totals.
+- A transfer pending across sleep, increasing `ageMs`, rising `again` errors and no new starts or completions despite ongoing input would support the blocked transfer hypothesis. A count of `-EAGAIN` alone is ambiguous. The USB class may also reject a write. Do not infer missing acknowledgements from ordinary gaps between inputs.
+- Require an observed long sleep and successful input from both halves and EM06 without a manual reset before considering recovery verified. One short successful run does not resolve an intermittent longer-sleep failure.
+
+### Build 308 evidence · 2 January 2027
+
+[Build 308](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748) passed at `fe7bdb0`. The [replay job](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671469) linked 329656 B flash and 128144 B RAM. Only replay wraps Zephyr’s `usb_enable` to count controller callbacks and forwards the original callback unchanged. The read-only `WAKE` command works only when replay is idle. It never starts injection, extends a replay heartbeat or releases a pending transfer.
+
+Both [left](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671507) and [right](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671541) jobs configured idle at 30 seconds and sleep at two hours, prevented while USB-powered. The [normal dongle](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260304748/job/164937671508) and replay dongle have 30-second idle and no ZMK deep sleep. These are build settings. The installed half revisions are unconfirmed.
+
+Verified the ZIP digest against Actions and all five UF2 block sequences. Only replay contained the `WAKE1` response. [Host tests](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53260706224) exercised pending transfers across suspend/resume, counter wrap, callback forwarding and reset, malformed replies, Linux sleep timing, filtered kernel messages, missing USB interfaces and serial reconnection. Device evidence is pending.
 
 ## When a pin changes
 

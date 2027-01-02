@@ -8,7 +8,7 @@
 
 **Phase 1 · testing.** 1A–1C are accepted. [All four recovery cases passed](kyria-interfaces.md#recovery-results-and-rollback). Both halves, both dials and the EM06 worked again after restoring the normal firmware without re-pairing. Only 1D remains open.
 
-**Next task · 1.3** Investigate [loss of all input after Linux resumes](kyria-interfaces.md#linux-suspend-and-resume) before accepting 1D. Capture evidence before resetting the dongle. Distinguish USB suspension from sleep of either half. Then finish the remaining power, battery and replay checks.
+**Next task · 1.3** Review Steve’s [longer Linux sleep test](kyria-interfaces.md#longer-sleep-test) on build 308. Compare the recorded sleep interval, Linux mode, USB state, dongle uptime, input traffic and pending transfers before choosing a fix. If no log has arrived, the hardware run is pending. Keep 1D open.
 
 **Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.3.
 
@@ -81,7 +81,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **Status** · testing
 
-**Next** · 1.3, diagnose Linux suspend and resume first, then complete 1D against the [interface register](kyria-interfaces.md). Identify which devices can sleep and record the first delivered input after wake. Verify battery updates and replay interruption and recovery on hardware where evidence is missing.
+**Next** · 1.3, [review the suspend log](kyria-interfaces.md#how-to-review-the-sleep-log) and whether each input source recovered before any reset. Diagnose the failing path and retest under the same conditions. Verify battery updates and replay interruption and recovery on hardware where evidence is missing.
 
 ### Tasks
 
@@ -107,6 +107,8 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 **1D evidence · 2027-01-02.** Steve confirmed normal operation of both halves, both dials and the EM06 after restoring the normal dongle image without re-pairing. The recovery log ended while the EM06 was connecting. It recorded only active states.
 
 **1D issue · 2027-01-02.** Steve reports that both halves and EM06 stop working after Linux wakes until he resets the dongle. The powered USB selection test in 1C never suspended the computer. A desktop test reproduced a blocked send path when a transfer completion was deliberately withheld. [Cause on hardware remains open](kyria-interfaces.md#linux-suspend-and-resume). Require working input after real host sleep without manual reset.
+
+**1D test preparation · 2027-01-02.** Steve suspects deeper PC sleep. [Build 308 and the recorder](kyria-interfaces.md#build-308-evidence--2-january-2027) are verified and instructions sent. The two half builds allow sleep after two hours. Neither dongle build enables ZMK deep sleep. The monitor observes the existing behaviour without attempting recovery. No hardware cause or fix is confirmed.
 
 **Gate.** Accept this phase before starting the replacement engine. If a platform dependency cannot be preserved, document the specific incompatibility and alternatives before changing the architecture.
 
@@ -225,3 +227,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-02 | 1 | Prepared [build 303 and the automatic recovery checks](kyria-interfaces.md#modifier-and-recovery-run) for 1C. | 1.3, review the recovery log and normal firmware reconnect |
 | 2027-01-02 | 1 | Accepted 1C after [four recovery cases and confirmed rollback](kyria-interfaces.md#recovery-results-and-rollback). | 1.3, complete power, battery and replay checks for 1D |
 | 2027-01-02 | 1 | Recorded post-suspend loss of all input and a conditional desktop reproduction. | 1.3, capture USB and dongle state across Linux sleep |
+| 2027-01-02 | 1 | Prepared [longer sleep capture](kyria-interfaces.md#longer-sleep-test) with replay 308 and recorder 9fc2c04. | 1.3, review the suspend JSONL and recovery observations |
