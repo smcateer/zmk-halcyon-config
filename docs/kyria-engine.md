@@ -6,11 +6,11 @@
 
 ## Where we're up to
 
-**Phase 0 · accepted. Phase 1 · planned.** The [rollback archive](baseline/290/README.md), [behaviour inventory](baseline/290/behaviour.md) and [device baseline](baseline/290/README.md#evidence-for-0c) are complete. Replay used build 290. The guided checks used build 295 with unchanged firmware source.
+**Phase 1 · implementing.** Phase 0 is accepted. The [interface register](kyria-interfaces.md) and host checks satisfy 1A. The diagnostic build and hardware checks for 1B–1D remain open.
 
-**Next task · 1.1** Create the ZMK interface register against the pinned fork. Record the contracts, failure modes and regression checks listed in Phase 1 before building the diagnostic image.
+**Next task · 1.2** Build the minimal Studio-free diagnostic dongle. Use the [register](kyria-interfaces.md) to check the static keymap, transform, sensors and linked hooks. Trace inputs separately from commanded HID output. Preserve the [rollback image](baseline/290/README.md) and existing bonds.
 
-**Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.1.
+**Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.2.
 
 ## How to resume work
 
@@ -55,7 +55,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **Status** · accepted
 
-**Next** · Phase 1.1. Retain the physical outliers for the repeat runs in 5B.
+**Next** · Retain the physical outliers for the repeat runs in 5B.
 
 ### Tasks
 
@@ -79,8 +79,9 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 ## Phase 1 — Prove the ZMK boundary
 
-**Status** · planned  
-**Next** · 1.1, inventory the integration points against the pinned fork. Preserve a working rollback path before flashing.
+**Status** · implementing
+
+**Next** · 1.2, build the diagnostic image and record the effective configuration and link map. Check that captured input alone produces no personal action and controlled output works independently. Use the [register](kyria-interfaces.md) for the 1.3 device checks.
 
 ### Tasks
 
@@ -90,12 +91,12 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 ### Acceptance criteria
 
-- [ ] **1A** The register covers split interception, sensor conversion, activity events, HID and modifier semantics, endpoint changes, scroll resolution, USB timing hooks, bond compatibility, status interruption and settings. Changes to pinned internals have explicit checks.
+- [x] **1A** The register covers split interception, sensor conversion, activity events, HID and modifier semantics, endpoint changes, scroll resolution, USB timing hooks, bond compatibility, status interruption and settings. Changes to pinned internals have explicit checks.
 - [ ] **1B** A minimal image builds without Studio. Every address is accounted for, including unpopulated positions. All fitted controls produce the expected events, signed reversals and simultaneous axes.
 - [ ] **1C** Keyboard, consumer, mouse button, movement and fractional scroll reports reach the host. Verify overlapping modifiers, endpoint recovery and failure cleanup.
 - [ ] **1D** Existing halves and EM06 reconnect with their bonds. Activity, idle, sleep, wake, battery, replay, diagnostics and rollback work on hardware.
 
-**Evidence so far.** Source inspection only. [Activity](https://github.com/smcateer/zmk/blob/460d01e78f340e7d1b73d2ef9ba4e87607a80c0d/app/src/activity.c) listens for position, sensor and pointing activity. [Encoder processing](https://github.com/smcateer/zmk/blob/460d01e78f340e7d1b73d2ef9ba4e87607a80c0d/app/src/behaviors/behavior_sensor_rotate_common.c) indexes remainders by sensor and layer. The [HID listener](https://github.com/smcateer/zmk/blob/460d01e78f340e7d1b73d2ef9ba4e87607a80c0d/app/src/hid_listener.c) documents overlapping implicit modifier limitations. Test these explicitly.
+**1A evidence · 2027-01-02.** The [interface register](kyria-interfaces.md) traces callers to pinned APIs, private implementation details, fork hooks and source patches. All 17 host workflow commands passed, including the fork tests against patched ZMK. Both patch guards accepted reapplication and refused altered source. Check activity for consumed inputs and explicit ownership cleanup across endpoint changes on hardware. No diagnostic firmware has been built or flashed.
 
 **Gate.** Accept this phase before starting the replacement engine. If a platform dependency cannot be preserved, document the specific incompatibility and alternatives before changing the architecture.
 
@@ -208,3 +209,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-01 | 0 | Completed 0.2. Verified [six maps and four divergences](baseline/290/behaviour.md) against the pinned source. | 0.3, collect build 290 device evidence and stack headroom |
 | 2027-01-01 | 0 | Prepared [0.3 hardware checks](baseline/290/README.md#build-290-hardware-run) and verified the reference runner and images. | Review build 290 logs and status reports before closing 0C |
 | 2027-01-02 | 0 | Accepted 0C and Phase 0 after checking [replay 290 and guided 295](baseline/290/README.md#evidence-for-0c). | 1.1, document the pinned ZMK interface contracts |
+| 2027-01-02 | 1 | Completed [1.1 and 1A](kyria-interfaces.md). Verified host tests and both patch guards. | 1.2, build the Studio-free diagnostic dongle |
