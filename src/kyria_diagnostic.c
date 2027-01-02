@@ -7,6 +7,7 @@
 #include <zephyr/sys/printk.h>
 #include <zmk/activity.h>
 #include <zmk/endpoints.h>
+#include <zmk/events/usb_conn_state_changed.h>
 #include <zmk/events/position_state_changed.h>
 #include <zmk/events/sensor_event.h>
 #include <zmk/hid.h>
@@ -125,6 +126,133 @@ static int probe(void) {
     return rc ? rc : up;
 }
 
+// Diagnostic only. The linker redirects just these two calls. Faults are
+// scoped to the serial thread so unrelated USB traffic is never rejected.
+static atomic_t usb_hidden, reject_write;
+extern const k_tid_t kyria_diag_uart;
+bool __real_zmk_usb_is_hid_ready(void);
+bool __wrap_zmk_usb_is_hid_ready(void) {
+    if (k_current_get() == kyria_diag_uart && atomic_get(&usb_hidden)) return false;
+    return __real_zmk_usb_is_hid_ready();
+}
+
+int __real_hid_int_ep_write(const struct device *, const uint8_t *, uint32_t, uint32_t *);
+int __wrap_hid_int_ep_write(const struct device *dev, const uint8_t *data,
+                            uint32_t len, uint32_t *written) {
+    if (k_current_get() == kyria_diag_uart && atomic_cas(&reject_write, 1, 0)) return -EIO;
+    return __real_hid_int_ep_write(dev, data, len, written);
+}
+
+static bool on_usb(void) {
+    return zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_USB &&
+           zmk_usb_is_hid_ready();
+}
+
+static int keyboard(void) {
+    return on_usb() ? zmk_endpoint_send_report(HID_USAGE_KEY) : -ENODEV;
+}
+
+static int mouse(void) {
+    return on_usb() ? zmk_endpoint_send_mouse_report() : -ENODEV;
+}
+
+static bool neutral(void) {
+    return !zmk_hid_get_explicit_mods() && !zmk_hid_get_keyboard_report()->body.modifiers &&
+           !zmk_hid_keyboard_is_pressed(HID_USAGE_KEY_KEYBOARD_F13) &&
+           !zmk_hid_get_mouse_report()->body.buttons;
+}
+
+static int marker(void) {
+    zmk_hid_keyboard_press(HID_USAGE_KEY_KEYBOARD_F13);
+    int rc = keyboard();
+    zmk_hid_keyboard_release(HID_USAGE_KEY_KEYBOARD_F13);
+    int up = keyboard();
+    return rc ? rc : up;
+}
+
+// A holds Ctrl. B independently holds Ctrl and Shift. F13 marks the
+// interval with just one owner left. Always unwind both claims.
+static int overlap(bool release_b_first) {
+    zmk_hid_register_mod(0);
+    int rc = keyboard();
+    zmk_hid_register_mod(0);
+    zmk_hid_register_mod(1);
+    if (!rc) rc = keyboard();
+    zmk_hid_unregister_mod(0);
+    if (release_b_first) zmk_hid_unregister_mod(1);
+    if (!rc) rc = keyboard();
+    if (!rc && zmk_hid_get_explicit_mods() != (release_b_first ? 1 : 3)) rc = -EINVAL;
+    if (!rc) rc = marker();
+    if (!release_b_first) {
+        zmk_hid_unregister_mod(1);
+        if (!rc) rc = keyboard();
+    }
+    zmk_hid_unregister_mod(0);
+    int up = keyboard();
+    return rc ? rc : up;
+}
+
+// Keep CDC alive while the real ZMK endpoint listener re-evaluates USB.
+// Do not use set_preferred_transport(), which persists a settings change.
+static int availability(bool hide) {
+    atomic_set(&usb_hidden, hide);
+    return raise_zmk_usb_conn_state_changed((struct zmk_usb_conn_state_changed){
+        .conn_state = hide ? ZMK_USB_CONN_NONE : zmk_usb_get_conn_state()});
+}
+
+static int recovery(bool disconnect) {
+    zmk_hid_register_mod(0);
+    zmk_hid_keyboard_press(HID_USAGE_KEY_KEYBOARD_F13);
+    zmk_hid_mouse_button_press(2);
+    int rc = keyboard();
+    if (!rc) rc = mouse();
+    bool transition = disconnect && !rc;
+    if (transition) {
+        rc = availability(true);
+        if (!rc && zmk_endpoint_get_selected().transport != ZMK_TRANSPORT_NONE) rc = -EINVAL;
+    }
+
+    // ZMK clears report bodies on a transport switch, but the underlying
+    // modifier/button counts are still ours. Drop them even on failure.
+    zmk_hid_keyboard_release(HID_USAGE_KEY_KEYBOARD_F13);
+    zmk_hid_unregister_mod(0);
+    zmk_hid_mouse_button_release(2);
+    if (transition) {
+        int restored = availability(false);
+        if (!rc) rc = restored;
+    } else if (!disconnect && !rc) {
+        atomic_set(&reject_write, 1);
+        int failed = keyboard();
+        bool missed = atomic_clear(&reject_write);
+        if (missed || failed != -EIO) rc = -EINVAL;
+    }
+
+    // Explicitly re-send both neutral reports after the failed release or
+    // return to USB. A fresh click exposes leaked button reference counts.
+    int key_up = keyboard();
+    int button_up = mouse();
+    if (rc || key_up || button_up || !neutral()) return -EIO;
+    zmk_hid_mouse_button_press(2);
+    rc = mouse();
+    zmk_hid_mouse_button_release(2);
+    button_up = mouse();
+    return rc ? rc : button_up;
+}
+
+static int exercise(const char *cmd) {
+    if (!on_usb() || zmk_ble_active_profile_is_connected() || !neutral()) return -EBUSY;
+    int rc;
+    if (!strcmp(cmd, "FIRST") || !strcmp(cmd, "LAST")) {
+        rc = overlap(!strcmp(cmd, "LAST"));
+    } else {
+        rc = recovery(!strcmp(cmd, "LOSS"));
+    }
+    if (rc || !neutral()) return rc ? rc : -EINVAL;
+    // A plain F13 tap must follow all releases, without resurrecting Ctrl.
+    rc = marker();
+    return rc ? rc : (neutral() ? 0 : -EINVAL);
+}
+
 static void command(const char *cmd) {
     static char buf[640];
     if (!strcmp(cmd, "ID")) {
@@ -153,6 +281,11 @@ static void command(const char *cmd) {
         kyria_metrics(buf, sizeof(buf));
         line(buf);
         line("END");
+    } else if (!atomic_get(&capturing) &&
+               (!strcmp(cmd, "FIRST") || !strcmp(cmd, "LAST") ||
+                !strcmp(cmd, "FAIL") || !strcmp(cmd, "LOSS"))) {
+        snprintk(buf, sizeof(buf), "%s %d", cmd, exercise(cmd));
+        line(buf);
     } else if (!strcmp(cmd, "PROBE") && !atomic_get(&capturing)) {
         snprintk(buf, sizeof(buf), "PROBE %d", probe());
         line(buf);

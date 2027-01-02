@@ -63,6 +63,8 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
   target_sources(app PRIVATE src/kyria_split.c src/kyria_metrics.c)
   if(CONFIG_KYRIA_DIAGNOSTIC)
     target_sources(app PRIVATE src/kyria_diagnostic.c)
+    target_link_options(zephyr_interface INTERFACE
+      -Wl,--wrap=zmk_usb_is_hid_ready -Wl,--wrap=hid_int_ep_write)
     set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
       COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/diagnostic_link.py"
         "${CMAKE_NM}" "${ZEPHYR_BINARY_DIR}/${CONFIG_KERNEL_BIN_NAME}.elf")

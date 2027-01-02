@@ -21,6 +21,7 @@ for line in subprocess.check_output([nm, "--defined-only", elf], text=True).spli
         symbols[fields[2]] = fields[:2]
 for name in ("zmk_split_ble_input", "zmk_hid_tx_start", "zmk_hid_tx_complete",
              "zmk_hid_tx_cancel", "zmk_usb_hid_abort_pending",
+             "__wrap_zmk_usb_is_hid_ready", "__wrap_hid_int_ep_write",
              "__wrap_zmk_usb_hid_send_keyboard_report", "__wrap_zmk_usb_hid_send_mouse_report"):
     if symbols.get(name, [None, None])[1] != "T":
         sys.exit(f"Missing strong symbol {name}")
