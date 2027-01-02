@@ -8,7 +8,7 @@
 
 **Phase 1 · testing.** 1A–1C are accepted. [All four recovery cases passed](kyria-interfaces.md#recovery-results-and-rollback). Both halves, both dials and the EM06 worked again after restoring the normal firmware without re-pairing. Only 1D remains open.
 
-**Next task · 1.3** Review the [build 308 replay interruption check](kyria-interfaces.md#replay-interruption-check) from Steve’s `*-interrupt.jsonl`. If absent, the two short rounds are pending. Leave the [intermittent PC wake and reboot issue](kyria-interfaces.md#suspend-result-and-deferral) deferred unless it recurs.
+**Next task · 1.3** Prepare an independent sleep and wake check for each battery-powered half, keeping the PC awake. Record the first key delivered, reconnection delay, dial response and continued operation of the other half and EM06. Leave the [intermittent PC wake and reboot issue](kyria-interfaces.md#suspend-result-and-deferral) deferred unless it recurs.
 
 **Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.3.
 
@@ -81,7 +81,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **Status** · testing
 
-**Next** · 1.3, verify automatic and manual replay cancellation and return to ordinary typing on hardware. Then check independent idle, sleep and wake on each half and EM06 battery refresh. Keep 1D open.
+**Next** · 1.3, check independent idle, sleep and wake on each half and verify EM06 battery refresh within one dongle boot. Keep 1D open.
 
 ### Tasks
 
@@ -108,7 +108,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **1D suspend evidence · 2027-01-02.** [Build 308](kyria-interfaces.md#suspend-result-and-deferral) survived 71.92 seconds of Linux suspend. The dongle went from idle to active, processed both halves and EM06, updated both split battery readings and completed 187 new USB transfers without errors. The Linux input counts were invalid due to a recorder path bug, now corrected. Steve deferred the intermittent wake and reboot fault pending recurrence. No further PC sleep test requested.
 
-**1D replay preparation · 2027-01-02.** Added `--interrupt` to the existing runner. [Two rounds](kyria-interfaces.md#replay-interruption-check) check release of M6 on missing contact and physical cancellation, followed by ordinary typing. All 17 host workflow steps passed, including 28 runner tests. Desktop simulations reject missing releases, normal completion and wrong recovery keys. No firmware changes. Hardware results pending.
+**1D replay verified · 2027-01-02.** [Both rounds passed](kyria-interfaces.md#replay-interruption-results) on build 308 with runner `85f7512`. M6 released after 755.3 ms without contact and on manual LT3 cancellation. Each was followed by one clean V tap. Eight USB transfers completed, with zero errors or drops. All 17 host workflow steps passed, including 28 runner tests.
 
 **Gate.** Accept this phase before starting the replacement engine. If a platform dependency cannot be preserved, document the specific incompatibility and alternatives before changing the architecture.
 
@@ -229,3 +229,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-02 | 1 | Recorded post-suspend loss of all input and a conditional desktop reproduction. | 1.3, capture USB and dongle state across Linux sleep |
 | 2027-01-02 | 1 | Prepared [longer sleep capture](kyria-interfaces.md#longer-sleep-test) with replay 308 and recorder 9fc2c04. | 1.3, review the suspend JSONL and recovery observations |
 | 2027-01-02 | 1 | Reviewed build 308 sleep log, deferred the intermittent fault and added replay interruption tests. | 1.3, verify both cancellation rounds on hardware |
+| 2027-01-02 | 1 | Verified both replay interruptions and normal typing on build 308. | 1.3, check each half’s independent sleep and wake |

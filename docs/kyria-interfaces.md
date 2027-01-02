@@ -230,6 +230,12 @@ Keep `logs/*-interrupt.jsonl` and restore `kyria-dongle.uf2` from the same ZIP. 
 
 Each round must abort after only the first planned event, before the scheduled 12-second release. Linux must see exactly one left-button press and release before STOP, then one V press and release with no extra events for 600 ms. The automatic round checks a 700–1100 ms hold around the 750 ms timeout. The manual round keeps contacting the dongle. Check unchanged boot, drops and errors, ready USB and no pending transfer. This covers missing contact and physical interruption while USB stays connected. Actual cable removal is outside this test.
 
+### Replay interruption results
+
+On 2 January 2027, `20270102180513-interrupt.jsonl` confirmed both rounds on replay build 308 (`fe7bdb0`) with runner `85f7512`. Both reported `5 1` (aborted after the first planned event). Linux saw exactly M6 down, M6 up, V down and V up in each round. The automatic hold lasted 755.3 ms against the 750 ms timeout. The 3750 ms manual hold includes the time taken to tap LT3.
+
+The boot identifier stayed constant. USB remained ready and selected at both snapshots. Starts and completions advanced together from 207 to 215 with no errors, pending transfers or drops. EM06 read 60% twice. The earlier 65% reading came from a different dongle boot, so refresh during a session remains open.
+
 ## When a pin changes
 
 Use a fresh checkout for each configuration because CMake patches dependency sources in place. Compare the resolved pins, the three BLE hook call sites, sensor units and indexing, activity subscriptions, HID counters, endpoint clear order and USB reset paths with this register. Review any changed patch target before updating its guard. Repeat the host workflow, build the diagnostic image and repeat the affected device checks. Keep the old image available until rollback passes.
