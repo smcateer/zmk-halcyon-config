@@ -55,7 +55,56 @@ Each row names the current caller and source, the contract at the pinned revisio
 
 - Ran all 17 command steps from [host CI](../.github/workflows/em06-test.yml) against the unchanged reference firmware source at `ba344bc`. Both fork-dependent tests used a disposable checkout of Z **after** applying the scroll patch. All passed, including 32,768 clock phases, replay aborts, USB timeout, failed write and reset recovery.
 - Applied each patch twice in disposable trees. The scroll patch changed exactly the four registered Z files. The bond patch accepted E blob `6740d43b1cd084f0069772485eef4e0159923f95` and produced the checked-in replacement. Both refused deliberate source drift. The scroll guard left the other three files untouched on rejection.
-- These checks establish the register and host evidence for 1A. The diagnostic image, linked symbol checks, on-device fault tests and rollback are outstanding. The [baseline](baseline/290/README.md#evidence-for-0c) used the original resolver.
+- These checks establish the register and host evidence for 1A. See the diagnostic build below for linked symbols. On-device checks and rollback are pending. The [baseline](baseline/290/README.md#evidence-for-0c) used the original resolver.
+
+## Diagnostic dongle · Phase 1.2
+
+### First device run
+
+Use the [build 299 firmware archive](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049/artifacts/18436227368). Extract both `kyria-diagnostic.uf2` and `kyria-dongle.uf2` before starting. Only flash the USB dongle. Keep the halves, settings, bonds and EM06 profile unchanged.
+
+**Arrange an independent keyboard or mouse first.** This image deliberately leaves the Kyria and EM06 unable to type or move the desktop pointer. Keep the file manager open for rollback. Close Studio. Use the latest [runner](../scripts/diagnostic.py) on this branch. It needs the same Ubuntu packages as replay, `python3-evdev` and `python3-serial`.
+
+1. Double-tap dongle reset and copy `kyria-diagnostic.uf2` to the bootloader volume. Run the following from the repository root. You can also start it up to three minutes before flashing.
+
+   ```sh
+   sudo python3 scripts/diagnostic.py
+   ```
+
+2. Check for `KYRIA-DIAG 1 6cafb96 68 4`. Tap and release each prompted position. No Enter between prompts. The [address diagram](../config/halcyon_kyria.keymap) shows the 50 keyboard positions, two dial presses and eight mouse buttons. LD1–LD4 and RD1–RD4 are the eight unpopulated module positions. A prompt advances on the matching release or times out after 12 seconds.
+3. Turn each dial one detent clockwise then anticlockwise when asked. Roll the ball diagonally, then leave everything still. The runner checks for unexpected HID output during capture. It separately requests a fixed F13 tap, Mute tap and middle click with X, Y, wheel and pan. The runner grabs the dongle’s event devices so these should stay out of applications.
+4. Keep the resulting `logs/*-diagnostic.jsonl` even on failure. If the script stalls, stop it from the independent keyboard. Double-tap reset and copy `kyria-dongle.uf2` back. If needed use the [archived rollback](baseline/290/README.md#restore-the-normal-dongle). Check typing from each half, both dials and the pointer. Report any missing first input or reconnect issue with the log.
+
+A clean run has all 65 prompts, no unexpected host events, no lost or pending trace samples, balanced USB presses/releases and one composite motion report. Review the raw detents, source identities, queue and USB counters too. It does not prove every fault path, modifier overlap, idle/wake or replay recovery in 1.3.
+
+### Build and link evidence · 2 January 2027
+
+[Build 299](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049) passed for both halves and all three dongle images at [6cafb96](https://github.com/smcateer/zmk-halcyon-config/commit/6cafb96465c7517db1092e19448124d674ad136a). Use [runner 58f9f25](https://github.com/smcateer/zmk-halcyon-config/commit/58f9f25e6be63dc115e959a89524292d742ceba2) or its equivalent on this branch. That change affects Linux capture and tests only. Build 298 linked but the verification step looked for zephyr.elf. The corrected check uses the configured binary name, zmk.elf.
+
+- The [diagnostic job](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049/job/164831667501) linked 285256 B flash and 89232 B RAM. The generated DTS contains one layer with 68 `&none` entries, the shared 6 × 14 transform and physical layout, and four shield sensor phandles at 20 triggers per revolution. EL and ER use indices 0 and 1. Indices 2 and 3 are the soldered alternatives. No sensor bindings were needed. This is the tested static configuration. We have not tried removing the entire keymap node.
+- The effective configuration enables synchronous input, USB CDC, smooth scrolling, both split slots, split battery fetching, the BLE mouse host, legacy external HID pairing and Bluetooth settings. Studio, keymap storage, replay, personal encoder and typed status behaviours are off. The Studio-named snippet supplies only the serial transport here. The system workqueue has 3072 B of stack. Idle is 30 s. Deep sleep is disabled on this dongle, so the configured two-hour value must be checked separately on the halves.
+- [CMake](../CMakeLists.txt) selects [diagnostic dispatch](../src/kyria_diagnostic.c) instead of the personal resolver and output drivers. Split and EM06 workers retain their separate queues. Real edges enter the inert layer for activity. Sensor samples retain raw values and signed counts. Motion reports notify the global activity callback without selecting the mouse HID listener. Only the explicit USB probe requests host actions.
+- The [ELF check](../tests/diagnostic_link.py) verified strong text symbols at the following addresses. It also rejects selected personal symbols and conflicting build options. These addresses belong to build 299 only.
+
+| Symbol | Address |
+|---|---|
+| `zmk_split_ble_input` | 0x2bff8 |
+| `zmk_hid_tx_start` | 0x2c37c |
+| `zmk_hid_tx_cancel` | 0x2c3bc |
+| `zmk_hid_tx_complete` | 0x2c3e0 |
+| `zmk_usb_hid_abort_pending` | 0x315f8 |
+| `__wrap_zmk_usb_hid_send_keyboard_report` | 0x2c340 |
+| `__wrap_zmk_usb_hid_send_mouse_report` | 0x2c34c |
+
+Verified the [firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049/artifacts/18436227368) against the Actions SHA-256 digest and checked UF2 framing and block numbers for all five images. Both dongles below contain `6cafb96`. Only the diagnostic of the two contains the diagnostic greeting and probe command.
+
+| File | SHA-256 |
+|---|---|
+| firmware.zip | `a9cd7d2d3077dbe45f176e1b7cf6851b7b507ae2dad04ee10dee055ad565fcc1` |
+| kyria-diagnostic.uf2 | `5699bac54a18dfc161d92af10a8e0be3b456101e1adf64c6258cfc03096353e4` |
+| kyria-dongle.uf2 | `29a1e2370d81ec59b07deac294e2e226b9fe3850b1a8f196ec44192e0ff19215` |
+
+**Host evidence.** [Host CI 120](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227218754) and [runner CI 121](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227538980) passed. Locally, `python3 tests/input_gaps_test.py` passed 19 tests with the updated runner. A simulated run completed all 65 prompts and detected a missing pan event in a negative control. Hardware results are pending.
 
 ## When a pin changes
 
