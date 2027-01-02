@@ -4,6 +4,14 @@ from collections import defaultdict
 from select import select
 
 
+def key_name(name):
+    """evdev may return Linux aliases in either order, or a single label."""
+    if isinstance(name, (tuple, list)):
+        name = next((n for n in name if n != "BTN_MOUSE"), name[0])
+    # Linux defines KEY_MIN_INTERESTING as KEY_MUTE (113).
+    return "KEY_MUTE" if name == "KEY_MIN_INTERESTING" else name
+
+
 class Capture:
     def __init__(self, devices, codes):
         self.devices, self.c = devices, codes
@@ -22,9 +30,7 @@ class Capture:
                 if e.type == c.EV_KEY and e.value in (0, 1):
                     key = (d.fd, e.code)
                     (self.held.add if e.value else self.held.discard)(key)
-                    name = c.keys.get(e.code, str(e.code))
-                    if isinstance(name, (tuple, list)):
-                        name = next((n for n in name if n != "BTN_MOUSE"), name[0])
+                    name = key_name(c.keys.get(e.code, str(e.code)))
                     self.keys[d.fd].append((t, ["down" if e.value else "up", name]))
                 elif e.type == c.EV_REL:
                     axes[e.code] = axes.get(e.code, 0) + e.value

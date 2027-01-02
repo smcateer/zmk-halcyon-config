@@ -104,7 +104,17 @@ Verified the [firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/actio
 | kyria-diagnostic.uf2 | `5699bac54a18dfc161d92af10a8e0be3b456101e1adf64c6258cfc03096353e4` |
 | kyria-dongle.uf2 | `29a1e2370d81ec59b07deac294e2e226b9fe3850b1a8f196ec44192e0ff19215` |
 
-**Host evidence.** [Host CI 120](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227218754) and [runner CI 121](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227538980) passed. Locally, `python3 tests/input_gaps_test.py` passed 19 tests with the updated runner. A simulated run completed all 65 prompts and detected a missing pan event in a negative control. Hardware results are pending.
+**Host evidence.** [Host CI 120](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227218754) and [runner CI 121](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227538980) passed. Locally, `python3 tests/input_gaps_test.py` passed 19 tests with the updated runner. A simulated run completed all 65 prompts and detected a missing pan event in a negative control. See the first device results below.
+
+### First device results · 2 January 2027
+
+Steve’s `20270102121944-diagnostic.jsonl` identifies build 299 (`6cafb96`, 68 positions and four sensor slots). All 65 physical prompts passed. No firmware change or repeat run is needed for the reported USB failure.
+
+- **1B.** The 50 keys, two dial presses and eight EM06 buttons each produced exactly one press and release in the requested order. The left half supplied 26 pairs on source 0, the right 26 on source 1 and EM06 eight on source 255. The eight spare positions are accounted for above. No cancellations or unexpected host events appeared.
+- **Dials and ball.** Recomputed signed turns from 16 raw samples at 18 degrees per click. Each dial produced +1 then −1 with no remainder. The first left turn included small changes of direction but produced one click. A single ball sample contained X +5 and Y −9.
+- **1C, basic output.** F13, Mute and middle click each went down and up once. Middle down, X +12, Y −9, wheel +7/120 and pan −7/120 of a detent shared one Linux report. The runner reads separate Linux devices in batches, so list order across devices does not establish USB transmission order.
+- **False failure.** The dongle returned `PROBE 0`. Linux defines `KEY_MIN_INTERESTING` as `KEY_MUTE` (113) in `linux/input-event-codes.h`. The original log uses the first name on both edges. [Input capture](../scripts/input_capture.py) now normalises the alias. Rechecking the recorded events with that conversion passed the original comparison. All 17 host workflow commands passed, including 20 input tests covering both alias orders and single names.
+- **1D, observations.** EM06 reported ready at 65%, with both split batteries readable. Peak queue depth was one, with zero drops, USB errors, lost samples or pending samples. The system workqueue reported 2192 B free. Both activity snapshots were active. This run did not exercise an idle transition.
 
 ## When a pin changes
 

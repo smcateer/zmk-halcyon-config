@@ -211,6 +211,23 @@ class Test(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Found 0 serial ports"):
                     hd.discover_replay_port(["/dev/input/event4", "/dev/input/event5"], devdir)
 
+    def test_mute_alias(self):
+        from types import SimpleNamespace as NS
+        codes = NS(EV_KEY=1, EV_REL=2, EV_SYN=0, SYN_REPORT=0, SYN_DROPPED=3, keys={})
+        for alias in (["KEY_MIN_INTERESTING", "KEY_MUTE"], ("KEY_MUTE", "KEY_MIN_INTERESTING"),
+                      "KEY_MIN_INTERESTING", "KEY_MUTE"):
+            codes.keys[113] = alias
+            dev = NS(fd=1, read=lambda: [
+                NS(type=1, code=113, value=1, timestamp=lambda: 1),
+                NS(type=0, code=0, timestamp=lambda: 1),
+                NS(type=1, code=113, value=0, timestamp=lambda: 2),
+                NS(type=0, code=0, timestamp=lambda: 2)])
+            capture = diagnostic.Capture([dev], codes)
+            with patch.object(input_capture, "select", return_value=([dev], [], [])):
+                capture.read(0)
+            self.assertEqual(capture.events, [(1, ["down", "KEY_MUTE"], 1),
+                                              (2, ["up", "KEY_MUTE"], 2)])
+
     def test_left_alias(self):
         import replay
         from types import SimpleNamespace as NS

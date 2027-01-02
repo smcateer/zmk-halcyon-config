@@ -6,9 +6,9 @@
 
 ## Where we're up to
 
-**Phase 1 · testing.** The [interface register](kyria-interfaces.md) satisfies 1A. Task 1.2 produced a [verified diagnostic build](kyria-interfaces.md#build-and-link-evidence--2-january-2027). Hardware criteria 1B–1D remain open.
+**Phase 1 · testing.** Criteria 1A and 1B are complete. [Build 299’s first device run](kyria-interfaces.md#first-device-results--2-january-2027) passed all 65 physical prompts and the basic USB output check after correcting a Linux name for Mute. No repeat needed.
 
-**Next task · 1.3** Review Steve’s [first device run](kyria-interfaces.md#first-device-run) on build 299 and his rollback observations. Check the firmware ID, all fitted addresses, raw dial directions, simultaneous axes, silence during capture and the separate output probe. Record failures and remaining device checks before accepting any criterion.
+**Next task · 1.3** Extend the diagnostic to test overlapping modifier owners, loss of the selected output connection and cleanup after a failed send. Check that releasing one owner leaves the other active and that reconnection starts with no stuck outputs. Keep 1C and 1D open.
 
 **Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.3.
 
@@ -81,7 +81,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **Status** · testing
 
-**Next** · 1.3, review the [diagnostic JSONL and rollback](kyria-interfaces.md#first-device-run). Then exercise outstanding modifier overlap, failure cleanup, endpoint changes, activity, power, reconnect, battery and replay checks from the register. Add targeted probes where needed. Keep the reference rollback available.
+**Next** · 1.3, test modifier overlap and recovery as above. Also verify activity, idle, sleep and wake by device role, battery updates, replay recovery and rollback against the [register](kyria-interfaces.md).
 
 ### Tasks
 
@@ -92,13 +92,15 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 ### Acceptance criteria
 
 - [x] **1A** The register covers split interception, sensor conversion, activity events, HID and modifier semantics, endpoint changes, scroll resolution, USB timing hooks, bond compatibility, status interruption and settings. Changes to pinned internals have explicit checks.
-- [ ] **1B** A minimal image builds without Studio. Every address is accounted for, including unpopulated positions. All fitted controls produce the expected events, signed reversals and simultaneous axes.
+- [x] **1B** A minimal image builds without Studio. Every address is accounted for, including unpopulated positions. All fitted controls produce the expected events, signed reversals and simultaneous axes.
 - [ ] **1C** Keyboard, consumer, mouse button, movement and fractional scroll reports reach the host. Verify overlapping modifiers, endpoint recovery and failure cleanup.
 - [ ] **1D** Existing halves and EM06 reconnect with their bonds. Activity, idle, sleep, wake, battery, replay, diagnostics and rollback work on hardware.
 
 **1A evidence · 2027-01-02.** The [interface register](kyria-interfaces.md) traces callers to pinned APIs, private implementation details, fork hooks and source patches. All 17 host workflow commands passed, including the fork tests against patched ZMK. Both patch guards accepted reapplication and refused altered source. Check activity for consumed inputs and explicit ownership cleanup across endpoint changes on hardware.
 
-**1.2 evidence · 2027-01-02.** [Build 299](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049) at `6cafb96` passed. The [effective configuration and linked symbols](kyria-interfaces.md#build-and-link-evidence--2-january-2027) confirm one inert 68-position layer, four sensor slots, no personal bindings and no Studio. Verified the packaged images, host tests and [runner](../scripts/diagnostic.py) simulation. Steve has the test instructions. No physical results have been recorded yet.
+**1.2 evidence · 2027-01-02.** [Build 299](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049) at `6cafb96` passed. The [effective configuration and linked symbols](kyria-interfaces.md#build-and-link-evidence--2-january-2027) confirm one inert 68-position layer, four sensor slots, no personal bindings and no Studio. Verified the packaged images, host tests and [runner](../scripts/diagnostic.py) simulation.
+
+**1.3 evidence · 2027-01-02.** [Diagnostic log review](kyria-interfaces.md#first-device-results--2-january-2027) confirmed all 60 fitted controls, signed reversals on both dials and simultaneous X/Y with no unintended desktop input. F13, Mute, middle click, movement and both fractional scroll axes reached Linux. The only reported failure was the Mute alias in the Python reader. Zero drops or USB errors. Rollback confirmation pending.
 
 **Gate.** Accept this phase before starting the replacement engine. If a platform dependency cannot be preserved, document the specific incompatibility and alternatives before changing the architecture.
 
@@ -213,3 +215,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-02 | 0 | Accepted 0C and Phase 0 after checking [replay 290 and guided 295](baseline/290/README.md#evidence-for-0c). | 1.1, document the pinned ZMK interface contracts |
 | 2027-01-02 | 1 | Completed [1.1 and 1A](kyria-interfaces.md). Verified host tests and both patch guards. | 1.2, build the Studio-free diagnostic dongle |
 | 2027-01-02 | 1 | Completed 1.2. Verified [diagnostic build 299](kyria-interfaces.md#diagnostic-dongle--phase-12) and the Linux runner. | 1.3, review Steve’s diagnostic log and rollback |
+| 2027-01-02 | 1 | Accepted 1B after the [first device run](kyria-interfaces.md#first-device-results--2-january-2027). Fixed the Mute label in host capture. | 1.3, test overlapping modifiers and output recovery |
