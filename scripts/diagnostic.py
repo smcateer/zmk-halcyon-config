@@ -90,7 +90,9 @@ def run(stack, log):
         except ValueError:
             continue
         if parent == usb:
-            devices.append(stack.enter_context(evdev.InputDevice(path)))
+            device = evdev.InputDevice(path)
+            stack.callback(device.close)
+            devices.append(device)
     if not set(paths).issubset({d.path for d in devices}):
         raise ValueError("Device changed during discovery")
     wait_for_release(devices)
@@ -175,8 +177,9 @@ def run(stack, log):
     while time.monotonic() < deadline:
         capture.read(.05)
     events = [e for _, e, _ in capture.events]
-    save(probe=events)
-    if response != "PROBE 0" or not check_probe(events):
+    save(probe=events, reports=[group for _, _, group in capture.events])
+    motion_reports = {group for _, e, group in capture.events if e[0] in ("move", "wheel", "pan")}
+    if response != "PROBE 0" or not check_probe(events) or len(motion_reports) != 1:
         failed.append("USB output probe")
     request("STATUS", "END")
     save(failed=failed)

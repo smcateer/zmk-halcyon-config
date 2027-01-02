@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
+import diagnostic
 import input_capture
 import result_log
 from hardware_spec import BUILTINS, builtin_spec, load_spec
@@ -36,6 +37,26 @@ class Feed:
 
 
 class Test(unittest.TestCase):
+    def test_diagnostic_trace(self):
+        self.assertEqual(len(diagnostic.addresses), 68)
+        self.assertEqual(len(set(diagnostic.fitted)), 60)
+        self.assertEqual(set(diagnostic.addresses.values()) - set(diagnostic.fitted),
+                         {f"{side}D{i}" for side in "LR" for i in range(1, 5)})
+        edge = diagnostic.decode("K 17 255 65 0 1 0")
+        self.assertEqual((edge["key"], edge["cancel"]), ("M5", 1))
+        self.assertEqual(diagnostic.decode("M 18 255 3 -4 1 -2")["frame"], [3, -4, 1, -2])
+        self.assertEqual(diagnostic.decode("R 19 1 1 -18 0 -1")["ticks"], -1)
+
+    def test_diagnostic_probe(self):
+        events = [[edge, key] for key in ("KEY_F13", "KEY_MUTE", "BTN_MIDDLE")
+                  for edge in ("down", "up")]
+        events += [["move", 12, -9], ["wheel", 7/120], ["pan", -7/120]]
+        self.assertTrue(diagnostic.check_probe(events))
+        for i in range(len(events)):
+            self.assertFalse(diagnostic.check_probe(events[:i] + events[i+1:]))
+        self.assertFalse(diagnostic.check_probe(events[:-1] + [["pan", 7/120]]))
+        self.assertFalse(diagnostic.check_probe(events + [["down", "KEY_T"]]))
+
     def test_result_logs(self):
         with TemporaryDirectory() as tmp:
             tmp = Path(tmp)
