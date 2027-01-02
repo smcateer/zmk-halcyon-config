@@ -54,3 +54,7 @@ config KYRIA_USB_PROFILE
     bool "Measure USB endpoint wait and completion"
     default y
     depends on ZMK_SPLIT_ROLE_CENTRAL
+
+config KYRIA_DIAGNOSTIC
+    bool "Kyria inert input trace and USB output probe"
+    depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_BLE_MOUSE_HOST && !ZMK_STUDIO && !KYRIA_REPLAY

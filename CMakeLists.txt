@@ -1,6 +1,6 @@
 # Add the Kyria status behaviour to the dongle build only.
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  if(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS)
+  if(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS OR CONFIG_KYRIA_DIAGNOSTIC)
     # The reusable ZMK workflow checks out this repository as an extra module.
     # Use its CI ref and SHA, not the separately checked-out ZMK repository.
     set(KYRIA_BRANCH "$ENV{GITHUB_REF_NAME}")
@@ -54,15 +54,22 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #define KYRIA_BUILD_TIME "@KYRIA_BUILT@"
 ]=] @ONLY)
     target_include_directories(app PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-    target_sources(app PRIVATE src/behavior_kyria_status.c src/kyria_status.c src/kyria_text.c)
+    target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS app PRIVATE src/behavior_kyria_status.c src/kyria_status.c src/kyria_text.c)
   endif()
 endif()
 
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
   target_link_options(zephyr_interface INTERFACE -Wl,--wrap=zmk_usb_hid_send_keyboard_report -Wl,--wrap=zmk_usb_hid_send_mouse_report)
-  target_sources(app PRIVATE src/kyria_input.c src/kyria_split.c src/kyria_metrics.c)
-  target_sources(app PRIVATE src/behavior_kyria_zoom.c
-    src/kyria_modes.c src/behavior_kyria_mode.c)
+  target_sources(app PRIVATE src/kyria_split.c src/kyria_metrics.c)
+  if(CONFIG_KYRIA_DIAGNOSTIC)
+    target_sources(app PRIVATE src/kyria_diagnostic.c)
+    set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+      COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/diagnostic_link.py"
+        "${CMAKE_NM}" "${ZEPHYR_BINARY_DIR}/zephyr.elf")
+  else()
+    target_sources(app PRIVATE src/kyria_input.c src/behavior_kyria_zoom.c
+      src/kyria_modes.c src/behavior_kyria_mode.c)
+  endif()
 endif()
 
 # Encoder mode and rotation drivers live on the central dongle only.
@@ -77,7 +84,10 @@ endif()
 if(CONFIG_ZMK_BLE_MOUSE_HOST)
   target_include_directories(app PRIVATE include)
   target_sources(app PRIVATE src/em06_host.c
-    src/behavior_mouse_host_pair.c src/em06_input.c src/kyria_output.c src/em06_battery.c)
+    src/em06_input.c src/em06_battery.c)
+  if(NOT CONFIG_KYRIA_DIAGNOSTIC)
+    target_sources(app PRIVATE src/behavior_mouse_host_pair.c src/kyria_output.c)
+  endif()
 endif()
 
 # Preserve standard Zephyr SC bond records in the experimental legacy-HID build.

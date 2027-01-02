@@ -8,6 +8,9 @@
 #include "kyria_metrics.h"
 
 #include "kyria_time.h"
+#ifdef CONFIG_KYRIA_DIAGNOSTIC
+void diagnostic_sensor(unsigned source, const struct zmk_sensor_event *sensor);
+#endif
 static int64_t pressed_ticks[KYRIA_POSITION_COUNT];
 
 #define SOURCES CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
@@ -73,6 +76,9 @@ static void run(struct k_work *work) {
 
     for (unsigned src = 0; src < SOURCES; src++) {
         if (!(reset & BIT(src))) continue;
+#ifdef CONFIG_KYRIA_DIAGNOSTIC
+        diagnostic_sensor(src, NULL);
+#endif
         for (unsigned p = 0; p < KYRIA_POSITION_COUNT; p++)
             if (delivered[src][p]) edge(src, p, false, true, k_uptime_ticks());
     }
@@ -86,6 +92,10 @@ static void run(struct k_work *work) {
             struct zmk_sensor_event sensor = {.timestamp = k_ticks_to_ms_floor64(s.at), .channel_data_size = 1,
                 .sensor_index = s.event.data.sensor_event.sensor_index};
             sensor.channel_data[0] = s.event.data.sensor_event.channel_data;
+#ifdef CONFIG_KYRIA_DIAGNOSTIC
+            if (sensor.sensor_index >= ZMK_KEYMAP_SENSORS_LEN) return kyria_yield(work, more);
+            diagnostic_sensor(s.source, &sensor);
+#endif
             raise_zmk_sensor_event(sensor);
         } else {
             edge(s.source, s.event.data.key_position_event.position,

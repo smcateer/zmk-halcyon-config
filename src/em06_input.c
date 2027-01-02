@@ -51,12 +51,16 @@ static void deliver(struct kyria_input e) {
 #ifdef CONFIG_KYRIA_REPLAY
     if (e.kind == KY_EDGE) replay_physical(e.edge.position, e.edge.down);
 #endif
+#ifdef CONFIG_KYRIA_DIAGNOSTIC
+    kyria_dispatch(e);
+#else
     uint32_t start = k_cycle_get_32();
     struct decision d = kyria_dispatch(e);
     if (e.kind == KY_FRAME) {
         kyria_output_frame(d.motion, current_epoch);
         kyria_sample(KY_OUTPUT, start);
     }
+#endif
 }
 
 static void rep_work_cb(struct k_work *work) {
@@ -64,7 +68,9 @@ static void rep_work_cb(struct k_work *work) {
     struct raw_rep r;
     if (atomic_cas(&release_pending, 1, 0)) {
         em06_adapt(&buttons, NULL, ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL, k_uptime_ticks(), deliver);
+#ifndef CONFIG_KYRIA_DIAGNOSTIC
         kyria_output_reset();
+#endif
     }
     if (k_msgq_get(&rep_q, &r, K_NO_WAIT)) return;
     kyria_sample(KY_WAIT, r.arrived);
