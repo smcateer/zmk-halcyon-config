@@ -236,6 +236,36 @@ On 2 January 2027, `20270102180513-interrupt.jsonl` confirmed both rounds on rep
 
 The boot identifier stayed constant. USB remained ready and selected at both snapshots. Starts and completions advanced together from 207 to 215 with no errors, pending transfers or drops. EM06 read 60% twice. The earlier 65% reading came from a different dongle boot, so refresh during a session remains open.
 
+## Independent half sleep and wake
+
+**1D · prepared 2 January 2027.** [Build 313](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53264487163) at `865448e` passed. The [left](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53264487163/job/164950783700) and [right](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53264487163/job/164950783738) builds both enable sleep after 7,200,000 ms on battery and idle after 30,000 ms. Installed half revisions remain unknown. Keep them unchanged. The [replay image](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53264487163/job/164950783641) adds the low 32 bits of the last confirmed EM06 sample time in milliseconds to `WAKE`. Only that image contained the new field. Verified the ZIP digest (`4da3d4d9513955cb3533f14bbb8a5830635b41f0df1d5c2d5e8be7787ce134d2`) and all five UF2 block sequences.
+
+### Hardware run
+
+Allow about 2 hours 10 minutes plus prompts. Leave the laptop open, plugged in and awake, both halves on battery, EM06 on the dongle and the keyboard in Base. Close serial tools. From the [313 ZIP](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53264487163/artifacts/18451689178), flash only `kyria-replay.uf2` on the dongle. Keep `kyria-dongle.uf2` for afterwards. Reuse the previous test directory. From inside `kyria-interrupt` run
+
+```sh
+git fetch origin kyria-engine &&
+git switch --detach f338d7435c0bb2979439bc320ac940490a505951 &&
+sudo systemd-inhibit --what=sleep:idle --mode=block python3 scripts/half_sleep.py
+```
+
+The temporary sleep block ends when the command exits. The [runner](../scripts/half_sleep.py) sends only read-only status requests. It briefly takes exclusive control of the Kyria and EM06 during guided actions. Use the laptop keyboard for Enter, unlocking and Ctrl+C. During long waits the EM06 and laptop can be used normally. Leave both Kyria halves untouched except on cue.
+
+1. Follow prompts for the ball, both dials and taps. These check the Linux outputs and identify which half owns which connection.
+2. At about 10 minutes, confirm with laptop Enter and tap RT2 (Y) when prompted. This delays sleep on the right while the left continues resting. Note the two return times printed by the runner.
+3. Be back for each disconnect at about 2 hours and 2 hours 10 minutes. Confirm with laptop Enter within five minutes. Wait for the WAKE prompt before the single tap. Retry only if asked. The runner also checks the dial and ball. It checks the left half while the right sleeps. Typing on the right while the left sleeps would restart its two-hour wait, so the first round checks continuity of the right connection only.
+4. Save `logs/*-halves.jsonl` even on an early stop. Restore the normal dongle image from 313 and confirm both halves, dials and EM06 work without re-pairing.
+
+### Review criteria
+
+- Check each resting half for no input and exactly one disconnect around its own two-hour deadline, with the other connection retained. The dongle observes a released connection and subsequent input. It cannot read a half’s internal power state. The snapshot activity field belongs to the dongle.
+- Require the first LT1 (V) and RT2 (Y) wake taps to arrive with matching releases, followed by the expected clockwise dial actions and working mouse movement. A successful retry still counts as a missed first tap. `cue_ms` measures from the printed prompt to the first Linux input observed, including human reaction time. It is an upper bound on delivery time for a tap made after the cue. Exact Bluetooth reconnection time is unavailable.
+- Check for an unchanged dongle boot, no PC sleep, no new USB errors or drops and an advancing `mouseSampleMs` across valid samples on the same EM06 connection. The [battery policy](../src/em06_battery_policy.h) schedules reads every 15 minutes after success. A fresh reading can have the same percentage.
+- Review partial evidence separately if a half sleeps early, never disconnects or changes connection unexpectedly. Record the installed firmware if known. Keep PC suspend diagnosis deferred.
+
+All 17 local host workflow commands passed with the patched pinned ZMK checkout, including 32 Python runner tests. The simulated stagger covered reversed connection order, both timed disconnects and unchanged battery percentage. Separate checks cover early or missing disconnect, extra input, battery timestamp wrap and reconnect. Hardware results pending.
+
 ## When a pin changes
 
 Use a fresh checkout for each configuration because CMake patches dependency sources in place. Compare the resolved pins, the three BLE hook call sites, sensor units and indexing, activity subscriptions, HID counters, endpoint clear order and USB reset paths with this register. Review any changed patch target before updating its guard. Repeat the host workflow, build the diagnostic image and repeat the affected device checks. Keep the old image available until rollback passes.
