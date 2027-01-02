@@ -15,6 +15,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
 import diagnostic
+import suspend
 import input_capture
 import result_log
 from hardware_spec import BUILTINS, builtin_spec, load_spec
@@ -34,6 +35,51 @@ class Feed:
         if self.events and self.events[0][0] <= self.now:
             return [self.events.pop(0)]
         return []
+
+
+class SuspendTest(unittest.TestCase):
+    def test_parse(self):
+        raw = "WAKE1 fw=fe7bdb0 boot=77 ms=4294967295 pending=1 mouseBattery=-1"
+        self.assertEqual(suspend.parse_snapshot(raw)["mouseBattery"], -1)
+        for bad in ("ERR", "BUSY", "", raw.split(" pending")[0]):
+            with self.assertRaises(ValueError):
+                suspend.parse_snapshot(bad)
+
+    def test_suspend_duration(self):
+        # 1800 seconds asleep, 3 seconds awake. Only the former should count.
+        with patch.object(suspend.time, "clock_gettime", side_effect=[100, 1903]), \
+                patch.object(suspend.time, "monotonic", side_effect=[90, 93]):
+            origin = suspend.sleep_clock()
+            self.assertEqual(suspend.sleep_clock() - origin, 1800)
+
+    def test_kernel_filter(self):
+        from types import SimpleNamespace as NS
+        lines = ["0 kernel: PM: suspend entry (deep)", "1 kernel: PM: suspend exit",
+                 "2 kernel: usb 1-2.3: reset full-speed USB device number 7 using xhci_hcd",
+                 "3 kernel: usb 1-2.4: USB disconnect", "4 kernel: unrelated"]
+        with patch.object(suspend.subprocess, "run", return_value=NS(stdout="\n".join(lines))):
+            self.assertEqual(suspend.kernel_events(0, "1-2.3"), [
+                ("0", "PM: suspend entry (deep)"), ("1", "PM: suspend exit"),
+                ("2", "usb 1-2.3: reset full-speed USB device number 7")])
+
+    def test_reconnect(self):
+        from types import SimpleNamespace as NS
+        rows = []
+        device = NS(read=lambda: [], close=lambda: None)
+        api = NS(InputDevice=lambda path: device, ecodes=None)
+        # Gone, then present without CDC, then a different tty. A transient
+        # serial failure must not prevent later evidence from being recorded.
+        nodes = [[], [], ["event1"], ["ttyACM1"], ["event2"], ["ttyACM2"], ["event2"], ["ttyACM2"]]
+        state = dict(idVendor="abc", idProduct="def")
+        with patch.object(suspend, "usb_state", side_effect=[dict.fromkeys(state), state, state, state, state]), \
+                patch.object(suspend, "interfaces", side_effect=nodes), \
+                patch.object(suspend, "snapshot", side_effect=[OSError("offline"), {"boot": 10}, {"boot": 10}]), \
+                patch.object(suspend.time, "monotonic", side_effect=[0, 0, 10, 20, 40, 60]), \
+                patch.object(suspend.time, "sleep"):
+            suspend.observe(api, None, None, ("abc", "def"), lambda k, **v: rows.append(k))
+        self.assertEqual(rows.count("unavailable"), 2)
+        self.assertEqual(rows.count("dongle"), 2)
+        self.assertEqual(rows.count("linux"), 4)
 
 
 class Test(unittest.TestCase):

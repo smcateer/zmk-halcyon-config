@@ -6,7 +6,8 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp:
-    for header in ("zephyr/sys/printk.h", "zephyr/device.h", "zephyr/sys/atomic.h", "zephyr/bluetooth/conn.h",
+    for header in ("zephyr/random/random.h", "zmk/activity.h", "zmk/endpoints.h", "zmk/usb.h",
+                   "zmk/split/central.h", "kyria_build_info.h", "zephyr/sys/printk.h", "zephyr/device.h", "zephyr/sys/atomic.h", "zephyr/bluetooth/conn.h",
                    "zmk/keymap.h", "zmk/events/keycode_state_changed.h", "dt-bindings/zmk/keys.h", "zmk/ble_mouse_host.h", "zmk/matrix.h", "zmk/events/position_state_changed.h",
                    "zephyr/kernel.h", "zmk/split/transport/central.h", "zmk/events/sensor_event.h"):
         path = Path(temp) / header
