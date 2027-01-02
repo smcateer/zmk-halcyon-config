@@ -199,6 +199,7 @@ int kyria_wake_snapshot(char *out, size_t size) {
     zmk_split_central_get_peripheral_battery_level(0, &a);
     zmk_split_central_get_peripheral_battery_level(1, &b);
     struct em06_diagnostics mouse = em06_get_diagnostics();
+    struct em06_battery_status battery = em06_get_battery();
     k_spinlock_key_t key = k_spin_lock(&lock);
     const struct wake_counts w = wake;
     unsigned now = k_uptime_get_32();
@@ -212,12 +213,13 @@ int kyria_wake_snapshot(char *out, size_t size) {
         " suspend=%u resume=%u reset=%u detach=%u config=%u busySuspend=%u busyResume=%u"
         " start=%u done=%u pending=%d ageMs=%u errors=%u again=%u lastErr=%d drops=%u"
         " slot0=%u slot1=%u lost0=%u lost1=%u splitWork=%u battery0=%u battery1=%u"
-        " mouseLink=%u mouseRx=%u mouseWork=%u mouseLost=%u mouseBattery=%d",
+        " mouseLink=%u mouseRx=%u mouseWork=%u mouseLost=%u mouseBattery=%d mouseSampleMs=%u",
         KYRIA_BUILD_COMMIT, boot, now, zmk_activity_get_state(), zmk_usb_get_status(),
         zmk_usb_is_hid_ready(), zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_USB,
         w.suspend, w.resume, w.reset, w.detach, w.configured, w.busy_suspend, w.busy_resume,
         started, done, active, active ? now - w.last_start_ms : 0,
         failed, w.again, w.last_error, dropped, w.split[0], w.split[1], w.lost[0], w.lost[1],
-        processed, a, b, mouse.linked, mouse.rx, ball, mouse.disconnect, em06_get_battery().percentage);
+        processed, a, b, mouse.linked, mouse.rx, ball, mouse.disconnect, battery.percentage,
+        (unsigned)battery.updated_at);
 }
 #endif

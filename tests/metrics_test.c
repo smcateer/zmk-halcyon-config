@@ -30,7 +30,8 @@ static void k_thread_stack_space_get(int *thread,size_t *n) {
 #define zmk_endpoint_get_selected() ((struct {int transport;}){ZMK_TRANSPORT_USB})
 #define zmk_split_central_get_peripheral_battery_level(i,p) (*(p)=75+(i))
 #define em06_get_diagnostics() ((struct em06_diagnostics){.rx=320,.linked=1})
-#define em06_get_battery() ((struct em06_battery_status){.percentage=-1})
+static struct em06_battery_status sample = {.percentage=-1};
+#define em06_get_battery() (sample)
 enum usb_dc_status_code { USB_DC_SOF, USB_DC_SUSPEND, USB_DC_RESUME, USB_DC_RESET,
                           USB_DC_DISCONNECTED, USB_DC_CONFIGURED };
 typedef void (*usb_dc_status_callback)(enum usb_dc_status_code, const uint8_t *);
@@ -63,10 +64,16 @@ static void suspend_trace(void) {
     assert(strstr(buf,"suspend=1 resume=1 reset=0 detach=0 config=1 busySuspend=1 busyResume=1"));
     assert(strstr(buf,"pending=1 ageMs=31"));
     assert(strstr(buf,"slot0=1 slot1=0 lost0=0 lost1=1"));
-    assert(strstr(buf,"mouseRx=320") && strstr(buf,"mouseBattery=-1"));
+    assert(strstr(buf,"mouseRx=320") && strstr(buf,"mouseBattery=-1 mouseSampleMs=0"));
+    sample.percentage=60;
+    sample.updated_at=9;
     notify(USB_DC_RESET,NULL);
     assert(!pending_tx.active && calls==5);
     kyria_wake_snapshot(buf,sizeof(buf));
+    assert(strstr(buf,"mouseBattery=60 mouseSampleMs=9"));
+    sample.updated_at=19;
+    kyria_wake_snapshot(buf,sizeof(buf));
+    assert(strstr(buf,"mouseBattery=60 mouseSampleMs=19"));
     assert(strstr(buf,"reset=1") && strstr(buf,"pending=0 ageMs=0"));
 }
 
