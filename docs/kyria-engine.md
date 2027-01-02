@@ -6,9 +6,9 @@
 
 ## Where we're up to
 
-**Phase 1 · testing.** Criteria 1A and 1B are complete. [Build 299’s first device run](kyria-interfaces.md#first-device-results--2-january-2027) passed all 65 physical prompts and the basic USB output check after correcting a Linux name for Mute. No repeat needed.
+**Phase 1 · testing.** 1A–1C are accepted. [All four recovery cases passed](kyria-interfaces.md#recovery-results-and-rollback). Both halves, both dials and the EM06 worked again after restoring the normal firmware without re-pairing. Only 1D remains open.
 
-**Next task · 1.3** Review Steve’s [build 303 recovery run](kyria-interfaces.md#modifier-and-recovery-run) and rollback observations. Verify both Ctrl release orders, exactly one deliberately rejected write, the return to USB and clean follow-up events. The 65 prompts from build 299 do not need repeating. Keep 1C open until device evidence is reviewed.
+**Next task · 1.3** Finish 1D. Check effective power settings for the dongle and each half, then prepare a targeted device test for activity, idle and wake. Account for battery updates, reconnect and replay recovery using existing evidence first. No need to repeat the 65 input prompts or four output cases.
 
 **Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.3.
 
@@ -81,7 +81,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **Status** · testing
 
-**Next** · 1.3, check the four cases in the [recovery log](kyria-interfaces.md#what-the-four-cases-prove) and record whether the normal image reconnected without re-pairing. Resolve any failures before closing 1C. For 1D, verify activity, idle, sleep and wake by device role, battery updates, replay recovery and rollback against the [register](kyria-interfaces.md).
+**Next** · 1.3, complete 1D against the [interface register](kyria-interfaces.md). Identify which devices can sleep and record the first delivered input after wake. Verify battery updates and replay interruption and recovery on hardware where evidence is missing.
 
 ### Tasks
 
@@ -93,16 +93,18 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 - [x] **1A** The register covers split interception, sensor conversion, activity events, HID and modifier semantics, endpoint changes, scroll resolution, USB timing hooks, bond compatibility, status interruption and settings. Changes to pinned internals have explicit checks.
 - [x] **1B** A minimal image builds without Studio. Every address is accounted for, including unpopulated positions. All fitted controls produce the expected events, signed reversals and simultaneous axes.
-- [ ] **1C** Keyboard, consumer, mouse button, movement and fractional scroll reports reach the host. Verify overlapping modifiers, endpoint recovery and failure cleanup.
+- [x] **1C** Keyboard, consumer, mouse button, movement and fractional scroll reports reach the host. Verify overlapping modifiers, endpoint recovery and failure cleanup.
 - [ ] **1D** Existing halves and EM06 reconnect with their bonds. Activity, idle, sleep, wake, battery, replay, diagnostics and rollback work on hardware.
 
 **1A evidence · 2027-01-02.** The [interface register](kyria-interfaces.md) traces callers to pinned APIs, private implementation details, fork hooks and source patches. All 17 host workflow commands passed, including the fork tests against patched ZMK. Both patch guards accepted reapplication and refused altered source. Check activity for consumed inputs and explicit ownership cleanup across endpoint changes on hardware.
 
 **1.2 evidence · 2027-01-02.** [Build 299](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049) at `6cafb96` passed. The [effective configuration and linked symbols](kyria-interfaces.md#build-and-link-evidence--2-january-2027) confirm one inert 68-position layer, four sensor slots, no personal bindings and no Studio. Verified the packaged images, host tests and [runner](../scripts/diagnostic.py) simulation.
 
-**1.3 evidence · 2027-01-02.** [Diagnostic log review](kyria-interfaces.md#first-device-results--2-january-2027) confirmed all 60 fitted controls, signed reversals on both dials and simultaneous X/Y with no unintended desktop input. F13, Mute, middle click, movement and both fractional scroll axes reached Linux. The only reported failure was the Mute alias in the Python reader. Zero drops or USB errors. Rollback confirmation pending.
+**1.3 evidence · 2027-01-02.** [Diagnostic log review](kyria-interfaces.md#first-device-results--2-january-2027) confirmed all 60 fitted controls, signed reversals on both dials and simultaneous X/Y with no unintended desktop input. F13, Mute, middle click, movement and both fractional scroll axes reached Linux. The only reported failure was the Mute alias in the Python reader. Zero drops or USB errors.
 
-**1.3 recovery preparation · 2027-01-02.** [Build 303](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282) at `e263653` and [runner afc99a1](https://github.com/smcateer/zmk-halcyon-config/commit/afc99a16d5ad2cd1753148e8657d892b2bd242e1) are ready. The [four automatic checks](kyria-interfaces.md#modifier-and-recovery-run) passed desktop simulation. The selected USB output is withdrawn temporarily while the dongle stays powered. Physical reconnection still needs separate evidence. No new hardware results yet.
+**1C accepted · 2027-01-02.** [Build 303 recovery results](kyria-interfaces.md#recovery-results-and-rollback) confirm both Ctrl release orders, exactly one deliberately rejected USB write and recovery after ZMK temporarily selected no output. Rechecked 36 changes in 32 Linux reports. No stuck keys, held buttons or queue drops.
+
+**1D evidence · 2027-01-02.** Steve confirmed normal operation of both halves, both dials and the EM06 after restoring the normal dongle image without re-pairing. The recovery log ended while the EM06 was connecting. It recorded only active states.
 
 **Gate.** Accept this phase before starting the replacement engine. If a platform dependency cannot be preserved, document the specific incompatibility and alternatives before changing the architecture.
 
@@ -219,3 +221,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-02 | 1 | Completed 1.2. Verified [diagnostic build 299](kyria-interfaces.md#diagnostic-dongle--phase-12) and the Linux runner. | 1.3, review Steve’s diagnostic log and rollback |
 | 2027-01-02 | 1 | Accepted 1B after the [first device run](kyria-interfaces.md#first-device-results--2-january-2027). Fixed the Mute label in host capture. | 1.3, test overlapping modifiers and output recovery |
 | 2027-01-02 | 1 | Prepared [build 303 and the automatic recovery checks](kyria-interfaces.md#modifier-and-recovery-run) for 1C. | 1.3, review the recovery log and normal firmware reconnect |
+| 2027-01-02 | 1 | Accepted 1C after [four recovery cases and confirmed rollback](kyria-interfaces.md#recovery-results-and-rollback). | 1.3, complete power, battery and replay checks for 1D |

@@ -55,7 +55,7 @@ Each row names the current caller and source, the contract at the pinned revisio
 
 - Ran all 17 command steps from [host CI](../.github/workflows/em06-test.yml) against the unchanged reference firmware source at `ba344bc`. Both fork-dependent tests used a disposable checkout of Z **after** applying the scroll patch. All passed, including 32,768 clock phases, replay aborts, USB timeout, failed write and reset recovery.
 - Applied each patch twice in disposable trees. The scroll patch changed exactly the four registered Z files. The bond patch accepted E blob `6740d43b1cd084f0069772485eef4e0159923f95` and produced the checked-in replacement. Both refused deliberate source drift. The scroll guard left the other three files untouched on rejection.
-- These checks establish the register and host evidence for 1A. See the diagnostic build below for linked symbols. On-device checks and rollback are pending. The [baseline](baseline/290/README.md#evidence-for-0c) used the original resolver.
+- These checks establish the register and host evidence for 1A. See the diagnostic build below for linked symbols. See the device results below for input, output and rollback evidence. The [baseline](baseline/290/README.md#evidence-for-0c) used the original resolver.
 
 ## Diagnostic dongle · Phase 1.2
 
@@ -118,7 +118,7 @@ Steve’s `20270102121944-diagnostic.jsonl` identifies build 299 (`6cafb96`, 68 
 
 ## Modifier and recovery run
 
-**2 January 2027 · ready for hardware.** This is the second device run for 1.3. Skip the original 65 prompts. The [build 303 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282/artifacts/18446488817) contains the diagnostic and normal dongle images. Extract both first. Have an independent mouse or keyboard available because the diagnostic still suppresses ordinary typing and pointing.
+**2 January 2027 · 4/4 passed.** This is the second device run for 1.3. Skip the original 65 prompts. The [build 303 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282/artifacts/18446488817) contains the diagnostic and normal dongle images. Extract both first. Have an independent mouse or keyboard available because the diagnostic still suppresses ordinary typing and pointing.
 
 From a checkout of this repository, start the [runner](https://github.com/smcateer/zmk-halcyon-config/blob/afc99a16d5ad2cd1753148e8657d892b2bd242e1/scripts/diagnostic.py) before flashing. For another run in the same worktree just repeat the Python command.
 
@@ -149,7 +149,22 @@ Require a zero command result, no new queue drops and no held Linux inputs after
 - Only the diagnostic links the two new test hooks. [FAIL and LOSS](../src/kyria_diagnostic.c) run on the serial thread. FAIL rejects a write at `hid_int_ep_write` so the fork must release the USB transfer lock. LOSS changes the readiness response for the real ZMK endpoint listener while the serial connection and power remain live. Neither changes the stored transport preference. The tests decline to start with an active Bluetooth computer profile or a non-USB output.
 - LOSS tests a change of selected output in a running dongle. It does not simulate a bus controller reset, suspend, a switch to a Bluetooth computer or physical power loss. Check physical recovery and idle/wake separately for 1D.
 - [Build 303](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282) at `e263653` passed for all five images. The [diagnostic job](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282/job/164914017768) used 286276 B flash and 89240 B RAM. It verified all nine strong symbols, including the USB readiness and write hooks. SHA-256 of the downloaded ZIP matched Actions. UF2 block checks passed for all five images. Only the diagnostic included the four command strings.
-- All 17 [runner workflow commands](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53253161734) passed. A desktop simulation compiled the new diagnostic functions with the pinned modifier, button, key and endpoint code and a simulated USB device. The runner accepted 8, 8, 10 and 10 Linux changes respectively. The 23 input tests include negative cases for premature release, missing events and incorrect error counts. Hardware results are pending.
+- All 17 [runner workflow commands](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53253161734) passed. A desktop simulation compiled the new diagnostic functions with the pinned modifier, button, key and endpoint code and a simulated USB device. The runner accepted 8, 8, 10 and 10 Linux changes respectively. The 23 input tests include negative cases for premature release, missing events and incorrect error counts. Hardware results follow.
+
+### Recovery results and rollback
+
+Steve’s `20270102171125-recovery.jsonl` identifies build 303 (`e263653`). Rechecked all 36 changes across 32 Linux reports against the four expected sequences. Every case returned zero, ended with a plain F13 tap and left no keys or buttons held.
+
+| Case | Observed on the device | New USB errors |
+|---|---|---:|
+| FIRST | Ctrl and Shift remained down through the first F13 tap. Shift and then Ctrl released. | 0 |
+| LAST | Shift released first. Ctrl remained down through the first F13 tap and then released. | 0 |
+| FAIL | The deliberate rejection was counted once. Ctrl, F13 and middle released and both fresh inputs worked. | 1 |
+| LOSS | ZMK selected no output and returned to USB while powered. Ctrl, F13 and middle released and both fresh inputs worked. | 0 |
+
+Queue drops stayed at zero. Together with build 299’s consumer and fractional scroll checks, this satisfies 1C.
+
+**1D evidence.** Both split battery values were available by the end of the run. The EM06 was still connecting at the final snapshot. Steve confirmed that both halves, both dials and the EM06 worked after restoring the normal dongle firmware without re-pairing. That confirms rollback and retained pairing. All five snapshots showed active state, so idle, sleep and wake still need separate observations.
 
 ## When a pin changes
 
