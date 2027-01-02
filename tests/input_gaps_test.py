@@ -16,6 +16,7 @@ sys.path.insert(0, str(root / "scripts"))
 import input_gaps as g
 import diagnostic
 import suspend
+import half_sleep as half
 import input_capture
 import result_log
 from hardware_spec import BUILTINS, builtin_spec, load_spec
@@ -35,6 +36,72 @@ class Feed:
         if self.events and self.events[0][0] <= self.now:
             return [self.events.pop(0)]
         return []
+
+
+class HalfSleepTest(unittest.TestCase):
+    def test_link_and_stagger(self):
+        a = dict(slot0=12, slot1=42, lost1=3)
+        self.assertEqual(half.source(a, dict(a, slot1=44)), 1)
+        with self.assertRaises(ValueError):
+            half.source(a, dict(a, slot0=14, slot1=44))
+        self.assertFalse(half.check_wait(a, a, 1, 7190))
+        self.assertTrue(half.check_wait(a, dict(a, lost1=4), 1, 7205))
+        for row, t in [(dict(a, lost1=4), 300), (dict(a, slot1=44), 7200),
+                       (dict(a, lost1=5), 7200), (a, 7400)]:
+            with self.assertRaises((TimeoutError, ValueError)):
+                half.check_wait(a, row, 1, t)
+
+    def test_battery_refresh(self):
+        a = dict(boot=4, mouseLost=0, mouseLink=1, mouseBattery=65, mouseSampleMs=2**32-100)
+        b = dict(a, mouseSampleMs=899900)
+        self.assertTrue(half.refreshed(a, b))
+        for bad in (a, dict(b, mouseLost=1), dict(b, boot=5), dict(b, mouseBattery=-1)):
+            self.assertFalse(half.refreshed(a, bad))
+
+    def test_outputs(self):
+        self.assertTrue(half.matches("left", [["down", "KEY_V"], ["up", "KEY_V"]]))
+        self.assertFalse(half.matches("right", [["down", "KEY_Y"]]))
+        self.assertTrue(half.matches("right dial", [["wheel", -.5]]))
+        self.assertFalse(half.matches("ball", [["wheel", 1]]))
+        chord = [[op, k] for op in ("down", "up")
+                 for k in ("KEY_LEFTMETA", "KEY_LEFTCTRL", "KEY_RIGHT")]
+        self.assertTrue(half.matches("left dial", chord))
+        self.assertFalse(half.matches("left dial", chord[:-1]))
+
+    def test_staggered_run(self):
+        from types import SimpleNamespace
+        now = 0
+        rows = []
+        state = dict(fw="865448e", boot=1, ms=0, pending=0, errors=0, drops=0, reset=0,
+                     suspend=0, detach=0, ready=1, selected=1, slot0=0, slot1=0,
+                     lost0=0, lost1=0, mouseLink=1, mouseLost=0, mouseSampleMs=5,
+                     mouseBattery=60, mouseRx=0)
+
+        def advance(seconds):
+            nonlocal now
+            now += seconds
+            state.update(ms=now*1000, lost1=int(now >= 7205), lost0=int(now >= 7805),
+                         mouseSampleMs=5+(now//900)*900000)
+
+        def reply(*args):
+            return ("WAKE1 "+" ".join(f"{k}={v}" for k,v in state.items())).encode()
+
+        def act(capture, step, log, wake):
+            if step == "ball":
+                state["mouseRx"] += 12
+            else:
+                state["slot1" if step.startswith("left") else "slot0"] += 2
+            return True
+
+        port = SimpleNamespace(write=lambda cmd: self.assertEqual(cmd, b"WAKE\n"),
+                               read_until=reply)
+        with patch.object(half.time, "monotonic", lambda: now), patch.object(half.time, "sleep", advance), \
+                patch.object(half, "sleep_clock", return_value=0), patch.object(half, "confirm"), \
+                patch.object(half, "action", act), patch.object(half, "wait_for_release"), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(half.run(SimpleNamespace(ecodes=None), [], port, lambda k, **v: rows.append((k,v))), 0)
+        self.assertEqual([r["side"] for k,r in rows if k=="disconnect"], ["left", "right"])
+        self.assertTrue(rows[-1][1]["refreshed"])
 
 
 class SuspendTest(unittest.TestCase):
