@@ -8,7 +8,7 @@
 
 **Phase 1 · testing.** Criteria 1A and 1B are complete. [Build 299’s first device run](kyria-interfaces.md#first-device-results--2-january-2027) passed all 65 physical prompts and the basic USB output check after correcting a Linux name for Mute. No repeat needed.
 
-**Next task · 1.3** Extend the diagnostic to test overlapping modifier owners, loss of the selected output connection and cleanup after a failed send. Check that releasing one owner leaves the other active and that reconnection starts with no stuck outputs. Keep 1C and 1D open.
+**Next task · 1.3** Review Steve’s [build 303 recovery run](kyria-interfaces.md#modifier-and-recovery-run) and rollback observations. Verify both Ctrl release orders, exactly one deliberately rejected write, the return to USB and clean follow-up events. The 65 prompts from build 299 do not need repeating. Keep 1C open until device evidence is reviewed.
 
 **Open item** · The tag is recoverable from the repository bundle. Publishing it to GitHub's tag list still requires authenticated Git push access. This does not block 1.3.
 
@@ -81,7 +81,7 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 
 **Status** · testing
 
-**Next** · 1.3, test modifier overlap and recovery as above. Also verify activity, idle, sleep and wake by device role, battery updates, replay recovery and rollback against the [register](kyria-interfaces.md).
+**Next** · 1.3, check the four cases in the [recovery log](kyria-interfaces.md#what-the-four-cases-prove) and record whether the normal image reconnected without re-pairing. Resolve any failures before closing 1C. For 1D, verify activity, idle, sleep and wake by device role, battery updates, replay recovery and rollback against the [register](kyria-interfaces.md).
 
 ### Tasks
 
@@ -101,6 +101,8 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 **1.2 evidence · 2027-01-02.** [Build 299](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53227219049) at `6cafb96` passed. The [effective configuration and linked symbols](kyria-interfaces.md#build-and-link-evidence--2-january-2027) confirm one inert 68-position layer, four sensor slots, no personal bindings and no Studio. Verified the packaged images, host tests and [runner](../scripts/diagnostic.py) simulation.
 
 **1.3 evidence · 2027-01-02.** [Diagnostic log review](kyria-interfaces.md#first-device-results--2-january-2027) confirmed all 60 fitted controls, signed reversals on both dials and simultaneous X/Y with no unintended desktop input. F13, Mute, middle click, movement and both fractional scroll axes reached Linux. The only reported failure was the Mute alias in the Python reader. Zero drops or USB errors. Rollback confirmation pending.
+
+**1.3 recovery preparation · 2027-01-02.** [Build 303](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282) at `e263653` and [runner afc99a1](https://github.com/smcateer/zmk-halcyon-config/commit/afc99a16d5ad2cd1753148e8657d892b2bd242e1) are ready. The [four automatic checks](kyria-interfaces.md#modifier-and-recovery-run) passed desktop simulation. The selected USB output is withdrawn temporarily while the dongle stays powered. Physical reconnection still needs separate evidence. No new hardware results yet.
 
 **Gate.** Accept this phase before starting the replacement engine. If a platform dependency cannot be preserved, document the specific incompatibility and alternatives before changing the architecture.
 
@@ -216,3 +218,4 @@ Only platform-facing code may depend on ZMK, Zephyr or devicetree. Keep the engi
 | 2027-01-02 | 1 | Completed [1.1 and 1A](kyria-interfaces.md). Verified host tests and both patch guards. | 1.2, build the Studio-free diagnostic dongle |
 | 2027-01-02 | 1 | Completed 1.2. Verified [diagnostic build 299](kyria-interfaces.md#diagnostic-dongle--phase-12) and the Linux runner. | 1.3, review Steve’s diagnostic log and rollback |
 | 2027-01-02 | 1 | Accepted 1B after the [first device run](kyria-interfaces.md#first-device-results--2-january-2027). Fixed the Mute label in host capture. | 1.3, test overlapping modifiers and output recovery |
+| 2027-01-02 | 1 | Prepared [build 303 and the automatic recovery checks](kyria-interfaces.md#modifier-and-recovery-run) for 1C. | 1.3, review the recovery log and normal firmware reconnect |

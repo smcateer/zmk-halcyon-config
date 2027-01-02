@@ -116,6 +116,41 @@ Steve’s `20270102121944-diagnostic.jsonl` identifies build 299 (`6cafb96`, 68 
 - **False failure.** The dongle returned `PROBE 0`. Linux defines `KEY_MIN_INTERESTING` as `KEY_MUTE` (113) in `linux/input-event-codes.h`. The original log uses the first name on both edges. [Input capture](../scripts/input_capture.py) now normalises the alias. Rechecking the recorded events with that conversion passed the original comparison. All 17 host workflow commands passed, including 20 input tests covering both alias orders and single names.
 - **1D, observations.** EM06 reported ready at 65%, with both split batteries readable. Peak queue depth was one, with zero drops, USB errors, lost samples or pending samples. The system workqueue reported 2192 B free. Both activity snapshots were active. This run did not exercise an idle transition.
 
+## Modifier and recovery run
+
+**2 January 2027 · ready for hardware.** This is the second device run for 1.3. Skip the original 65 prompts. The [build 303 firmware ZIP](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282/artifacts/18446488817) contains the diagnostic and normal dongle images. Extract both first. Have an independent mouse or keyboard available because the diagnostic still suppresses ordinary typing and pointing.
+
+From a checkout of this repository, start the [runner](https://github.com/smcateer/zmk-halcyon-config/blob/afc99a16d5ad2cd1753148e8657d892b2bd242e1/scripts/diagnostic.py) before flashing. For another run in the same worktree just repeat the Python command.
+
+```sh
+git fetch origin kyria-engine &&
+git worktree add --detach ../kyria-recovery afc99a16d5ad2cd1753148e8657d892b2bd242e1 &&
+cd ../kyria-recovery &&
+sudo python3 scripts/diagnostic.py --recovery
+```
+
+Flash only the dongle with `kyria-diagnostic.uf2`. Expect `KYRIA-DIAG 1 e263653 68 4`. Leave the dongle plugged in and controls untouched. The runner takes exclusive access to the dongle’s Linux input devices. It saves `logs/*-recovery.jsonl` even on failure. After it finishes, restore `kyria-dongle.uf2` from the same ZIP. Keep the log and report whether both halves, dials and EM06 worked again without changing settings, pairing or flashing the halves.
+
+### What the four cases prove
+
+A represents a control holding Ctrl. B holds Ctrl and Shift together. The dongle taps F13 to show which modifiers are still held after one control releases. Each case ends with another F13 tap that must have no modifiers.
+
+| Command | Required Linux observations | Increase in USB errors |
+|---|---|---:|
+| FIRST | A releases first. Ctrl and Shift stay down during F13. Shift then Ctrl release. | 0 |
+| LAST | B releases first. Shift releases before F13 and Ctrl remains down until afterwards. | 0 |
+| FAIL | With Ctrl, F13 and middle down, reject the keyboard release once. Retry neutral keyboard and mouse reports. Both must release, then a fresh middle click and F13 tap must work. | 1 |
+| LOSS | With the same controls held, make USB unavailable to ZMK, verify it selects no output, release all claims, restore USB and send neutral reports. Require the same clean follow-up events as FAIL. | 0 |
+
+Require a zero command result, no new queue drops and no held Linux inputs after each case. Check order within each device. The keyboard and mouse can arrive in separate batches. The single expected USB error is cumulative and should still be visible after LOSS.
+
+### Scope and checks
+
+- Only the diagnostic links the two new test hooks. [FAIL and LOSS](../src/kyria_diagnostic.c) run on the serial thread. FAIL rejects a write at `hid_int_ep_write` so the fork must release the USB transfer lock. LOSS changes the readiness response for the real ZMK endpoint listener while the serial connection and power remain live. Neither changes the stored transport preference. The tests decline to start with an active Bluetooth computer profile or a non-USB output.
+- LOSS tests a change of selected output in a running dongle. It does not simulate a bus controller reset, suspend, a switch to a Bluetooth computer or physical power loss. Check physical recovery and idle/wake separately for 1D.
+- [Build 303](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282) at `e263653` passed for all five images. The [diagnostic job](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53252864282/job/164914017768) used 286276 B flash and 89240 B RAM. It verified all nine strong symbols, including the USB readiness and write hooks. SHA-256 of the downloaded ZIP matched Actions. UF2 block checks passed for all five images. Only the diagnostic included the four command strings.
+- All 17 [runner workflow commands](https://github.com/smcateer/zmk-halcyon-config/actions/runs/53253161734) passed. A desktop simulation compiled the new diagnostic functions with the pinned modifier, button, key and endpoint code and a simulated USB device. The runner accepted 8, 8, 10 and 10 Linux changes respectively. The 23 input tests include negative cases for premature release, missing events and incorrect error counts. Hardware results are pending.
+
 ## When a pin changes
 
 Use a fresh checkout for each configuration because CMake patches dependency sources in place. Compare the resolved pins, the three BLE hook call sites, sensor units and indexing, activity subscriptions, HID counters, endpoint clear order and USB reset paths with this register. Review any changed patch target before updating its guard. Repeat the host workflow, build the diagnostic image and repeat the affected device checks. Keep the old image available until rollback passes.
