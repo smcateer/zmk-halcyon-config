@@ -65,7 +65,7 @@ if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     target_sources(app PRIVATE src/kyria_diagnostic.c)
     set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
       COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/diagnostic_link.py"
-        "${CMAKE_NM}" "${ZEPHYR_BINARY_DIR}/zephyr.elf")
+        "${CMAKE_NM}" "${ZEPHYR_BINARY_DIR}/${CONFIG_KERNEL_BIN_NAME}.elf")
   else()
     target_sources(app PRIVATE src/kyria_input.c src/behavior_kyria_zoom.c
       src/kyria_modes.c src/behavior_kyria_mode.c)
