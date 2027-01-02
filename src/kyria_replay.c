@@ -157,6 +157,15 @@ static void reply(const char *s) {
 
 static void command(char *line) {
     char buf[96];
+#ifdef CONFIG_KYRIA_REPLAY
+    // Read-only monitoring must never arm replay or extend its heartbeat.
+    if (!strcmp(line,"WAKE")) {
+        static char snapshot[768];
+        if (state != IDLE) return reply("BUSY");
+        int n = kyria_wake_snapshot(snapshot, sizeof(snapshot));
+        return reply(n > 0 && (size_t)n < sizeof(snapshot) ? snapshot : "ERR");
+    }
+#endif
     last_contact=k_uptime_get();
     if (!strcmp(line,"HELLO")) return reply("KYRIA2");
     if (!strcmp(line,"STOP")) {

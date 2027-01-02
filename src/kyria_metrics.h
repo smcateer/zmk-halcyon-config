@@ -13,3 +13,9 @@ void kyria_end_input(void);
 void zmk_hid_tx_start(uint32_t waiting);
 void zmk_hid_tx_complete(void);
 void zmk_hid_tx_cancel(void);
+
+#ifdef CONFIG_KYRIA_REPLAY
+#include <stdbool.h>
+void kyria_wake_split(unsigned source, bool disconnected);
+int kyria_wake_snapshot(char *out, size_t size);
+#endif

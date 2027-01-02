@@ -11,6 +11,22 @@ struct histogram {
 static struct histogram stats[KY_METRICS];
 static unsigned peak, drops, errors;
 static struct k_spinlock lock;
+#ifdef CONFIG_KYRIA_REPLAY
+#include <errno.h>
+#include <zephyr/random/random.h>
+#include <zmk/activity.h>
+#include <zmk/endpoints.h>
+#include <zmk/usb.h>
+#include <zmk/split/central.h>
+#include "em06_status.h"
+#include "kyria_build_info.h"
+
+static struct wake_counts {
+    unsigned suspend, resume, reset, detach, configured, busy_suspend, busy_resume;
+    unsigned split[2], lost[2], again, last_start_ms;
+    int last_error;
+} wake;
+#endif
 
 void kyria_sample(enum metric metric, uint32_t start) {
     uint32_t us = k_cyc_to_us_ceil32(k_cycle_get_32() - start);
@@ -66,6 +82,10 @@ static int measure_usb(int (*send)(void)) {
     if (rc) {
         k_spinlock_key_t key = k_spin_lock(&lock);
         errors++;
+#ifdef CONFIG_KYRIA_REPLAY
+        wake.last_error = rc;
+        if (rc == -EAGAIN) wake.again++;
+#endif
         k_spin_unlock(&lock, key);
     }
     return rc;
@@ -101,6 +121,9 @@ void zmk_hid_tx_start(uint32_t waiting) {
     pending_tx = current_input;
     pending_tx.sent = k_cycle_get_32();
     pending_tx.active = true;
+#ifdef CONFIG_KYRIA_REPLAY
+    wake.last_start_ms = k_uptime_get_32();
+#endif
     k_spin_unlock(&lock,key);
 }
 void zmk_hid_tx_cancel(void) {
@@ -125,4 +148,76 @@ void kyria_begin_input(uint32_t arrival, uint32_t *completion) {
     (void)completion;
 }
 void kyria_end_input(void) {}
+#endif
+
+#ifdef CONFIG_KYRIA_REPLAY
+// Count actual controller callbacks. Workqueue notifications can merge a
+// suspend and resume. Never cancel a transfer or change endpoint selection.
+static usb_dc_status_callback forward_status;
+
+static void observe_status(enum usb_dc_status_code status, const uint8_t *params) {
+    if (status != USB_DC_SOF) {
+        k_spinlock_key_t key = k_spin_lock(&lock);
+        switch (status) {
+        case USB_DC_SUSPEND:
+            wake.suspend++;
+            wake.busy_suspend += pending_tx.active;
+            break;
+        case USB_DC_RESUME:
+            wake.resume++;
+            wake.busy_resume += pending_tx.active;
+            break;
+        case USB_DC_RESET: wake.reset++; break;
+        case USB_DC_DISCONNECTED: wake.detach++; break;
+        case USB_DC_CONFIGURED: wake.configured++; break;
+        default: break;
+        }
+        k_spin_unlock(&lock, key);
+    }
+    if (forward_status) forward_status(status, params);
+}
+
+int __real_usb_enable(usb_dc_status_callback cb);
+int __wrap_usb_enable(usb_dc_status_callback cb) {
+    forward_status = cb;
+    return __real_usb_enable(observe_status);
+}
+
+void kyria_wake_split(unsigned source, bool disconnected) {
+    if (source >= ARRAY_SIZE(wake.split)) return;
+    k_spinlock_key_t key = k_spin_lock(&lock);
+    if (disconnected) wake.lost[source]++;
+    else wake.split[source]++;
+    k_spin_unlock(&lock, key);
+}
+
+int kyria_wake_snapshot(char *out, size_t size) {
+    // A per-boot label distinguishes a restart even if the old uptime was short.
+    static uint32_t boot;
+    if (!boot) boot = sys_rand32_get() | 1U;
+    uint8_t a = 0, b = 0;
+    zmk_split_central_get_peripheral_battery_level(0, &a);
+    zmk_split_central_get_peripheral_battery_level(1, &b);
+    struct em06_diagnostics mouse = em06_get_diagnostics();
+    k_spinlock_key_t key = k_spin_lock(&lock);
+    const struct wake_counts w = wake;
+    unsigned now = k_uptime_get_32();
+    bool active = pending_tx.active;
+    unsigned started = stats[KY_WAIT_USB].count, done = stats[KY_TX].count;
+    unsigned failed = errors, dropped = drops, processed = stats[KY_SPLIT_WAIT].count;
+    unsigned ball = stats[KY_WAIT].count;
+    k_spin_unlock(&lock, key);
+    return snprintk(out, size,
+        "WAKE1 fw=%s boot=%u ms=%u activity=%d usb=%d ready=%d selected=%d"
+        " suspend=%u resume=%u reset=%u detach=%u config=%u busySuspend=%u busyResume=%u"
+        " start=%u done=%u pending=%d ageMs=%u errors=%u again=%u lastErr=%d drops=%u"
+        " slot0=%u slot1=%u lost0=%u lost1=%u splitWork=%u battery0=%u battery1=%u"
+        " mouseLink=%u mouseRx=%u mouseWork=%u mouseLost=%u mouseBattery=%d",
+        KYRIA_BUILD_COMMIT, boot, now, zmk_activity_get_state(), zmk_usb_get_status(),
+        zmk_usb_is_hid_ready(), zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_USB,
+        w.suspend, w.resume, w.reset, w.detach, w.configured, w.busy_suspend, w.busy_resume,
+        started, done, active, active ? now - w.last_start_ms : 0,
+        failed, w.again, w.last_error, dropped, w.split[0], w.split[1], w.lost[0], w.lost[1],
+        processed, a, b, mouse.linked, mouse.rx, ball, mouse.disconnect, em06_get_battery().percentage);
+}
 #endif

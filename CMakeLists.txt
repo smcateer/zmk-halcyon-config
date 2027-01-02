@@ -1,6 +1,6 @@
 # Add the Kyria status behaviour to the dongle build only.
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-  if(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS OR CONFIG_KYRIA_DIAGNOSTIC)
+  if(CONFIG_ZMK_BEHAVIOR_KYRIA_STATUS OR CONFIG_KYRIA_DIAGNOSTIC OR CONFIG_KYRIA_REPLAY)
     # The reusable ZMK workflow checks out this repository as an extra module.
     # Use its CI ref and SHA, not the separately checked-out ZMK repository.
     set(KYRIA_BRANCH "$ENV{GITHUB_REF_NAME}")
@@ -122,4 +122,7 @@ target_sources(app PRIVATE src/layout_check.c)
 if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL AND CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
   target_sources(app PRIVATE src/layout_migration.c)
 endif()
-target_sources_ifdef(CONFIG_KYRIA_REPLAY app PRIVATE src/kyria_replay.c)
+if(CONFIG_KYRIA_REPLAY)
+  target_sources(app PRIVATE src/kyria_replay.c)
+  target_link_options(zephyr_interface INTERFACE -Wl,--wrap=usb_enable)
+endif()

@@ -35,6 +35,9 @@ static K_WORK_DEFINE(split_work, run);
 
 bool zmk_split_ble_input(uint8_t source, const struct zmk_split_transport_peripheral_event *ev) {
     if (source >= SOURCES) return false;
+#ifdef CONFIG_KYRIA_REPLAY
+    kyria_wake_split(source, ev == NULL);
+#endif
     uint32_t start = k_cycle_get_32();
     int64_t at = k_uptime_ticks();
     k_spinlock_key_t key = k_spin_lock(&guard);
