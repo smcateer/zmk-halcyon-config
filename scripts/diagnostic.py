@@ -68,7 +68,71 @@ def check_probe(events):
             and len(wheel) == len(pan) == 1 and wheel[0] > 0 and pan[0] < 0)
 
 
-def run(stack, log):
+RECOVERY = {
+    "FIRST": "Release the first Ctrl owner, keeping Ctrl and Shift",
+    "LAST": "Release the second owner, keeping only Ctrl",
+    "FAIL": "Reject one release, retry it and check fresh input",
+    "LOSS": "Remove and restore the USB output without rebooting",
+}
+
+
+def check_recovery(command, events):
+    # Compare *changes* per Linux report, independently for keyboard and
+    # mouse. Reads of separate devices need not be in transmission order.
+    keyboard, mouse = {}, {}
+    for _, event, report in events:
+        if len(event) != 2 or event[0] not in ("down", "up"):
+            return False
+        target = mouse if event[1] == "BTN_MIDDLE" else keyboard
+        target.setdefault(report, []).append(("+" if event[0] == "down" else "-") + event[1])
+    ctrl, shift, key = "KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_F13"
+    tap = [["+" + key], ["-" + key]]
+    click = [["+BTN_MIDDLE"], ["-BTN_MIDDLE"]]
+    if command in ("FIRST", "LAST"):
+        before = [["+" + ctrl], ["+" + shift]]
+        release = [["-" + shift]]
+        expected = before + (tap + release if command == "FIRST" else release + tap)
+        expected += [["-" + ctrl]] + tap
+        return list(keyboard.values()) == expected and not mouse
+    if command not in ("FAIL", "LOSS"):
+        return False
+    chord = [["+" + key, "+" + ctrl], ["-" + key, "-" + ctrl]]
+    return ([sorted(row) for row in keyboard.values()] == chord + tap
+            and list(mouse.values()) == click * 2)
+
+
+def recovery_run(request, capture, save, counters):
+    print("Leave the controls alone. Testing USB recovery automatically.", flush=True)
+    failed = []
+    capture.read(.1)
+    if capture.events or capture.held:
+        raise ValueError("Unexpected input before recovery checks")
+    for command, label in RECOVERY.items():
+        print(label, flush=True)
+        capture.events.clear()
+        response = request(command, command + " ")
+        deadline = time.monotonic() + .45
+        while time.monotonic() < deadline:
+            capture.read(.05)
+        before = counters[-1]
+        request("STATUS", "END")
+        drops, errors = counters[-1]
+        delta = errors - before[1]
+        passed = (drops == before[0] and delta == int(command == "FAIL")
+                  and response == command + " 0" and not capture.held
+                  and check_recovery(command, capture.events))
+        save(test=command, passed=passed, usb_error_delta=delta, observed=[e for _, e, _ in capture.events],
+             reports=[r for _, _, r in capture.events])
+        if not passed:
+            failed.append(command)
+        if capture.held or response != command + " 0":
+            break
+    save(failed=failed)
+    print("Review:", failed or "all recovery checks passed")
+    return bool(failed)
+
+
+def run(stack, log, recovery=False):
     import evdev
     import serial
 
@@ -105,7 +169,10 @@ def run(stack, log):
         raise ValueError("Missing keyboard, consumer or mouse interface. Probe withheld.")
     capture = Capture(devices, codes)
 
+    counters = []
+
     def request(cmd, end):
+        previous = len(counters)
         link.write((cmd + "\n").encode())
         deadline = time.monotonic() + 3
         while time.monotonic() < deadline:
@@ -113,13 +180,22 @@ def run(stack, log):
             if not line:
                 continue
             save(command=cmd, response=line)
+            if cmd == "STATUS" and line.startswith("Q "):
+                fields = line.split()
+                if len(fields) != 8 or fields[::2] != ["Q", "Drop", "USBerr", "Free"]:
+                    raise ValueError("Invalid status counters")
+                counters.append((int(fields[3]), int(fields[5])))
             if line == "ERR":
                 raise ValueError(f"{cmd} rejected")
             if line.startswith(end):
+                if cmd == "STATUS" and len(counters) != previous + 1:
+                    raise ValueError("Missing or duplicate status counters")
                 return line
         raise TimeoutError(cmd)
 
     request("STATUS", "END")
+    if recovery:
+        return recovery_run(request, capture, save, counters)
     request("START", "STARTED")
     print("Tap and release each control once as prompted. A missed prompt advances after 12 s.")
     print("The automatic USB probe follows the ball check. Leave all controls alone then.")
@@ -190,15 +266,21 @@ def run(stack, log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="preview without opening hardware")
-    if parser.parse_args().check:
+    parser.add_argument("--recovery", action="store_true",
+                        help="automatic modifier, send failure and endpoint checks only")
+    args = parser.parse_args()
+    if args.check:
+        if args.recovery:
+            print(*RECOVERY.values(), sep="\n")
+            return 0
         print("Tap in order:", *fitted)
         print("Then both dials in both directions, diagonal movement, automatic grabbed USB probe.")
         return 0
     with ExitStack() as stack:
-        log = stack.enter_context(open_result_log("diagnostic"))
+        log = stack.enter_context(open_result_log("recovery" if args.recovery else "diagnostic"))
         print("Report:", log.name, flush=True)
         try:
-            return run(stack, log)
+            return run(stack, log, args.recovery)
         except (ValueError, OSError, TimeoutError, KeyboardInterrupt) as exc:
             print(json.dumps(dict(error=repr(exc))), file=log)
             print("Stopped:", repr(exc))

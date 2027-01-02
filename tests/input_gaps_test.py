@@ -57,6 +57,56 @@ class Test(unittest.TestCase):
         self.assertFalse(diagnostic.check_probe(events[:-1] + [["pan", 7/120]]))
         self.assertFalse(diagnostic.check_probe(events + [["down", "KEY_T"]]))
 
+    def test_ctrl_ownership(self):
+        def edge(code, down, report):
+            return (0, ["down" if down else "up", code], report)
+        ctrl = edge("KEY_LEFTCTRL", True, 1)
+        shift = edge("KEY_LEFTSHIFT", True, 2)
+        release = edge("KEY_LEFTSHIFT", False, 5)
+        up = edge("KEY_LEFTCTRL", False, 6)
+        tap = [edge("KEY_F13", True, 3), edge("KEY_F13", False, 4)]
+        plain = [edge("KEY_F13", True, 7), edge("KEY_F13", False, 8)]
+        first = [ctrl, shift, *tap, release, up, *plain]
+        last = [ctrl, shift, (0, release[1], 3), (0, tap[0][1], 4), (0, tap[1][1], 5), up, *plain]
+        self.assertTrue(diagnostic.check_recovery("FIRST", first))
+        self.assertTrue(diagnostic.check_recovery("LAST", last))
+        self.assertFalse(diagnostic.check_recovery("FIRST", last))
+        self.assertFalse(diagnostic.check_recovery("FIRST", [ctrl, shift, up, *tap, release, *plain]))
+
+    def test_recovery_reports(self):
+        rows = [("down", "KEY_F13", 1), ("down", "KEY_LEFTCTRL", 1),
+                ("up", "KEY_LEFTCTRL", 2), ("up", "KEY_F13", 2),
+                ("down", "KEY_F13", 3), ("up", "KEY_F13", 4),
+                ("down", "BTN_MIDDLE", 5), ("up", "BTN_MIDDLE", 6),
+                ("down", "BTN_MIDDLE", 7), ("up", "BTN_MIDDLE", 8)]
+        events = [(0, [action, key], group) for action, key, group in rows]
+        for command in ("FAIL", "LOSS"):
+            self.assertTrue(diagnostic.check_recovery(command, events))
+            self.assertTrue(diagnostic.check_recovery(command, events[6:] + events[:6]))
+            for i in range(len(events)):
+                self.assertFalse(diagnostic.check_recovery(command, events[:i] + events[i+1:]))
+            self.assertFalse(diagnostic.check_recovery(command, events + [(0, ["wheel", 1], 9)]))
+
+    def test_recovery_requires_exactly_one_injected_error(self):
+        from types import SimpleNamespace as NS
+        for deltas, failures in [([0, 0, 1, 0], []), ([0, 0, 0, 0], ["FAIL"]),
+                                 ([0, 0, 2, 1], ["FAIL", "LOSS"])]:
+            counters = [(0, 7)]
+            capture = NS(events=[], held=set(), read=lambda timeout: None)
+
+            def request(command, end):
+                if command == "STATUS":
+                    counters.append((0, counters[-1][1] + deltas[len(counters) - 1]))
+                return command + " 0"
+
+            rows = []
+            with patch.object(diagnostic, "check_recovery", return_value=True), \
+                    patch.object(diagnostic.time, "monotonic", side_effect=range(8)), \
+                    redirect_stdout(io.StringIO()):
+                result = diagnostic.recovery_run(request, capture, lambda **r: rows.append(r), counters)
+            self.assertEqual(result, bool(failures))
+            self.assertEqual(rows[-1]["failed"], failures)
+
     def test_result_logs(self):
         with TemporaryDirectory() as tmp:
             tmp = Path(tmp)
